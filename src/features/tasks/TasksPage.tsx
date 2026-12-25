@@ -75,7 +75,7 @@ function OwnerTasks({ plantId }: { plantId: string }) {
       // Owner 2026-12-25: with nobody on duty the server sends it to the owners instead.
       setMessage({
         ok: true,
-        text: r.sent_to_owner_fallback ? t('tasks.sentToYou') : t('tasks.sent'),
+        text: r?.sent_to_owner_fallback ? t('tasks.sentToYou') : t('tasks.sent'),
       });
     },
     onError: (e) =>
