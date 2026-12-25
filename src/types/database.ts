@@ -427,14 +427,14 @@ isOneToOne: false
                   ]
                 },"import_batches": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"errors": NonNullable<Json>,"file_sha256": string | null,"id": string,"org_id": string,"plant_id": string,"rows_inserted": number,"rows_skipped": number,"rows_total": number,"source": "manual"|"accuflow_csv"|"accuflow_api","status": string,"storage_path": string | null
+                    "created_at": string,"created_by": string | null,"errors": NonNullable<Json>,"file_sha256": string | null,"id": string,"org_id": string,"plant_id": string,"rows_inserted": number,"rows_skipped": number,"rows_total": number,"source": "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","status": string,"storage_path": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"errors"?: NonNullable<Json>,"file_sha256"?: string | null,"id"?: string,"org_id": string,"plant_id": string,"rows_inserted"?: number,"rows_skipped"?: number,"rows_total"?: number,"source": "manual"|"accuflow_csv"|"accuflow_api","status"?: string,"storage_path"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"errors"?: NonNullable<Json>,"file_sha256"?: string | null,"id"?: string,"org_id": string,"plant_id": string,"rows_inserted"?: number,"rows_skipped"?: number,"rows_total"?: number,"source": "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","status"?: string,"storage_path"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"errors"?: NonNullable<Json>,"file_sha256"?: string | null,"id"?: string,"org_id"?: string,"plant_id"?: string,"rows_inserted"?: number,"rows_skipped"?: number,"rows_total"?: number,"source"?: "manual"|"accuflow_csv"|"accuflow_api","status"?: string,"storage_path"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"errors"?: NonNullable<Json>,"file_sha256"?: string | null,"id"?: string,"org_id"?: string,"plant_id"?: string,"rows_inserted"?: number,"rows_skipped"?: number,"rows_total"?: number,"source"?: "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","status"?: string,"storage_path"?: string | null
                   }
                   Relationships: [
                     {
@@ -1199,14 +1199,14 @@ isOneToOne: false
                   ]
                 },"washer_cycles": {
                   Row: {
-                    "area_id": string,"client_id": string | null,"created_at": string,"customer_id": string | null,"ended_at": string | null,"entered_by": string | null,"external_id": string | null,"id": string,"import_batch_id": string | null,"is_rewash": boolean,"load_count": number,"load_factor_used": number,"machine_id": string | null,"off_queue": boolean | null,"off_queue_reason": string | null,"org_id": string,"plant_id": string,"production_date": string | null,"queue_item_id": string | null,"raw": Json | null,"shift_instance_id": string | null,"source": "manual"|"accuflow_csv"|"accuflow_api","staff_id": string | null,"started_at": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null,"wash_formula_id": string | null,"wash_group_id": string | null
+                    "area_id": string,"client_id": string | null,"created_at": string,"customer_id": string | null,"ended_at": string | null,"entered_by": string | null,"external_id": string | null,"id": string,"import_batch_id": string | null,"is_rewash": boolean,"load_count": number,"load_factor_used": number,"machine_id": string | null,"off_queue": boolean | null,"off_queue_reason": string | null,"org_id": string,"plant_id": string,"production_date": string | null,"queue_item_id": string | null,"raw": Json | null,"shift_instance_id": string | null,"source": "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","staff_id": string | null,"started_at": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null,"wash_formula_id": string | null,"wash_group_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id": string,"client_id"?: string | null,"created_at"?: string,"customer_id"?: string | null,"ended_at"?: string | null,"entered_by"?: string | null,"external_id"?: string | null,"id"?: string,"import_batch_id"?: string | null,"is_rewash"?: boolean,"load_count"?: number,"load_factor_used": number,"machine_id"?: string | null,"off_queue"?: boolean | null,"off_queue_reason"?: string | null,"org_id": string,"plant_id": string,"production_date"?: string | null,"queue_item_id"?: string | null,"raw"?: Json | null,"shift_instance_id"?: string | null,"source": "manual"|"accuflow_csv"|"accuflow_api","staff_id"?: string | null,"started_at": string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null,"wash_formula_id"?: string | null,"wash_group_id"?: string | null
+                    "area_id": string,"client_id"?: string | null,"created_at"?: string,"customer_id"?: string | null,"ended_at"?: string | null,"entered_by"?: string | null,"external_id"?: string | null,"id"?: string,"import_batch_id"?: string | null,"is_rewash"?: boolean,"load_count"?: number,"load_factor_used": number,"machine_id"?: string | null,"off_queue"?: boolean | null,"off_queue_reason"?: string | null,"org_id": string,"plant_id": string,"production_date"?: string | null,"queue_item_id"?: string | null,"raw"?: Json | null,"shift_instance_id"?: string | null,"source": "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","staff_id"?: string | null,"started_at": string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null,"wash_formula_id"?: string | null,"wash_group_id"?: string | null
                   }
                   Update: {
-                    "area_id"?: string,"client_id"?: string | null,"created_at"?: string,"customer_id"?: string | null,"ended_at"?: string | null,"entered_by"?: string | null,"external_id"?: string | null,"id"?: string,"import_batch_id"?: string | null,"is_rewash"?: boolean,"load_count"?: number,"load_factor_used"?: number,"machine_id"?: string | null,"off_queue"?: boolean | null,"off_queue_reason"?: string | null,"org_id"?: string,"plant_id"?: string,"production_date"?: string | null,"queue_item_id"?: string | null,"raw"?: Json | null,"shift_instance_id"?: string | null,"source"?: "manual"|"accuflow_csv"|"accuflow_api","staff_id"?: string | null,"started_at"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null,"wash_formula_id"?: string | null,"wash_group_id"?: string | null
+                    "area_id"?: string,"client_id"?: string | null,"created_at"?: string,"customer_id"?: string | null,"ended_at"?: string | null,"entered_by"?: string | null,"external_id"?: string | null,"id"?: string,"import_batch_id"?: string | null,"is_rewash"?: boolean,"load_count"?: number,"load_factor_used"?: number,"machine_id"?: string | null,"off_queue"?: boolean | null,"off_queue_reason"?: string | null,"org_id"?: string,"plant_id"?: string,"production_date"?: string | null,"queue_item_id"?: string | null,"raw"?: Json | null,"shift_instance_id"?: string | null,"source"?: "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","staff_id"?: string | null,"started_at"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null,"wash_formula_id"?: string | null,"wash_group_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1457,7 +1457,15 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "cancel_queue_item":
+            "add_missed_washer_load":
+{ Args: { "p_client_id": string,"p_is_rewash": boolean,"p_machine_id": string,"p_queue_item_id"?: string,"p_started_at": string,"p_wash_group_id": string }; Returns: Database["public"]['CompositeTypes']["washer_load_result"]
+                          SetofOptions: {
+        from: "*"
+        to: "washer_load_result"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"cancel_queue_item":
 { Args: { "p_expected_version": number,"p_id": string }; Returns: {
               "area_id": string,
 "assigned_machine_id": string | null,
@@ -1637,6 +1645,11 @@ isOneToOne: false
 "get_queue":
 { Args: { "p_area_id": string }; Returns: {
               "approximate": boolean,"area_id": string,"assigned_machine_id": string,"assigned_machine_name": string,"created_at": string,"created_by_name": string,"from_estimate": boolean,"id": string,"is_rewash": boolean,"is_rush": boolean,"item_color_hex": string,"item_name": string,"item_name_i18n": Json,"item_type_id": string,"loads_needed": number,"loads_remaining": number,"loads_started": number,"note": string,"org_id": string,"plant_id": string,"position": number,"qty": number,"qty_loads": number,"started_at": string,"status": "queued"|"in_progress"|"done"|"cancelled","unit": "load"|"basket"|"bin"|"piece"|"pack","version": number,"wash_group_color_hex": string,"wash_group_color_hex_2": string,"wash_group_id": string,"wash_group_name": string,"wash_group_name_i18n": Json
+            }[]
+                           },
+"get_recent_washer_loads":
+{ Args: { "p_machine_id"?: string,"p_plant_id": string }; Returns: {
+              "area_id": string,"fixable_until": string,"id": string,"is_rewash": boolean,"machine_id": string,"machine_name": string,"production_date": string,"queue_item_id": string,"shift_instance_id": string,"source": "manual"|"accuflow_csv"|"accuflow_api"|"manual_correction","started_at": string,"void_reason": string,"voided_at": string,"wash_group_id": string,"wash_group_name": string
             }[]
                            },
 "get_shift_report":
@@ -2030,6 +2043,14 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "finished_goods_result"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"void_washer_load":
+{ Args: { "p_cycle_id": string,"p_reason": string }; Returns: Database["public"]['CompositeTypes']["washer_load_result"]
+                          SetofOptions: {
+        from: "*"
+        to: "washer_load_result"
         isOneToOne: true
         isSetofReturn: false
       } }
