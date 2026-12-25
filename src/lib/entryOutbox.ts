@@ -184,7 +184,9 @@ export function createEntryOutbox<E extends BaseEntry>(cfg: OutboxConfig<E>): En
       store,
       cfg.outboxKey,
       readOutbox(store).map((b) =>
-        b.staffId === staffId ? { ...b, pin, pinStoredAt: at, sessionId: null, lastError: null } : b,
+        b.staffId === staffId
+          ? { ...b, pin, pinStoredAt: at, sessionId: null, lastError: null }
+          : b,
       ),
     );
   }

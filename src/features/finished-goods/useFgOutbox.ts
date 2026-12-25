@@ -17,6 +17,7 @@ import { startSessionDetailed, type OpenedSession } from '../estimates/useEstima
 import {
   FG_OUTBOX_KEY,
   FG_REJECTED_KEY,
+  fgKeys,
   fgOutbox,
   sentLate,
   type FgBatch,
@@ -29,14 +30,11 @@ import {
 // Security H1: everything lives in the signed-in account's own storage, a flush reads only that
 // account's batches and runs only while that account is signed in. One flusher per account per tab.
 
+export { fgKeys };
+
 const RETRY_EVERY_MS = 15_000;
 
 export type FgResult = Database['public']['CompositeTypes']['finished_goods_result'];
-
-export const fgKeys = {
-  all: ['finished-goods'] as const,
-  shift: (shiftInstanceId: string) => ['finished-goods', 'shift', shiftInstanceId] as const,
-};
 
 /** Server results of entries saved in this tab (client_id → row), for the confirmation and Undo. */
 const results = new Map<string, FgResult>();

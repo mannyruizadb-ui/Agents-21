@@ -23,6 +23,7 @@ import {
   IconTruck,
   IconWasher,
 } from '../../features/washroom/Icons';
+import { IconFolded } from '../../features/finished-goods/IconFolded';
 import '../../lib/forms.css';
 import './more.css';
 
@@ -49,6 +50,12 @@ export function ControlHome() {
     { to: '/control/washers', label: t('nav.washers'), icon: <IconWasher />, show: true },
     { to: '/control/queue', label: t('nav.queue'), icon: <IconQueue />, show: true },
     { to: '/control/estimates', label: t('nav.estimates'), icon: <IconBins />, show: isStaff },
+    {
+      to: '/control/finished-goods',
+      label: t('finished_goods.navLabel'),
+      icon: <IconFolded />,
+      show: isStaff,
+    },
     { to: '/control/load-out', label: t('loadOut.boardTitle'), icon: <IconTruck />, show: true },
     {
       to: '/control/load-out/entry',

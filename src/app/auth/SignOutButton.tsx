@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { flushTaps, pendingTapCount } from '../../features/washroom/useTapSync';
 import { flushEstimates, pendingEstimateCount } from '../../features/estimates/useEstimateOutbox';
+import {
+  flushFinishedGoods,
+  pendingFinishedGoodsCount,
+} from '../../features/finished-goods/useFgOutbox';
 import { removeThisDevicePush } from '../../features/notifications/pushClient';
 import { pendingTotal, signOutWith, type PendingSource, type SignOutChoice } from './signOutFlow';
 
@@ -22,6 +26,10 @@ function sourcesFor(userId: string): PendingSource[] {
   return [
     { count: () => pendingTapCount(userId), flush: () => flushTaps(userId) },
     { count: () => pendingEstimateCount(userId), flush: () => flushEstimates(userId) },
+    {
+      count: () => pendingFinishedGoodsCount(userId),
+      flush: () => flushFinishedGoods(userId),
+    },
   ];
 }
 

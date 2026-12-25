@@ -8,6 +8,7 @@ import {
   readRejectedEstimates,
   type OutboxBatch,
 } from '../features/estimates/estimateOutbox';
+import { fgOutbox } from '../features/finished-goods/fgOutbox';
 import { LEGACY_KEYS, startupStorageSweep, type EnumerableStore } from './startupStorage';
 
 function mapStore(): EnumerableStore & { map: Map<string, string> } {
@@ -78,5 +79,49 @@ describe('startup storage sweep (re-review notes 2 and 5)', () => {
       'plantboard.language',
     ]);
     expect(startupStorageSweep(base, NOW).legacyRemoved).toBe(0);
+  });
+});
+
+describe('startupStorageSweep: finished-goods outbox', () => {
+  it('expires old finished-goods PINs and refuses entries too old to send, per account', () => {
+    const base = mapStore();
+    const store = scopedStore(base, A);
+    fgOutbox.addBatch(store, {
+      batchId: 'fg1',
+      staffId: 's1',
+      pin: '1234',
+      pinStoredAt: new Date(NOW - PIN_MAX_AGE_MS - 1000).toISOString(),
+      sessionId: null,
+      entries: [
+        {
+          clientId: 'f-old',
+          itemTypeId: 'i',
+          packs: 1,
+          loose: 0,
+          packSizeUsed: null,
+          note: null,
+          shiftChoice: 'own',
+          enteredAt: new Date(NOW - ENTRY_MAX_AGE_MS - 1000).toISOString(),
+        },
+        {
+          clientId: 'f-new',
+          itemTypeId: 'i',
+          packs: 2,
+          loose: 0,
+          packSizeUsed: null,
+          note: null,
+          shiftChoice: 'own',
+          enteredAt: new Date(NOW - 60_000).toISOString(),
+        },
+      ],
+      createdAt: new Date(NOW - 60_000).toISOString(),
+      lastError: null,
+    });
+    const r = startupStorageSweep(base, NOW);
+    expect(r).toMatchObject({ accounts: 1, pinsWiped: 1, tooOld: 1 });
+    const left = fgOutbox.readOutbox(store);
+    expect(left[0]?.pin).toBe('');
+    expect(left[0]?.entries.map((e) => e.clientId)).toEqual(['f-new']);
+    expect(fgOutbox.readRejected(store)[0]?.clientId).toBe('f-old');
   });
 });

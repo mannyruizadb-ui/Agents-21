@@ -28,8 +28,11 @@ import {
   IconWasher,
 } from '../washroom/Icons';
 import { ageSeconds, estimateServerNow, freshness, washerNow } from '../washroom/washerTime';
-import { useMachineStatus, useQueue, useWashroomBoard } from '../washroom/washroomData';
+import { useAreas, useMachineStatus, useQueue, useWashroomBoard } from '../washroom/washroomData';
 import type { TileId } from './homePrefs';
+import { IconFolded } from '../finished-goods/IconFolded';
+import { useCurrentFinishingShift, useShiftEntries } from '../finished-goods/fgData';
+import { shiftTotals } from '../finished-goods/fgMath';
 
 // Home dashboard tiles (owner 2026-11-06, round 2). Each tile reads the same data as its screen,
 // shows its own data age, and taps through to that screen. Status is never color alone: every
@@ -452,6 +455,39 @@ function AlertsTile({ c }: { c: Ctx }) {
   );
 }
 
+/** This shift's finished pieces (owner and managers; managers see only the current shift). */
+function FinishedGoodsTile({ c }: { c: Ctx }) {
+  const { t, i18n } = useTranslation();
+  const areas = useAreas();
+  const finishing = areas.data?.find((a) => a.kind === 'finishing' && a.plant_id === c.plantId);
+  const shift = useCurrentFinishingShift(finishing?.id);
+  const entries = useShiftEntries(shift.data?.id);
+  const pieces = shiftTotals(entries.data ?? []).pieces;
+  const fmt = new Intl.NumberFormat(i18n.language);
+  return (
+    <Tile
+      to="/control/finished-goods"
+      icon={<IconFolded size="1.5em" />}
+      title={t('finished_goods.title')}
+      updatedAt={shift.data ? entries.dataUpdatedAt : shift.dataUpdatedAt}
+      isFetching={shift.isFetching || entries.isFetching}
+      isError={shift.isError || entries.isError}
+      now={c.now}
+    >
+      {shift.isPending || (shift.data && entries.isPending) ? (
+        <Loading />
+      ) : shift.data ? (
+        <>
+          <span className="home-big mono">{fmt.format(pieces)}</span>
+          <span className="home-sub">{t('finished_goods.piecesThisShift', { count: pieces })}</span>
+        </>
+      ) : (
+        <span className="home-sub">{t('finished_goods.noShiftShort')}</span>
+      )}
+    </Tile>
+  );
+}
+
 export function HomeTile({ id, ctx }: { id: TileId; ctx: Ctx }) {
   switch (id) {
     case 'washers':
@@ -464,6 +500,8 @@ export function HomeTile({ id, ctx }: { id: TileId; ctx: Ctx }) {
       return <TasksTile c={ctx} />;
     case 'dirtyWork':
       return <DirtyWorkTile c={ctx} />;
+    case 'finishedGoods':
+      return <FinishedGoodsTile c={ctx} />;
     case 'queue':
       return <QueueTile c={ctx} />;
     case 'alerts':

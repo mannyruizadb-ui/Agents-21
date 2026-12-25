@@ -22,6 +22,12 @@ export interface FgOutboxEntry {
 export type FgBatch = EntryBatch<FgOutboxEntry>;
 export type RejectedFg = RejectedEntry<FgOutboxEntry>;
 
+/** TanStack Query keys for finished-goods reads. */
+export const fgKeys = {
+  all: ['finished-goods'] as const,
+  shift: (shiftInstanceId: string) => ['finished-goods', 'shift', shiftInstanceId] as const,
+};
+
 export const FG_OUTBOX_KEY = 'finishedGoods.outbox.v1';
 export const FG_REJECTED_KEY = 'finishedGoods.rejected.v1';
 

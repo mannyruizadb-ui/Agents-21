@@ -1,9 +1,10 @@
 import { scopedStore, type KeyValueStore } from '../lib/scopedStore';
 import { OUTBOX_KEY, sweepOutbox } from '../features/estimates/estimateOutbox';
+import { FG_OUTBOX_KEY, fgOutbox } from '../features/finished-goods/fgOutbox';
 
 // Run once at app start, before anyone signs in (security re-review notes 2 and 5). Sends nothing.
 //  - Deletes the keys from before per-account storage (they could hold another person's PIN).
-//  - For EVERY account with an estimates outbox on this device: expires PINs older than 6 h and
+//  - For EVERY account with an estimates or finished-goods outbox on this device: expires PINs older than 6 h and
 //    moves entries the server can no longer accept to that account's refused list. Without this, a
 //    PIN would stay on a shared phone until that same account signed in again.
 
@@ -22,9 +23,14 @@ export const LEGACY_KEYS = [
   'plantboard.washerTaps.rejected.v1',
 ] as const;
 
-const OUTBOX_PATTERN = new RegExp(
-  `^plantboard\\.([0-9a-fA-F-]{36})\\.${OUTBOX_KEY.replace(/\./g, '\\.')}$`,
-);
+const outboxPattern = (key: string) =>
+  new RegExp(`^plantboard\\.([0-9a-fA-F-]{36})\\.${key.replace(/\./g, '\\.')}$`);
+
+/** Every PIN-batch outbox and its sweep (estimates, finished goods). */
+const OUTBOXES = [
+  { pattern: outboxPattern(OUTBOX_KEY), sweep: sweepOutbox },
+  { pattern: outboxPattern(FG_OUTBOX_KEY), sweep: fgOutbox.sweepOutbox },
+];
 
 export interface StartupReport {
   legacyRemoved: number;
@@ -44,14 +50,18 @@ export function startupStorageSweep(
       report.legacyRemoved += 1;
     }
   }
+  const accounts = new Set<string>();
   for (const key of base.keys()) {
-    const userId = OUTBOX_PATTERN.exec(key)?.[1];
-    if (!userId) continue;
-    report.accounts += 1;
-    const r = sweepOutbox(scopedStore(base, userId), nowMs);
-    report.pinsWiped += r.pinsWiped;
-    report.tooOld += r.tooOld;
+    for (const box of OUTBOXES) {
+      const userId = box.pattern.exec(key)?.[1];
+      if (!userId) continue;
+      accounts.add(userId);
+      const r = box.sweep(scopedStore(base, userId), nowMs);
+      report.pinsWiped += r.pinsWiped;
+      report.tooOld += r.tooOld;
+    }
   }
+  report.accounts = accounts.size;
   return report;
 }
 

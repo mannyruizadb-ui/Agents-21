@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { unwrap } from '../washroom/rpcError';
 import type { I18nJson } from '../washroom/washroomData';
 import type { EntryRow, ListItem } from './fgMath';
-import { fgKeys } from './useFgOutbox';
+import { fgKeys } from './fgOutbox';
 
 // Reads for the finished-goods screen. Never selects who entered a row (those columns are not
 // granted to clients anyway, 20261104201022). Managers can read only the CURRENT shift instance of

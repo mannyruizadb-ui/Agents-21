@@ -49,6 +49,14 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        // Finished goods (E1–E4): owner and managers, one name + PIN per batch of work.
+        path: 'finished-goods',
+        lazy: async () => ({
+          Component: (await import('./features/finished-goods/FinishedGoodsPage'))
+            .FinishedGoodsPage,
+        }),
+      },
+      {
         // Tasks (owner 2026-11-06): owner sends; managers see and finish their own.
         path: 'tasks',
         lazy: async () => ({ Component: (await import('./features/tasks/TasksPage')).TasksPage }),

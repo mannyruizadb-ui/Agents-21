@@ -16,6 +16,8 @@ export function useTileLabel() {
         return isOwner ? t('tasks.title') : t('tasks.myTitle');
       case 'dirtyWork':
         return t('home.dirtyWork');
+      case 'finishedGoods':
+        return t('finished_goods.title');
       case 'queue':
         return t('nav.queue');
       case 'alerts':

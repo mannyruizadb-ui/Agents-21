@@ -1,0 +1,241 @@
+import { useId, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { IconWarning } from '../washroom/Icons';
+import { shiftTotals } from './fgMath';
+import type { CurrentShift, FgEntry, FgItemRow } from './fgData';
+
+// This shift's running totals per item (E2) and the end-of-shift review list with Fix (E4: void with
+// a reason, then enter the right count in one step). Totals are per item and shift only: no names,
+// nothing per person (owner 2026-11-04). Voided entries stay listed, marked, and leave the totals.
+
+export const VOID_REASONS = ['wrongCount', 'wrongItem', 'twice', 'other'] as const;
+export type VoidReason = (typeof VOID_REASONS)[number];
+
+export interface ShiftPanelProps {
+  shift: CurrentShift | null | undefined;
+  entries: FgEntry[] | undefined;
+  loading: boolean;
+  items: Map<string, FgItemRow>;
+  nameOf: (item: FgItemRow | undefined) => string;
+  /** Voids an entry; `reenter` = open the item again to type the right count. */
+  onVoid: (entry: FgEntry, reason: string, reenter: boolean) => Promise<boolean>;
+}
+
+export function ShiftPanel(p: ShiftPanelProps) {
+  const { t, i18n } = useTranslation();
+  const nf = new Intl.NumberFormat(i18n.language);
+  const time = new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' });
+  const [reviewing, setReviewing] = useState(false);
+  const [fixing, setFixing] = useState<string | null>(null);
+  const ids = useId();
+
+  if (p.shift === null) {
+    return (
+      <section className="fg-shift card" aria-labelledby={`${ids}-t`}>
+        <h2 id={`${ids}-t`}>{t('finished_goods.shiftTitle')}</h2>
+        <p className="hint">{t('finished_goods.noShift')}</p>
+      </section>
+    );
+  }
+  const totals = shiftTotals(p.entries ?? []);
+  const voided = (p.entries ?? []).filter((e) => e.voided_at).length;
+  const countText = (packs: number, loose: number, unit: boolean) =>
+    unit
+      ? t('finished_goods.unitCount', { n: nf.format(loose) })
+      : t('finished_goods.packsLoose', { packs: nf.format(packs), loose: nf.format(loose) });
+
+  return (
+    <section className="fg-shift card" aria-labelledby={`${ids}-t`}>
+      <h2 id={`${ids}-t`}>
+        {p.shift?.name
+          ? t('finished_goods.shiftTitleNamed', { name: p.shift.name })
+          : t('finished_goods.shiftTitle')}
+      </h2>
+      {p.shift && (
+        <p className="hint">
+          {t('finished_goods.shiftWindow', {
+            from: time.format(new Date(p.shift.starts_at)),
+            to: time.format(new Date(p.shift.ends_at)),
+          })}
+        </p>
+      )}
+      {p.loading && <p role="status">{t('common.loading')}</p>}
+      {!p.loading && totals.items.length === 0 && (
+        <p className="hint">{t('finished_goods.nothingYet')}</p>
+      )}
+      {totals.items.length > 0 && (
+        <>
+          <p className="fg-shift-big">
+            <span className="mono">{nf.format(totals.pieces)}</span>{' '}
+            {t('finished_goods.piecesWord', { count: totals.pieces })}
+          </p>
+          <ul className="fg-totals">
+            {totals.items.map((x) => {
+              const item = p.items.get(x.itemId);
+              return (
+                <li key={x.itemId}>
+                  <span className="fg-totals-name">{p.nameOf(item)}</span>
+                  <span className="fg-totals-count">
+                    {countText(x.packs, x.loose, item?.count_mode === 'unit')}
+                  </span>
+                  <span className="mono fg-totals-pieces">= {nf.format(x.pieces)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      {(p.entries?.length ?? 0) > 0 && (
+        <button
+          type="button"
+          className="secondary"
+          aria-expanded={reviewing}
+          onClick={() => setReviewing((v) => !v)}
+        >
+          {reviewing
+            ? t('finished_goods.hideEntries')
+            : t('finished_goods.reviewEntries', { count: p.entries?.length ?? 0 })}
+        </button>
+      )}
+      {reviewing && (
+        <>
+          {voided > 0 && (
+            <p className="hint">{t('finished_goods.voidedCount', { count: voided })}</p>
+          )}
+          <ul className="fg-review">
+            {(p.entries ?? []).map((e) => {
+              const item = p.items.get(e.item_type_id);
+              const isVoid = !!e.voided_at;
+              return (
+                <li key={e.id} className={isVoid ? 'fg-voided' : undefined}>
+                  <div className="fg-review-line">
+                    <span className="mono">{time.format(new Date(e.occurred_at))}</span>
+                    <strong>{p.nameOf(item)}</strong>
+                  </div>
+                  <div className="fg-review-line">
+                    <span>{countText(e.packs, e.loose_pieces, item?.count_mode === 'unit')}</span>
+                    <span className="mono">= {nf.format(e.pieces ?? 0)}</span>
+                  </div>
+                  {e.note && <p className="hint">{e.note}</p>}
+                  {isVoid ? (
+                    <p className="fg-void-tag">
+                      <IconWarning />{' '}
+                      {t('finished_goods.voidedTag', { reason: e.void_reason ?? '' })}
+                    </p>
+                  ) : fixing === e.id ? (
+                    <VoidForm
+                      onCancel={() => setFixing(null)}
+                      onVoid={async (reason, reenter) => {
+                        const ok = await p.onVoid(e, reason, reenter);
+                        if (ok) setFixing(null);
+                      }}
+                    />
+                  ) : (
+                    <button type="button" className="secondary" onClick={() => setFixing(e.id)}>
+                      {t('finished_goods.fix')}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** E4: a reason is required. "Void and enter again" reopens the item for the right count. */
+function VoidForm({
+  onVoid,
+  onCancel,
+}: {
+  onVoid: (reason: string, reenter: boolean) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const ids = useId();
+  const [reason, setReason] = useState<VoidReason | ''>('');
+  const [other, setOther] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  // Stored text: the English wording of a preset (data, not UI), or what was typed.
+  const text =
+    reason === 'other'
+      ? other.trim()
+      : reason
+        ? t(`finished_goods.reasons.${reason}`, { lng: 'en' })
+        : '';
+
+  async function go(e: FormEvent | null, reenter: boolean) {
+    e?.preventDefault();
+    if (!text || [...text].length > 200) {
+      setError(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      await onVoid(text, reenter);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="fg-void-form" onSubmit={(e) => void go(e, true)} noValidate>
+      <fieldset>
+        <legend>{t('finished_goods.whyFix')}</legend>
+        {VOID_REASONS.map((r) => (
+          <label key={r} className="fg-radio">
+            <input
+              type="radio"
+              name={`${ids}-reason`}
+              checked={reason === r}
+              onChange={() => {
+                setReason(r);
+                setError(false);
+              }}
+            />{' '}
+            {t(`finished_goods.reasons.${r}`)}
+          </label>
+        ))}
+      </fieldset>
+      {reason === 'other' && (
+        <div className="field">
+          <label htmlFor={`${ids}-other`}>{t('finished_goods.otherReason')}</label>
+          <input
+            id={`${ids}-other`}
+            type="text"
+            maxLength={200}
+            value={other}
+            onChange={(e) => {
+              setOther(e.target.value);
+              setError(false);
+            }}
+          />
+        </div>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          <IconWarning /> {t('finished_goods.errors.reasonRequired')}
+        </p>
+      )}
+      <div className="fg-actions">
+        <button type="submit" disabled={busy}>
+          {t('finished_goods.voidAndReenter')}
+        </button>
+        <button
+          type="button"
+          className="danger"
+          disabled={busy}
+          onClick={() => void go(null, false)}
+        >
+          {t('finished_goods.voidOnly')}
+        </button>
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}

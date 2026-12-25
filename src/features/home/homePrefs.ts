@@ -10,6 +10,7 @@ export const TILE_IDS = [
   'nextTruck',
   'tasks',
   'dirtyWork',
+  'finishedGoods',
   'queue',
   'alerts',
 ] as const;
@@ -29,9 +30,27 @@ export function allowedTiles(role: HomeRole): TileId[] {
 export function defaultOrder(role: HomeRole): TileId[] {
   switch (role) {
     case 'owner':
-      return ['washers', 'machinesDown', 'queue', 'dirtyWork', 'nextTruck', 'tasks', 'alerts'];
+      return [
+        'washers',
+        'machinesDown',
+        'queue',
+        'dirtyWork',
+        'finishedGoods',
+        'nextTruck',
+        'tasks',
+        'alerts',
+      ];
     case 'manager':
-      return ['washers', 'machinesDown', 'tasks', 'nextTruck', 'dirtyWork', 'queue', 'alerts'];
+      return [
+        'washers',
+        'machinesDown',
+        'tasks',
+        'nextTruck',
+        'dirtyWork',
+        'finishedGoods',
+        'queue',
+        'alerts',
+      ];
     case 'other':
       return ['washers', 'queue', 'nextTruck'];
   }
