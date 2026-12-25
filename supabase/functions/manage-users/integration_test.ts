@@ -328,6 +328,7 @@ Deno.test({
       assertEquals(r.status, 200);
       const p = r.body.people.find((x: { user_id: string }) => x.user_id === newUserId);
       assertEquals(p.display_name, 'Ana Prueba');
+      assertEquals(p.language, 'en', 'the list carries each person language (profile default en)');
       assertEquals(p.username, newName);
       assertEquals(p.manageable, true);
       // RLS hides org-wide membership rows from a plant-scoped owner, so they are not listed

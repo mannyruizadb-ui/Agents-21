@@ -232,17 +232,19 @@ async function handle(req: Request): Promise<{ status: number; body: unknown }> 
       const ids = [...new Set(rows.map((r) => r.user_id))];
       const service = serviceClient();
       const [profiles, allRows, users] = await Promise.all([
-        service.from('profiles').select('user_id, full_name').in('user_id', ids),
+        service.from('profiles').select('user_id, full_name, language').in('user_id', ids),
         membershipsOf(service, ids),
         Promise.all(ids.map((id) => service.auth.admin.getUserById(id))),
       ]);
       if (profiles.error) throw new HttpError(500, 'INTERNAL', 'Could not read names.');
-      const names = new Map(
-        (profiles.data ?? []).map((p: { user_id: string; full_name: string | null }) => [
-          p.user_id,
-          p.full_name,
-        ]),
-      );
+      const profileRows = (profiles.data ?? []) as {
+        user_id: string;
+        full_name: string | null;
+        language: string;
+      }[];
+      const names = new Map(profileRows.map((p) => [p.user_id, p.full_name]));
+      // Owner 2026-12-25: one language per person, set from People (RPC set_user_language).
+      const languages = new Map(profileRows.map((p) => [p.user_id, p.language]));
       const people = ids.map((id, i) => {
         // Usernames only: an account outside the mapped domain gets null, never its email.
         const email = users[i]?.data.user?.email ?? '';
@@ -250,6 +252,7 @@ async function handle(req: Request): Promise<{ status: number; body: unknown }> 
           user_id: id,
           username: usernameFromEmail(email),
           display_name: names.get(id) ?? null,
+          language: languages.get(id) ?? null,
           memberships: rows
             .filter((r) => r.user_id === id)
             .map((r) => ({
