@@ -6,7 +6,7 @@ import { useNoManagerShifts } from './useManagerSchedule';
 // Owner warning (review 2026-12-25, #8): a shift in the next 24 h with no manager on duty means
 // tasks sent to "Manager on duty" and washer alarms for it come to the owners instead (server
 // fallback, owner 2026-12-25). Not hideable; it goes away once a manager is ticked for that shift
-// in People.
+// in People. Data: get_unstaffed_shifts, which is owner only, so only owner screens render this.
 
 export function NoManagerWarning({
   plantId,

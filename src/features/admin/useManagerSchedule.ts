@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { unwrap } from '../washroom/rpcError';
-import { uncoveredShifts } from './noManager';
 
 // The plant's shifts and manager shift assignments (the "manager on duty" schedule; owner 2026-11-06).
 
@@ -68,38 +67,34 @@ export function useAssignments(plantId: string | undefined) {
  * Owner only: shifts in the next 24 h that have no manager on duty (tasks and washer alarms for
  * them reach nobody). Existing reads only: shift instances, assignments, manager memberships.
  */
-export function useNoManagerShifts(plantId: string | undefined) {
-  const shifts = useShiftOptions(plantId);
-  const assignments = useAssignments(plantId);
-  const upcoming = useQuery({
-    queryKey: ['no-manager-window', plantId ?? ''],
+export interface UnstaffedShift {
+  name: string;
+  area_name: string;
+}
+
+export const unstaffedKey = (plantId: string) => ['unstaffed-shifts', plantId] as const;
+
+/**
+ * Shifts in the next 24 h with no manager ticked (server: get_unstaffed_shifts, owner only, so only
+ * call it from owner screens). One line per shift and area, even when it runs twice in the window.
+ */
+export function useNoManagerShifts(plantId: string | undefined): UnstaffedShift[] {
+  const q = useQuery({
+    queryKey: unstaffedKey(plantId ?? ''),
     enabled: !!plantId,
-    queryFn: async () => {
-      const now = Date.now();
-      const [instances, managers] = await Promise.all([
-        supabase
-          .from('shift_instances')
-          .select('shift_id, starts_at')
-          .eq('plant_id', plantId ?? '')
-          .is('skipped_at', null)
-          .gt('ends_at', new Date(now).toISOString())
-          .lt('starts_at', new Date(now + 24 * 60 * 60_000).toISOString()),
-        supabase.from('memberships').select('id').eq('role', 'manager').is('revoked_at', null),
-      ]);
-      return {
-        instances: unwrap(instances) ?? [],
-        managers: new Set((unwrap(managers) ?? []).map((m) => m.id)),
-      };
-    },
+    queryFn: async () =>
+      unwrap(
+        await supabase.rpc('get_unstaffed_shifts', { p_plant_id: plantId ?? '', p_hours: 24 }),
+      ) ?? [],
     refetchInterval: 10 * 60_000,
   });
-  const ready = shifts.isSuccess && assignments.isSuccess && upcoming.isSuccess;
-  return ready
-    ? uncoveredShifts(
-        upcoming.data.instances,
-        assignments.data,
-        upcoming.data.managers,
-        shifts.data,
-      )
-    : [];
+  const seen = new Set<string>();
+  const out: UnstaffedShift[] = [];
+  for (const r of q.data ?? []) {
+    const k = `${r.area_id}|${r.shift_id}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ name: r.shift_name, area_name: r.area_name });
+  }
+  return out;
 }

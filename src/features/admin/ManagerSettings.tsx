@@ -11,7 +11,7 @@ import type { AlertMembership } from './alertRecipients';
 //    "manager on duty" for tasks, route loading and alarms follows this schedule.
 // Schedule data only: nothing here counts or reports anything per person.
 
-import type { Assignment, ShiftOption } from './useManagerSchedule';
+import { unstaffedKey, type Assignment, type ShiftOption } from './useManagerSchedule';
 import { groupShifts, groupState } from './shiftGroups';
 
 export function ManagerSettings({
@@ -126,7 +126,10 @@ export function ManagerSettings({
       if (ctx?.previous) qc.setQueryData(['shift-assignments', plant.id], ctx.previous);
       onStatus(t(errorMessageKey(e)));
     },
-    onSettled: () => void qc.invalidateQueries({ queryKey: ['shift-assignments', plant.id] }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['shift-assignments', plant.id] });
+      void qc.invalidateQueries({ queryKey: unstaffedKey(plant.id) });
+    },
   });
 
   if (managerRows.length === 0) return null;

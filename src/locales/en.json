@@ -638,7 +638,6 @@
     "send": "Send",
     "sending": "Sending…",
     "sent": "Sent. They get a notification now and every 10 minutes until it's done.",
-    "nobodyOnDuty": "Nobody is on duty right now. Choose a manager by name.",
     "namesUnavailable": "Manager names can't be loaded right now; you can still send to the manager on duty.",
     "openTitle": "Open",
     "noneOpen": "No open tasks.",

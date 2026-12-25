@@ -9,7 +9,7 @@ import { IconBell, IconReady, IconTasks, IconWarning } from '../washroom/Icons';
 import { errorMessageKey, RpcError, unwrap } from '../washroom/rpcError';
 import { useMyRoles } from '../washroom/useMyRoles';
 import { useAreas } from '../washroom/washroomData';
-import { cleanTaskText, isNobodyOnDuty, minutesBetween, TASK_MAX } from './tasksLogic';
+import { cleanTaskText, minutesBetween, TASK_MAX } from './tasksLogic';
 import { useManagers, useTasks, type Task } from './tasksData';
 import '../../lib/forms.css';
 import './tasks.css';
@@ -81,10 +81,7 @@ function OwnerTasks({ plantId }: { plantId: string }) {
     onError: (e) =>
       setMessage({
         ok: false,
-        text:
-          e instanceof RpcError && isNobodyOnDuty(e.detail)
-            ? t('tasks.nobodyOnDuty')
-            : t(errorMessageKey(e)),
+        text: t(errorMessageKey(e)),
       }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['tasks'] }),
   });

@@ -39,6 +39,17 @@ async function openEstimateRow(page: Page) {
   await page.locator('.estimate-list input').first().fill('2');
 }
 
+/** The next Monday–Friday after today in the plant's time zone, as YYYY-MM-DD. */
+function nextWeekday(): string {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(
+    new Date(),
+  );
+  const d = new Date(`${today}T12:00:00Z`);
+  do d.setUTCDate(d.getUTCDate() + 1);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+  return d.toISOString().slice(0, 10);
+}
+
 const SCREENS: Screen[] = [
   { name: 'sign-in', path: '/sign-in', roles: ['nobody'] },
   {
@@ -192,11 +203,15 @@ const SCREENS: Screen[] = [
     name: 'load-out add special item',
     path: '/control/load-out/entry',
     roles: ['owner'],
-    open: (p) =>
-      p
+    open: async (p) => {
+      // Date-proof: the page opens on the next loading morning, which can be a day with no routes
+      // (Saturday, Sunday). Every seeded route runs on weekdays, so pick the next weekday.
+      await p.locator('#lo-date').fill(nextWeekday());
+      await p
         .locator('.lo-route button.secondary', { hasText: /special|item/i })
         .first()
-        .click(),
+        .click();
+    },
   },
   { name: 'setup machines', path: '/control/setup/machines', roles: ['owner', 'manager'] },
   {

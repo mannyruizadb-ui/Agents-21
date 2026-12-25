@@ -28,6 +28,11 @@ describe('defaults', () => {
   it('owner bar is unchanged (Washers · Queue · Load-out)', () => {
     expect(defaultLayout('owner').tabs).toEqual(['washers', 'queue', 'loadOut']);
   });
+  it('lead and viewer Home includes Machines down', () => {
+    for (const role of ['lead', 'viewer'] as const) {
+      expect(defaultLayout(role).tiles.map((t) => t.id)).toContain('machinesDown');
+    }
+  });
   it('every default only uses tiles and tabs the role can open', () => {
     for (const role of ['owner', 'manager', 'lead', 'viewer'] as const) {
       const d = defaultLayout(role);
