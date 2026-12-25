@@ -186,15 +186,12 @@ function NextInQueue({ items }: { items: QueueRow[] }) {
     <Link
       to="/control/queue"
       className={top?.is_rush ? 'wb-next-banner rush stripes-warn' : 'wb-next-banner'}
-      aria-labelledby="next-in-queue"
     >
       <span className="wb-next-icon" aria-hidden="true">
         <IconRush size="28" />
       </span>
       <span className="wb-next-body">
-        <span id="next-in-queue" className="head wb-next-title">
-          {t('washroom.nextInQueue')}
-        </span>
+        <span className="head wb-next-title">{t('washroom.nextInQueue')}</span>
         {top ? (
           <>
             <span className="wb-next-line">

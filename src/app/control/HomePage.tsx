@@ -150,15 +150,11 @@ export function HomePage() {
         <h1>{t('home.title')}</h1>
         <div className="home-header-actions">
           {(isOwner || isManager) && (
-            <Link
-              to="/control/alerts"
-              className="home-icon-button"
-              aria-label={
-                alertCount > 0 ? t('home.bellLabel', { count: alertCount }) : t('nav.alerts')
-              }
-              title={t('nav.alerts')}
-            >
+            <Link to="/control/alerts" className="home-icon-button" title={t('nav.alerts')}>
               <IconBell size="1.6em" />
+              <span className="visually-hidden">
+                {alertCount > 0 ? t('home.bellLabel', { count: alertCount }) : t('nav.alerts')}
+              </span>
               {alertCount > 0 && (
                 <span className="nav-badge" aria-hidden="true">
                   {alertCount > 99 ? '99+' : alertCount}
