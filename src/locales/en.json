@@ -665,7 +665,10 @@
     "filterDone_one": "Done ({{count}})",
     "filterDone_other": "Done ({{count}})",
     "addNote": "Add a note (optional)",
-    "justSent": "Just sent"
+    "justSent": "Just sent",
+    "confirmDone": "Mark this task done?",
+    "yesDone": "Yes, done ✓",
+    "notYet": "No"
   },
   "nav": {
     "label": "Main",

@@ -252,6 +252,8 @@ function MyTaskCard({ task }: { task: Task }) {
   const clock = useClock();
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  /** Two taps to finish (review #13): a pocket tap can't close a task. */
+  const [confirming, setConfirming] = useState(false);
   const id = task.task_id ?? '';
   const done = useMutation({
     mutationFn: async () => {
@@ -263,7 +265,10 @@ function MyTaskCard({ task }: { task: Task }) {
       );
     },
     onSuccess: () => setError(null),
-    onError: (e) => setError(t(errorMessageKey(e))),
+    onError: (e) => {
+      setConfirming(false);
+      setError(t(errorMessageKey(e)));
+    },
     onSettled: () => void qc.invalidateQueries({ queryKey: ['tasks'] }),
   });
   return (
@@ -292,14 +297,39 @@ function MyTaskCard({ task }: { task: Task }) {
           {error}
         </p>
       )}
-      <button
-        type="button"
-        className="task-big task-done-button"
-        disabled={done.isPending}
-        onClick={() => done.mutate()}
-      >
-        {t('tasks.done')}
-      </button>
+      {confirming ? (
+        <div className="task-confirm" role="group" aria-labelledby={`confirm-${id}`}>
+          <p id={`confirm-${id}`}>
+            <strong>{t('tasks.confirmDone')}</strong>
+          </p>
+          <div className="actions">
+            <button
+              type="button"
+              className="task-big task-done-button"
+              disabled={done.isPending}
+              onClick={() => done.mutate()}
+            >
+              {t('tasks.yesDone')}
+            </button>
+            <button
+              type="button"
+              className="task-big secondary"
+              disabled={done.isPending}
+              onClick={() => setConfirming(false)}
+            >
+              {t('tasks.notYet')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="task-big task-done-button"
+          onClick={() => setConfirming(true)}
+        >
+          {t('tasks.done')}
+        </button>
+      )}
     </li>
   );
 }

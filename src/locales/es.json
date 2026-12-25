@@ -665,7 +665,10 @@
     "filterDone_one": "Terminadas ({{count}})",
     "filterDone_other": "Terminadas ({{count}})",
     "addNote": "Agregar una nota (opcional)",
-    "justSent": "Recién mandada"
+    "justSent": "Recién mandada",
+    "confirmDone": "¿Marcar esta tarea como terminada?",
+    "yesDone": "Sí, terminada ✓",
+    "notYet": "No"
   },
   "nav": {
     "label": "Principal",
