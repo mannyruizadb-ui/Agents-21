@@ -501,7 +501,13 @@
     "allEstimated": "Todos los grupos de lavado tienen estimado.",
     "ourWork": "Nuestro trabajo",
     "viewLabel": "Mostrar trabajo de",
-    "customersTab": "Clientes"
+    "customersTab": "Clientes",
+    "refusedCount_one": "{{count}} estimado no se guardó. Anótalo otra vez, o bótalo.",
+    "refusedCount_other": "{{count}} estimados no se guardaron. Anótalos otra vez, o bótalos.",
+    "enterAgain": "Anotar otra vez",
+    "throwAway": "Botar",
+    "reentering": "Está otra vez en la lista para revisarlo y guardarlo.",
+    "refusedCount_many": "{{count}} estimados no se guardaron. Anótalos otra vez, o bótalos."
   },
   "signOut": {
     "pending_one": "{{count}} dato o arranque de lavadora no se ha enviado todavía.",
@@ -1365,6 +1371,12 @@
     "pace": "Ritmo",
     "perHour": "{{n}} / hora",
     "paceNone": "muy pronto",
-    "overStock": "Más de lo que tiene la planta: revise el conteo."
+    "overStock": "Más de lo que tiene la planta: revise el conteo.",
+    "refusedCount_one": "{{count}} línea no se guardó. Anótala otra vez, o bótala.",
+    "refusedCount_other": "{{count}} líneas no se guardaron. Anótalas otra vez, o bótalas.",
+    "enterAgain": "Anotar otra vez",
+    "saveAgain": "Guardar otra vez",
+    "throwAway": "Botar",
+    "refusedCount_many": "{{count}} líneas no se guardaron. Anótalas otra vez, o bótalas."
   }
 }

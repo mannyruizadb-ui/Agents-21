@@ -29,6 +29,7 @@ import { CategoryChips } from './CategoryChips';
 import { useCustomers } from '../deliveries/deliveriesData';
 import { AaDropOffView } from '../deliveries/AaDropOffView';
 import { useEstimateOutbox } from './useEstimateOutbox';
+import { draftFromRefused, refusedClearedBySave } from './refusedEstimates';
 import '../../lib/forms.css';
 import '../washroom/washroom.css';
 import './estimates.css';
@@ -102,6 +103,8 @@ function EstimatesScreen({
 
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [openId, setOpenId] = useState<string | null>(null);
+  // Refused estimates being entered again, per group: cleared once that group saves (#3).
+  const [reentering, setReentering] = useState<Record<string, string[]>>({});
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'warn' | 'bad'; text: string } | null>(
@@ -197,6 +200,18 @@ function EstimatesScreen({
         lastError: null,
       };
       const r = await outbox.submit(batch);
+      const cleared = refusedClearedBySave(
+        reentering,
+        valid.map((c) => c.group.id),
+        r.stored,
+      );
+      for (const id of cleared) outbox.dismiss(id);
+      if (cleared.length > 0) {
+        const savedIds = new Set(valid.map((c) => c.group.id));
+        setReentering((prev) =>
+          Object.fromEntries(Object.entries(prev).filter(([g]) => !savedIds.has(g))),
+        );
+      }
       setDrafts({});
       setReviewing(false);
       setMessage(
@@ -242,10 +257,16 @@ function EstimatesScreen({
           <IconOffline /> {t('estimates.offline')}
         </p>
       )}
+      {outbox.rejected.length > 0 && (
+        <p className="notice notice-bad" role="alert">
+          <IconWarning /> {t('estimates.refusedCount', { count: outbox.rejected.length })}
+        </p>
+      )}
       {outbox.rejected.map((r) => {
         const g = groups.data?.find((x) => x.id === r.washGroupId);
+        const again = reentering[r.washGroupId]?.includes(r.clientId) ?? false;
         return (
-          <div key={r.clientId} className="notice notice-bad" role="alert">
+          <div key={r.clientId} className="notice notice-bad">
             <p>
               <IconWarning />{' '}
               {t('estimates.rejected', {
@@ -256,9 +277,38 @@ function EstimatesScreen({
                 ? t('estimates.errors.tooOld')
                 : t(errorMessageKey({ message: r.errorCode }))}
             </p>
-            <button type="button" className="secondary" onClick={() => outbox.dismiss(r.clientId)}>
-              {t('station.dismiss')}
-            </button>
+            {again && <p className="hint">{t('estimates.reentering')}</p>}
+            <div className="actions">
+              {g && !again && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('ours');
+                    setDraft(g.id, draftFromRefused(r));
+                    setOpenId(g.id);
+                    setReentering((prev) => ({
+                      ...prev,
+                      [g.id]: [...(prev[g.id] ?? []), r.clientId],
+                    }));
+                  }}
+                >
+                  {t('estimates.enterAgain')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  outbox.dismiss(r.clientId);
+                  setReentering((prev) => ({
+                    ...prev,
+                    [r.washGroupId]: (prev[r.washGroupId] ?? []).filter((x) => x !== r.clientId),
+                  }));
+                }}
+              >
+                {t('estimates.throwAway')}
+              </button>
+            </div>
           </div>
         );
       })}

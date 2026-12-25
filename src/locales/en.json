@@ -500,7 +500,12 @@
     "allEstimated": "Every wash group has an estimate.",
     "ourWork": "Our work",
     "viewLabel": "Show work for",
-    "customersTab": "Customers"
+    "customersTab": "Customers",
+    "refusedCount_one": "{{count}} estimate was not saved. Enter it again, or throw it away.",
+    "refusedCount_other": "{{count}} estimates were not saved. Enter them again, or throw them away.",
+    "enterAgain": "Enter it again",
+    "throwAway": "Throw away",
+    "reentering": "Back in the list to check and save again."
   },
   "signOut": {
     "pending_one": "{{count}} entry or washer start hasn't been sent yet.",
@@ -1361,6 +1366,11 @@
     "pace": "Pace",
     "perHour": "{{n}} / hour",
     "paceNone": "too early",
-    "overStock": "More than the plant owns: check the count."
+    "overStock": "More than the plant owns: check the count.",
+    "refusedCount_one": "{{count}} line was not saved. Enter it again, or throw it away.",
+    "refusedCount_other": "{{count}} lines were not saved. Enter them again, or throw them away.",
+    "enterAgain": "Enter it again",
+    "saveAgain": "Save it again",
+    "throwAway": "Throw away"
   }
 }
