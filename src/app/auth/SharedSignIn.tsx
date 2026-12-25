@@ -19,6 +19,7 @@ type Status =
   | { kind: 'idle' }
   | { kind: 'signing-in' }
   | { kind: 'wrong' }
+  | { kind: 'empty' }
   | { kind: 'locked'; minutes: number }
   | { kind: 'rate_limited' }
   | { kind: 'failed' };
@@ -63,7 +64,7 @@ export function SharedSignIn({
     event.preventDefault();
     if (!person) return;
     if (password.length === 0) {
-      setStatus({ kind: 'wrong' });
+      setStatus({ kind: 'empty' });
       return;
     }
     setStatus({ kind: 'signing-in' });
@@ -92,13 +93,15 @@ export function SharedSignIn({
   const message =
     status.kind === 'wrong'
       ? t('sharedDevice.wrongPassword')
-      : status.kind === 'locked'
-        ? t('auth.locked', { count: status.minutes })
-        : status.kind === 'rate_limited'
-          ? t('auth.rateLimited')
-          : status.kind === 'failed'
-            ? t('auth.signInFailed')
-            : null;
+      : status.kind === 'empty'
+        ? t('auth.typePassword')
+        : status.kind === 'locked'
+          ? t('auth.locked', { count: status.minutes })
+          : status.kind === 'rate_limited'
+            ? t('auth.rateLimited')
+            : status.kind === 'failed'
+              ? t('auth.signInFailed')
+              : null;
 
   if (person) {
     return (
@@ -144,6 +147,7 @@ export function SharedSignIn({
           )}
           {message}
         </p>
+        <p className="hint">{t('auth.forgotPassword')}</p>
       </>
     );
   }

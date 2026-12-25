@@ -25,7 +25,11 @@
     "locked_one": "Too many wrong tries. Try again in {{count}} minute, or ask the owner to unlock you.",
     "locked_other": "Too many wrong tries. Try again in {{count}} minutes, or ask the owner to unlock you.",
     "rateLimited": "Too many sign-ins right now. Wait a minute and try again.",
-    "switchPerson": "Switch person"
+    "switchPerson": "Switch person",
+    "typeBoth": "Type your username and your password.",
+    "badUsername": "Usernames have no spaces, for example denise.l",
+    "forgotPassword": "Forgot your password? Ask the owner to reset it.",
+    "typePassword": "Type your password."
   },
   "changePassword": {
     "title": "Choose a new password",

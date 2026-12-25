@@ -26,7 +26,11 @@
     "locked_many": "Demasiados intentos. Intente en {{count}} minutos, o pida al dueño que lo desbloquee.",
     "locked_other": "Demasiados intentos. Intente en {{count}} minutos, o pida al dueño que lo desbloquee.",
     "rateLimited": "Demasiados inicios de sesión ahora. Espere un minuto e intente de nuevo.",
-    "switchPerson": "Cambiar de persona"
+    "switchPerson": "Cambiar de persona",
+    "typeBoth": "Escribe tu usuario y tu contraseña.",
+    "badUsername": "Los usuarios no tienen espacios, por ejemplo denise.l",
+    "forgotPassword": "¿Olvidaste la contraseña? Pídele al dueño que la cambie.",
+    "typePassword": "Escribe tu contraseña."
   },
   "changePassword": {
     "title": "Elija una contraseña nueva",
