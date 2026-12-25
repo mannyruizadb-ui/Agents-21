@@ -41,7 +41,7 @@ insert into public.machines (id, org_id, plant_id, area_id, name, kind) values
   ('60000000-0000-0000-0000-0000000011d1', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), 'Dryer 1', 'dryer'),
   ('60000000-0000-0000-0000-0000000011b1', pg_temp.id('orgB'), pg_temp.id('plantB'), pg_temp.id('washB'), 'Washer B', 'washer');
 
-select has_function('public', 'add_missed_washer_load', array['uuid', 'uuid', 'uuid', 'timestamp with time zone', 'boolean', 'uuid'], 'add_missed_washer_load exists');
+select has_function('public', 'add_missed_washer_load', array['uuid', 'uuid', 'uuid', 'timestamp with time zone', 'boolean', 'uuid', 'uuid'], 'add_missed_washer_load exists (p_queue_item_id added 2026-12-25)');
 select has_function('public', 'void_washer_load', array['uuid', 'uuid', 'text'], 'void_washer_load exists');
 select has_function('public', 'get_recent_washer_loads', array['uuid', 'uuid'], 'get_recent_washer_loads exists');
 

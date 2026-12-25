@@ -44,7 +44,7 @@ insert into public.queue_items (id, org_id, plant_id, area_id, wash_group_id, qt
    pg_temp.id('owner'), gen_random_uuid(), 'done', now() - interval '5 hours', now() - interval '2 hours', 3);
 insert into public.washer_cycles (id, org_id, plant_id, area_id, machine_id, wash_group_id, started_at, source, entered_by, client_id, queue_item_id) values
   ('e2131000-0000-0000-0000-000000000001', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'),
-   now() - interval '4 hours', 'manual', pg_temp.id('owner'), gen_random_uuid(), 'e2130000-0000-0000-0000-000000000001'),
+   now() - interval '4 hours', 'manual', pg_temp.id('manager'), gen_random_uuid(), 'e2130000-0000-0000-0000-000000000001'),   -- the manager's own tap (M1 option A)
   ('e2131000-0000-0000-0000-000000000002', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'),
    now() - interval '3 hours', 'manual', pg_temp.id('owner'), gen_random_uuid(), 'e2130000-0000-0000-0000-000000000001'),
   ('e2131000-0000-0000-0000-000000000003', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'),
@@ -60,7 +60,7 @@ select is((select shift_instance_id from public.washer_cycles where id = 'e21310
 
 select is(pg_temp.val_as('manager', $$select row((r).queue_item_id is not null, (r).queue_status, (r).queue_version, (r).loads_started, (r).loads_needed, (r).voided_at is not null)::text
             from (select public.void_washer_load(pg_temp.pin(), 'e2131000-0000-0000-0000-000000000001', 'wrong washer') r) x$$),
-  '(t,,,,,t)', 'L2: a manager voiding a previous-shift tap does not see the done item''s status, version or loads');
+  '(t,,,,,t)', 'L2: a manager voiding their own previous-shift tap does not see the done item''s status, version or loads');
 select is(pg_temp.val_as('manager', $$select row((r).queue_status, (r).queue_version, (r).duplicate)::text
             from (select public.void_washer_load(pg_temp.pin(), 'e2131000-0000-0000-0000-000000000001', 'again') r) x$$),
   '(,,t)', 'L2: the already-voided replay hides them too');

@@ -1310,7 +1310,7 @@ isOneToOne: false
           }
           Functions: {
             "add_missed_washer_load":
-{ Args: { "p_client_id": string,"p_is_rewash": boolean,"p_machine_id": string,"p_staff_session_id": string,"p_started_at": string,"p_wash_group_id": string }; Returns: Database["public"]['CompositeTypes']["washer_load_result"]
+{ Args: { "p_client_id": string,"p_is_rewash": boolean,"p_machine_id": string,"p_queue_item_id"?: string,"p_staff_session_id": string,"p_started_at": string,"p_wash_group_id": string }; Returns: Database["public"]['CompositeTypes']["washer_load_result"]
                           SetofOptions: {
         from: "*"
         to: "washer_load_result"
