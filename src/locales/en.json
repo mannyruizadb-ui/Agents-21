@@ -103,7 +103,7 @@
     "shiftGroup": "{{area}} · {{shift}}",
     "shiftVariant": "{{from}}–{{to}} ({{days}})",
     "shiftPartly": "partly",
-    "noManager": "No manager is set for the {{shift}} shift ({{area}}). Tasks and alarms for it go to nobody.",
+    "noManager": "No manager is set for the {{shift}} shift ({{area}}). Tasks and alarms for it come to you.",
     "setInPeople": "Set in People"
   },
   "control": {
@@ -672,7 +672,8 @@
     "justSent": "Just sent",
     "confirmDone": "Mark this task done?",
     "yesDone": "Yes, done ✓",
-    "notYet": "No"
+    "notYet": "No",
+    "sentToYou": "Nobody is on duty, so it went to you."
   },
   "nav": {
     "label": "Main",

@@ -69,10 +69,14 @@ function OwnerTasks({ plantId }: { plantId: string }) {
         }),
       );
     },
-    onSuccess: () => {
+    onSuccess: (r) => {
       clientId.current = null;
       setBody('');
-      setMessage({ ok: true, text: t('tasks.sent') });
+      // Owner 2026-12-25: with nobody on duty the server sends it to the owners instead.
+      setMessage({
+        ok: true,
+        text: r.sent_to_owner_fallback ? t('tasks.sentToYou') : t('tasks.sent'),
+      });
     },
     onError: (e) =>
       setMessage({

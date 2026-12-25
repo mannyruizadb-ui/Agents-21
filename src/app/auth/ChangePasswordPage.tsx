@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { callManageUsers, ManageUsersError } from '../../features/admin/manageUsers';
 import '../../lib/forms.css';
 
-const MIN_CHARS = 10;
+const MIN_CHARS = 6;
 const MAX_BYTES = 72;
 
 type ErrorKey = 'tooShort' | 'tooLong' | 'mismatch' | 'same' | 'failed';

@@ -103,7 +103,7 @@
     "shiftGroup": "{{area}} · {{shift}}",
     "shiftVariant": "{{from}}–{{to}} ({{days}})",
     "shiftPartly": "en parte",
-    "noManager": "No hay gerente para el turno {{shift}} ({{area}}). Las tareas y alarmas de ese turno no le llegan a nadie.",
+    "noManager": "No hay gerente para el turno {{shift}} ({{area}}). Las tareas y alarmas de ese turno te llegan a ti.",
     "setInPeople": "Ponerlo en Personas"
   },
   "control": {
@@ -672,7 +672,8 @@
     "justSent": "Recién mandada",
     "confirmDone": "¿Marcar esta tarea como terminada?",
     "yesDone": "Sí, terminada ✓",
-    "notYet": "No"
+    "notYet": "No",
+    "sentToYou": "No hay nadie de turno, así que te llegó a ti."
   },
   "nav": {
     "label": "Principal",
