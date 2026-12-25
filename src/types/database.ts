@@ -1401,6 +1401,11 @@ isOneToOne: false
               "alert_id": string,"created_at": string,"kind": string,"payload": Json,"still_current": boolean
             }[]
                            },
+"get_my_recent_finished_goods":
+{ Args: { "p_plant_id": string }; Returns: {
+              "area_id": string,"client_id": string,"fix_until": string,"id": string,"item_type_id": string,"loose_pieces": number,"note": string,"occurred_at": string,"pack_size_used": number,"packs": number,"pieces": number,"production_date": string,"recorded_at": string,"shift_instance_id": string,"void_reason": string,"voided_at": string,"wash_group_id": string
+            }[]
+                           },
 "get_pending_push_alerts":
 { Args: Record<PropertyKey, never>; Returns: {
               "alert_created": string,"alert_id": string,"area_name": string,"auth": string,"down_since": string,"endpoint": string,"language": string,"machine_id": string,"machine_kind": "washer"|"dryer"|"ironer"|"folder"|"wrapper"|"utility"|"other","machine_name": string,"org_id": string,"p256dh": string,"plant_id": string,"plant_name": string,"reason_code": string,"reason_label_i18n": Json,"still_down": boolean,"subscription_id": string,"user_id": string
