@@ -11,6 +11,10 @@ create function pg_temp.ben() returns uuid language sql as $$
   select (public.start_staff_session('b0000000-0000-0000-0000-0000000000a2', '1470')).staff_session_id;
 $$;
 grant execute on function pg_temp.ben() to authenticated, anon;
+-- The manager works during running washroom and finishing shifts (managers read and undo only the
+-- current shift's rows), built relative to now().
+select pg_temp.current_shift(pg_temp.id('wash')) is not null as current_washroom_shift,
+       pg_temp.current_shift(pg_temp.id('fin')) is not null as current_finishing_shift;
 
 -- Activity by the manager: a washer tap and its undo, an estimate, finished goods and a void.
 select is(array[

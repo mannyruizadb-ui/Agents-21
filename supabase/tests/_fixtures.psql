@@ -263,3 +263,46 @@ create function pg_temp.si(p_area uuid, p_name text, p_date date) returns uuid l
 $$;
 grant execute on function pg_temp.id(text), pg_temp.login(uuid), pg_temp.login_anon(),
   pg_temp.ny(text), pg_temp.si(uuid, text, date) to authenticated, anon;
+
+-- ── Clock-relative fixtures ───────────────────────────────────────────────────────────────────────
+-- now() is the real clock (one value per test transaction) and cannot be pinned, so anything an RPC or
+-- policy checks against now() (entry windows, undo windows, "current shift only") must be built
+-- relative to now(), never on the fixed week above. Plant A has no holiday rules, so no date here is
+-- ever a closure day, whatever today is (only 193 adds rules, and only to its own checks).
+--
+-- pg_temp.current_shift(area): a one-off shift instance in that area running from 6 h ago to 6 h from
+-- now (inactive shift, so nothing regenerates it). Taps and entries made "now" land in it, so a
+-- manager / lead / viewer can read and undo them (current-shift-only RLS, 20261106022557).
+create function pg_temp.current_shift(p_area uuid) returns uuid language plpgsql as $$
+declare
+  v_shift uuid := gen_random_uuid();
+  v_si    uuid := gen_random_uuid();
+begin
+  insert into public.shifts (id, org_id, plant_id, area_id, name, start_local, end_local, days_of_week, active)
+  select v_shift, a.org_id, a.plant_id, a.id, 'Current', '00:00', '01:00', '{0}', false
+    from public.areas a where a.id = p_area;
+  insert into public.shift_instances (id, org_id, plant_id, area_id, shift_id, business_date, starts_at, ends_at)
+  select v_si, a.org_id, a.plant_id, a.id, v_shift, (now() at time zone 'America/New_York')::date,
+         now() - interval '6 hours', now() + interval '6 hours'
+    from public.areas a where a.id = p_area;
+  return v_si;
+end;
+$$;
+-- pg_temp.recent_monday(): the Monday two weeks before this week's Monday (plant-local), i.e. 14–20
+-- days ago. A week generated from it is fully in the past and inside every 30-day entry window, and
+-- its Monday 00:00 – next Tuesday span holds no DST change (US changes happen on a Sunday at 02:00,
+-- and tests only use the Sunday before it from 13:00 on).
+create function pg_temp.recent_monday() returns date language sql stable as $$
+  select (date_trunc('week', now() at time zone 'America/New_York'))::date - 14;
+$$;
+-- pg_temp.rd(day offset from recent_monday, 'HH:MI'): plant-local time on that day → timestamptz.
+create function pg_temp.rd(p_day int, p_time text) returns timestamptz language sql stable as $$
+  select ((pg_temp.recent_monday() + p_day)::text || ' ' || p_time)::timestamp at time zone 'America/New_York';
+$$;
+-- pg_temp.far_monday(): the Monday 208 weeks (about 4 years) after this week's Monday: a date that is
+-- always in the future, for "future instances follow edits" checks (a fixed future date turns into the
+-- past one day and the check breaks).
+create function pg_temp.far_monday() returns date language sql stable as $$
+  select (date_trunc('week', now() at time zone 'America/New_York'))::date + 7 * 208;
+$$;
+grant execute on function pg_temp.recent_monday(), pg_temp.rd(int, text), pg_temp.far_monday() to authenticated, anon;

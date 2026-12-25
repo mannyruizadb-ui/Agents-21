@@ -6,6 +6,10 @@ begin;
 \ir _fixtures.psql
 select plan(42);
 
+-- record_finished_goods accepts occurred_at up to 30 days back, so entries use a recent week (Mon =
+-- pg_temp.recent_monday(), 14–20 days ago; plant A has no closure days) instead of the fixture week.
+select app.generate_shift_instances(pg_temp.id('plantA'), 7, pg_temp.recent_monday());
+
 -- Entry staff: Ana (home shift finishing Evening), Ben (no home shift), Cy (inactive later), Zed (plant B).
 insert into public.entry_staff (id, org_id, plant_id, display_name, home_shift_id, pin_hash) values
   ('b0000000-0000-0000-0000-0000000000a1', pg_temp.id('orgA'), pg_temp.id('plantA'), 'Ana', pg_temp.id('finEvening'), extensions.crypt('2580', extensions.gen_salt('bf'))),
@@ -89,14 +93,14 @@ select is((select count(*)::int from public.staff_sessions where staff_id = 'b00
   'failed calls never leave a session behind half-used (each call rolls back as a whole)');
 
 -- ══ record_finished_goods (E1) ════════════════════════════════════════════
-select is(pg_temp.writes($$select public.record_finished_goods(pg_temp.id('mat'), 0, 5, gen_random_uuid(), pg_temp.ana(), p_occurred_at => pg_temp.ny('2026-11-03 11:30'))$$),
+select is(pg_temp.writes($$select public.record_finished_goods(pg_temp.id('mat'), 0, 5, gen_random_uuid(), pg_temp.ana(), p_occurred_at => pg_temp.rd(1, '11:30'))$$),
   '{1,1,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,42501}',
   'record_finished_goods: owner/manager with a staff session only (a lead or viewer cannot write finished goods)');
 select is(pg_temp.val_as('manager', $$select row(r.packs, r.pack_size_used, r.loose_pieces, r.pieces, r.warning, r.duplicate)::text
-                                       from public.record_finished_goods(pg_temp.id('napkin'), 7, 34, pg_temp.cid(10), pg_temp.ana(), p_occurred_at => pg_temp.ny('2026-11-03 11:30')) r$$),
+                                       from public.record_finished_goods(pg_temp.id('napkin'), 7, 34, pg_temp.cid(10), pg_temp.ana(), p_occurred_at => pg_temp.rd(1, '11:30')) r$$),
   '(7,100,34,734,,f)', 'pack item: 7 × 100 + 34 = 734 pieces (generated); no warning');
 select is(pg_temp.val_as('manager', $$select row(r.pack_size_used, r.pieces, r.warning)::text
-                                       from public.record_finished_goods(pg_temp.id('napkin'), 2, 60, gen_random_uuid(), pg_temp.ana(), 50, p_occurred_at => pg_temp.ny('2026-11-03 11:30')) r$$),
+                                       from public.record_finished_goods(pg_temp.id('napkin'), 2, 60, gen_random_uuid(), pg_temp.ana(), 50, p_occurred_at => pg_temp.rd(1, '11:30')) r$$),
   '(50,160,LOOSE_EXCEEDS_PACK)', 'per-entry pack size override 50; warning when loose ≥ pack size');
 select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('napkin'), 7, 34, pg_temp.cid(10), null)).duplicate$$),
   'true', 'idempotent retry (no session needed for an entry already saved)');
@@ -128,16 +132,16 @@ select is(pg_temp.run_as('manager', $$select public.record_finished_goods(pg_tem
   'STAFF_SESSION_REQUIRED', 'finished goods need name + PIN');
 
 -- Shift attribution (A8): Ana's home shift is finishing Evening.
-select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), pg_temp.ana(), p_shift_choice => 'my', p_occurred_at => pg_temp.ny('2026-11-03 01:00'))).shift_instance_id$$),
-  pg_temp.si(pg_temp.id('fin'), 'Evening', '2026-11-02')::text, '"My shift": 01:00 still counts for the Evening shift that ended at 00:00 (6-hour window)');
-select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), pg_temp.ana(), p_shift_choice => 'next', p_occurred_at => pg_temp.ny('2026-11-03 01:00'))).shift_instance_id$$),
-  pg_temp.si(pg_temp.id('fin'), 'Night', '2026-11-03')::text, '"Next shift": the next finishing instance');
+select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), pg_temp.ana(), p_shift_choice => 'my', p_occurred_at => pg_temp.rd(1, '01:00'))).shift_instance_id$$),
+  pg_temp.si(pg_temp.id('fin'), 'Evening', pg_temp.recent_monday())::text, '"My shift": 01:00 still counts for the Evening shift that ended at 00:00 (6-hour window)');
+select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), pg_temp.ana(), p_shift_choice => 'next', p_occurred_at => pg_temp.rd(1, '01:00'))).shift_instance_id$$),
+  pg_temp.si(pg_temp.id('fin'), 'Night', pg_temp.recent_monday() + 1)::text, '"Next shift": the next finishing instance');
 select set_config('test.s6', pg_temp.sess('manager', 'b0000000-0000-0000-0000-0000000000a2', '1470')::text, true);
-select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), current_setting('test.s6')::uuid, p_occurred_at => pg_temp.ny('2026-11-03 11:30'))).shift_instance_id$$),
-  pg_temp.si(pg_temp.id('fin'), 'Day', '2026-11-03')::text, 'no home shift: the area''s clock-based shift');
+select is(pg_temp.val_as('manager', $$select (public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), current_setting('test.s6')::uuid, p_occurred_at => pg_temp.rd(1, '11:30'))).shift_instance_id$$),
+  pg_temp.si(pg_temp.id('fin'), 'Day', pg_temp.recent_monday() + 1)::text, 'no home shift: the area''s clock-based shift');
 select set_config('test.s7', pg_temp.sess('manager', 'b0000000-0000-0000-0000-0000000000a2', '1470')::text, true);
-select is(pg_temp.val_as('manager', $$select row(r.shift_instance_id, r.production_date)::text from public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), current_setting('test.s7')::uuid, p_occurred_at => pg_temp.ny('2026-11-01 13:00')) r$$),
-  '(,2026-11-01)', 'off-shift (Sunday, no shift): no instance; production_date stored (security carry-forward)');
+select is(pg_temp.val_as('manager', $$select row(r.shift_instance_id, r.production_date)::text from public.record_finished_goods(pg_temp.id('mat'), 0, 2, gen_random_uuid(), current_setting('test.s7')::uuid, p_occurred_at => pg_temp.rd(-1, '13:00')) r$$),
+  '(,' || (pg_temp.recent_monday() - 1) || ')', 'off-shift (Sunday, no shift): no instance; production_date stored (security carry-forward)');
 
 -- No oracle.
 select is(array[pg_temp.run_as('ownerB', $$select public.record_finished_goods(pg_temp.id('mat'), 1, 0, gen_random_uuid(), null)$$),

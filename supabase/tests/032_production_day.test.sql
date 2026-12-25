@@ -81,11 +81,11 @@ select is(array[(select production_date from public.shift_instances where id = p
 -- ── Shift edits re-date the future instance (trigger on starts_at) ───────
 insert into public.shifts (id, org_id, plant_id, area_id, name, start_local, end_local, days_of_week) values
   ('90000000-0000-0000-0000-0000000000d1', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('spare'), 'Brunch', '11:00', '11:30', '{2}');
-select lives_ok($$select app.generate_shift_instances(pg_temp.id('plantA'), 2, '2030-01-07')$$, 'future Mon–Tue generated');
+select lives_ok($$select app.generate_shift_instances(pg_temp.id('plantA'), 2, pg_temp.far_monday())$$, 'future Mon–Tue generated');
 update public.shifts set start_local = '12:30', end_local = '13:00' where id = '90000000-0000-0000-0000-0000000000d1';
-select lives_ok($$select app.generate_shift_instances(pg_temp.id('plantA'), 2, '2030-01-07')$$, 'regenerated after the edit');
-select is((select production_date from public.shift_instances where shift_id = '90000000-0000-0000-0000-0000000000d1' and business_date = '2030-01-08'),
-  '2030-01-08'::date, 'Tue 11:00 → Monday became Tue 12:30 → Tuesday when the shift moved');
+select lives_ok($$select app.generate_shift_instances(pg_temp.id('plantA'), 2, pg_temp.far_monday())$$, 'regenerated after the edit');
+select is((select production_date from public.shift_instances where shift_id = '90000000-0000-0000-0000-0000000000d1' and business_date = pg_temp.far_monday() + 1),
+  pg_temp.far_monday() + 1, 'Tue 11:00 → Monday became Tue 12:30 → Tuesday when the shift moved');
 
 -- ── Changing production_day_start: future instances only ─────────────────
 select lives_ok($$select app.generate_shift_instances(pg_temp.id('plantA'), 2, '2020-01-06')$$, 'past Mon–Tue generated');
@@ -93,12 +93,12 @@ select is(array[pg_temp.run_as('manager', $$update public.plants set production_
                 pg_temp.run_as('owner',   $$update public.plants set production_day_start = '15:00' where id = pg_temp.id('plantA')$$)],
   '{0,1}', 'only the owner changes production_day_start');
 select is(array[(select production_date from public.shift_instances where id = pg_temp.si(pg_temp.id('wash'), 'Evening', '2020-01-06')),
-                (select production_date from public.shift_instances where id = pg_temp.si(pg_temp.id('wash'), 'Evening', '2030-01-07'))],
-  array['2020-01-06', '2030-01-06']::date[],
+                (select production_date from public.shift_instances where id = pg_temp.si(pg_temp.id('wash'), 'Evening', pg_temp.far_monday()))],
+  array['2020-01-06'::date, pg_temp.far_monday() - 1],
   'with 15:00, Mon 14:00 belongs to Sunday: the future instance is re-dated, the past one keeps its date');
 select is((select count(*)::int from public.audit_log where action = 'shift_instances.update'
-            and entity_id = pg_temp.si(pg_temp.id('wash'), 'Evening', '2030-01-07')
-            and before ->> 'production_date' = '2030-01-07' and after ->> 'production_date' = '2030-01-06'),
+            and entity_id = pg_temp.si(pg_temp.id('wash'), 'Evening', pg_temp.far_monday())
+            and before ->> 'production_date' = pg_temp.far_monday()::text and after ->> 'production_date' = (pg_temp.far_monday() - 1)::text),
   1, 're-dating is audited');
 
 select * from finish();

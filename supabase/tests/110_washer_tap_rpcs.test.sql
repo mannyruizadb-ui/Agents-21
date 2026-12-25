@@ -15,6 +15,9 @@ insert into public.machines (id, org_id, plant_id, area_id, name, kind, active, 
   ('60000000-0000-0000-0000-0000000000a5', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), 'Washer 5', 'washer', false, 1.00),
   ('60000000-0000-0000-0000-0000000000a4', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), 'Dryer 1', 'dryer', true, 1.00),
   ('60000000-0000-0000-0000-0000000000b1', pg_temp.id('orgB'), pg_temp.id('plantB'), pg_temp.id('washB'), 'Washer B', 'washer', true, 1.00);
+-- The taps below happen now, during a running washroom shift (leads and managers read and undo only the
+-- current shift's cycles and completed items; built relative to now(), not on the fixture week).
+select pg_temp.current_shift(pg_temp.id('wash')) is not null as current_washroom_shift;
 
 create function pg_temp.cid(n int) returns uuid language sql immutable as $$
   select ('c0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid;

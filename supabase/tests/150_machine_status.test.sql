@@ -16,6 +16,9 @@ insert into public.machines (id, org_id, plant_id, area_id, name, kind, active) 
   ('60000000-0000-0000-0000-0000000000a6', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('fin'), 'Ironer M', 'ironer', true),
   ('60000000-0000-0000-0000-0000000000b1', pg_temp.id('orgB'), pg_temp.id('plantB'), pg_temp.id('washB'), 'Washer B', 'washer', true),
   ('60000000-0000-0000-0000-0000000000c1', pg_temp.id('orgA'), pg_temp.id('plantA2'), pg_temp.id('washA2'), 'Washer A2', 'washer', true);
+-- Plant A's washroom has a shift running now (leads undo and read only the current shift's taps and
+-- completed items); plant A2 gets its own, already ended, shift below.
+select pg_temp.current_shift(pg_temp.id('wash')) is not null as current_washroom_shift;
 
 create function pg_temp.cid(n int) returns uuid language sql immutable as $$
   select ('c0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid;
