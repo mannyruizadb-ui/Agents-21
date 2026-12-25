@@ -353,7 +353,7 @@
     "open": "+ Add rewash"
   },
   "estimates": {
-    "title": "Dirty work waiting",
+    "title": "Estimates",
     "intro": "For each wash group, say how much dirty work is waiting. Review, then save once with your PIN.",
     "notAllowed": "Only the owner and managers enter estimates.",
     "summaryTitle": "Waiting now",
@@ -752,7 +752,7 @@
     "tasksOpen_other": "open tasks",
     "myTasksOpen_one": "open for you",
     "myTasksOpen_other": "open for you",
-    "dirtyWork": "Dirty work waiting",
+    "dirtyWork": "Estimates",
     "loadsWaiting_one": "load waiting",
     "loadsWaiting_other": "loads waiting",
     "doneAround": "Done around {{time}}",

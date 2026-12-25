@@ -353,7 +353,7 @@
     "open": "+ Agregar relavado"
   },
   "estimates": {
-    "title": "Ropa sucia esperando",
+    "title": "Estimados",
     "intro": "Para cada grupo de lavado, di cuánta ropa sucia está esperando. Revisa y guarda una sola vez con tu PIN.",
     "notAllowed": "Solo el dueño y los gerentes ponen estimados.",
     "summaryTitle": "Esperando ahora",
@@ -752,7 +752,7 @@
     "tasksOpen_other": "tareas abiertas",
     "myTasksOpen_one": "abierta para ti",
     "myTasksOpen_other": "abiertas para ti",
-    "dirtyWork": "Trabajo sucio esperando",
+    "dirtyWork": "Estimados",
     "loadsWaiting_one": "carga esperando",
     "loadsWaiting_other": "cargas esperando",
     "doneAround": "Listo hacia las {{time}}",

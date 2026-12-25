@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequiredSession } from '../../app/auth/sessionContext';
+import { userStore } from '../../lib/scopedStore';
 import { useNow, useOnline } from '../../lib/useNow';
 import { useLiveRefetch } from '../../lib/useLiveRefetch';
 import { IconOffline, IconReady, IconWarning } from '../washroom/Icons';
@@ -11,6 +12,7 @@ import { useMyRoles } from '../washroom/useMyRoles';
 import { EstimateRow, type Draft } from './EstimateRow';
 import { useAmountText } from './useAmountText';
 import { parseAmount, summarize, toLoads, type EstimateUnit } from './estimateMath';
+import { readDrafts, writeDrafts } from './estimateDrafts';
 import type { OutboxBatch } from './estimateOutbox';
 import {
   useCurrentEstimates,
@@ -77,7 +79,14 @@ function EstimatesScreen({ userId, plantId }: { userId: string; plantId: string 
   const capacity = useWasherCapacity(plantId);
   const outbox = useEstimateOutbox(userId, plantId, reuse.data ?? 0);
 
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  // Kept on the phone while typing (review #9): leaving the screen or a reload loses nothing.
+  const [drafts, setDraftsState] = useState<Record<string, Draft>>(() =>
+    readDrafts(userStore(userId), plantId),
+  );
+  const setDrafts = (next: Record<string, Draft>) => {
+    writeDrafts(userStore(userId), plantId, next);
+    setDraftsState(next);
+  };
   const [openId, setOpenId] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [staffId, setStaffId] = useState(() => readLastStaff(userId));
@@ -137,10 +146,10 @@ function EstimatesScreen({ userId, plantId }: { userId: string; plantId: string 
 
   function setDraft(groupId: string, d: Draft | null) {
     setMessage(null);
-    setDrafts((prev) =>
+    setDrafts(
       d
-        ? { ...prev, [groupId]: d }
-        : Object.fromEntries(Object.entries(prev).filter(([k]) => k !== groupId)),
+        ? { ...drafts, [groupId]: d }
+        : Object.fromEntries(Object.entries(drafts).filter(([k]) => k !== groupId)),
     );
   }
 
@@ -198,8 +207,11 @@ function EstimatesScreen({ userId, plantId }: { userId: string; plantId: string 
       const r = await outbox.submit(batch, staffId);
       setPin('');
       setUsePinAnyway(false);
-      setDrafts({});
-      setReviewing(false);
+      // Cleared only once the batch is safe on the phone (or saved): otherwise keep what was typed.
+      if (r.stored) {
+        setDrafts({});
+        setReviewing(false);
+      }
       setMessage(
         r.saved === batch.entries.length
           ? { kind: 'ok', text: t('estimates.saved', { count: r.saved }) }
