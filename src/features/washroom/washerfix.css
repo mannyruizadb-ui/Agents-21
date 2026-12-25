@@ -1,0 +1,105 @@
+/* Fix a washer load. Targets ≥ 56 px for the main actions; status always has words. */
+.form-page .wf-add-button {
+  width: 100%;
+  min-height: var(--target);
+  margin: var(--sp-sm) 0 var(--sp-md);
+}
+.wf-form {
+  margin: var(--sp-sm) 0 var(--sp-md);
+  padding: var(--sp-md);
+  border: 2px solid var(--c-info);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.wf-form h2 {
+  margin-top: 0;
+}
+.wf-form fieldset {
+  /* A fieldset is min-content wide by default: at large text that pushes the page sideways. */
+  min-width: 0;
+  border: 0;
+  margin: 0 0 var(--sp-sm);
+  padding: 0;
+}
+.wf-form legend {
+  font-weight: 700;
+  margin-bottom: var(--sp-xs);
+}
+.form-page .wf-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  min-height: var(--target);
+  margin: 0;
+}
+.wf-radio span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.form-page .wf-radio input {
+  /* Beat the generic full-width .form-page input rule. */
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+.wf-form .error:empty {
+  display: none;
+}
+.form-page .wf-list {
+  list-style: none;
+  margin: 0 0 var(--sp-md);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-sm);
+}
+.wf-load {
+  border: 1px solid var(--c-seam);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  padding: var(--sp-sm) var(--sp-md);
+}
+.wf-load.voided {
+  border-style: dashed;
+  background: var(--c-surface-low);
+}
+.wf-load.voided .wf-load-what,
+.wf-load.voided .wf-load-time {
+  text-decoration: line-through;
+  color: var(--c-text-muted);
+}
+.wf-load-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+}
+.wf-load-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-sm);
+}
+.wf-tags:empty {
+  display: none;
+}
+.wf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
+  margin: var(--sp-xs) 0;
+}
+.wf-removed {
+  margin: var(--sp-xs) 0;
+}
+/* Fix actions are entry targets: ≥ 56 px (CLAUDE.md UX principles). */
+.form-page .wf-actions button,
+.form-page .wf-remove {
+  min-height: 56px;
+}
+.form-page .wf-remove {
+  margin-top: var(--sp-xs);
+}

@@ -14,6 +14,7 @@ describe('backTarget', () => {
   it('goes to the parent screen from deeper screens', () => {
     expect(backTarget('/control/load-out/entry')).toBe('/control/load-out');
     expect(backTarget('/control/machines')).toBe('/control/washers');
+    expect(backTarget('/control/washers/fix')).toBe('/control/washers');
     expect(backTarget('/control/setup/machines')).toBe('/control/more');
     expect(backTarget('/control/people')).toBe('/control/more');
     expect(backTarget('/control/deliveries')).toBe('/control/more');

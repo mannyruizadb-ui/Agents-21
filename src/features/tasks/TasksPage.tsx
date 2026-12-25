@@ -72,10 +72,14 @@ function OwnerTasks({ plantId }: { plantId: string }) {
         }),
       );
     },
-    onSuccess: () => {
+    onSuccess: (r) => {
       clientId.current = null;
       setBody('');
-      setMessage({ ok: true, text: t('tasks.sent') });
+      // Owner 2026-12-25: with nobody on duty the server sends it to the owners instead.
+      setMessage({
+        ok: true,
+        text: r?.sent_to_owner_fallback ? t('tasks.sentToOwnerFallback') : t('tasks.sent'),
+      });
     },
     onError: (e) =>
       setMessage({
@@ -188,32 +192,40 @@ function OwnerTasks({ plantId }: { plantId: string }) {
             </p>
           )}
           <ul className="task-list">
-            {open.map((x) => (
-              <li key={x.task_id ?? ''} className="task-card open">
-                <div className="task-card-head">
-                  <span className="status-pill warn">
-                    <IconWarning /> {t('tasks.openPill')}
-                  </span>
-                  <span className="mono task-age">
-                    {minutesBetween(x.created_at ?? '', now) < 1
-                      ? t('tasks.justSent')
-                      : t('tasks.openFor', { time: ago(minutesBetween(x.created_at ?? '', now)) })}
-                  </span>
-                </div>
-                <p className="task-body">{x.body}</p>
-                <p className="task-meta">
-                  {x.to_on_duty
-                    ? t('tasks.toOnDuty', { names: nameOf(x.assignee_user_ids) })
-                    : t('tasks.toNamed', { names: nameOf(x.assignee_user_ids) })}
-                </p>
-                <p className="task-meta">
-                  <IconBell /> {t('tasks.reminderEvery')}
-                </p>
-                {x.created_by_name && (
-                  <p className="task-meta">{t('tasks.sentBy', { name: x.created_by_name })}</p>
-                )}
-              </li>
-            ))}
+            {open.map((x) =>
+              // Nobody was on duty, so it came to the owners: they finish it here themselves (else it
+              // keeps reminding them every 10 minutes).
+              x.sent_to_owner_fallback ? (
+                <MyTaskCard key={x.task_id ?? ''} task={x} extra={t('tasks.toOwnersFallback')} />
+              ) : (
+                <li key={x.task_id ?? ''} className="task-card open">
+                  <div className="task-card-head">
+                    <span className="status-pill warn">
+                      <IconWarning /> {t('tasks.openPill')}
+                    </span>
+                    <span className="mono task-age">
+                      {minutesBetween(x.created_at ?? '', now) < 1
+                        ? t('tasks.justSent')
+                        : t('tasks.openFor', {
+                            time: ago(minutesBetween(x.created_at ?? '', now)),
+                          })}
+                    </span>
+                  </div>
+                  <p className="task-body">{x.body}</p>
+                  <p className="task-meta">
+                    {x.to_on_duty
+                      ? t('tasks.toOnDuty', { names: nameOf(x.assignee_user_ids) })
+                      : t('tasks.toNamed', { names: nameOf(x.assignee_user_ids) })}
+                  </p>
+                  <p className="task-meta">
+                    <IconBell /> {t('tasks.reminderEvery')}
+                  </p>
+                  {x.created_by_name && (
+                    <p className="task-meta">{t('tasks.sentBy', { name: x.created_by_name })}</p>
+                  )}
+                </li>
+              ),
+            )}
           </ul>
         </>
       )}
@@ -278,7 +290,7 @@ function ReviewCard({ task }: { task: Task }) {
   );
 }
 
-function MyTaskCard({ task }: { task: Task }) {
+function MyTaskCard({ task, extra }: { task: Task; extra?: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const clock = useClock();
@@ -312,6 +324,7 @@ function MyTaskCard({ task }: { task: Task }) {
         <span className="mono task-age">{t('tasks.sentAt', { time: clock(task.created_at) })}</span>
       </div>
       <p className="task-body">{task.body}</p>
+      {extra && <p className="task-meta">{extra}</p>}
       <details className="task-note">
         <summary>{t('tasks.addNote')}</summary>
         <div className="field">

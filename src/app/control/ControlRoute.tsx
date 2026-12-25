@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { RequireAuth } from '../auth/RequireAuth';
+import { ProfileLanguage } from '../auth/ProfileLanguage';
 import { AppNav } from './AppNav';
 import { BackBar } from './BackBar';
 import { OutboxRunner } from './OutboxRunner';
@@ -23,6 +24,7 @@ export function ControlRoute() {
       <div id="app-content" className="app-main" tabIndex={-1}>
         <UpdateBanner />
         <OutboxRunner />
+        <ProfileLanguage />
         <BackBar />
         <Outlet />
       </div>

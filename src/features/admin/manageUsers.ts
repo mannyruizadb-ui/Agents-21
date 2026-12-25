@@ -17,6 +17,8 @@ export interface Person {
   /** null for an account outside the username domain; its email is never sent or shown. */
   username: string | null;
   display_name: string | null;
+  /** The person's app language (profiles.language; owner 2026-12-25), null if never set. */
+  language?: string | null;
   memberships: PersonMembership[];
   is_self: boolean;
   /** Set while the person's sign-in is locked (5 wrong passwords); ISO time. */

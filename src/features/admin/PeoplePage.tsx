@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { availableLocales } from '../../lib/i18n';
+import { usePlantLanguages } from '../setup/setupData';
+import { PersonLanguage } from './PersonLanguage';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRequiredSession } from '../../app/auth/sessionContext';
@@ -124,6 +127,7 @@ function SecretBox({ secret, onDone }: { secret: Secret; onDone: () => void }) {
 
 function PersonCard({
   person,
+  languages,
   selfId,
   plantId,
   plant,
@@ -142,6 +146,8 @@ function PersonCard({
   assignments: Parameters<typeof ManagerSettings>[0]['assignments'];
   onSecret: (s: Secret) => void;
   onStatus: (message: string) => void;
+  /** Languages the plant has on and the app has text for. */
+  languages: readonly string[];
 }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -234,6 +240,17 @@ function PersonCard({
             </button>
           )}
         </div>
+      )}
+      {(person.manageable || person.is_self) && (
+        <PersonLanguage
+          plantId={plantId}
+          userId={person.user_id}
+          name={name}
+          isSelf={person.is_self}
+          language={person.language ?? null}
+          languages={languages}
+          onStatus={onStatus}
+        />
       )}
       <AlertToggles
         userId={person.user_id}
@@ -443,6 +460,10 @@ export function PeoplePage() {
   const alertMemberships = useAlertMemberships(plant);
   const shiftOptions = useShiftOptions(plant?.id);
   const assignments = useAssignments(plant?.id);
+  const plantLanguages = usePlantLanguages(plant?.id);
+  const languages = (plantLanguages.data?.enabled_languages ?? []).filter((c) =>
+    availableLocales.includes(c),
+  );
   const people = useQuery({
     queryKey: ['people', plantId],
     enabled: plantId !== null,
@@ -496,6 +517,7 @@ export function PeoplePage() {
                 <PersonCard
                   key={p.user_id}
                   person={p}
+                  languages={languages}
                   selfId={session.user.id}
                   plantId={plantId}
                   plant={plant ?? { id: plantId, org_id: '' }}

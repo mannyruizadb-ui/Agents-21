@@ -283,3 +283,10 @@
     max-width: 84rem;
   }
 }
+
+/* Links under the board (machine down, fix a washer load): wrap at 360 px and 200 % text. */
+.wb-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-sm);
+}

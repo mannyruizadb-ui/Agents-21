@@ -146,3 +146,59 @@
 .task-confirm p {
   margin: 0 0 var(--sp-sm);
 }
+
+/* Owner Home: shifts with no manager set (owner 2026-12-25). Compact; icon + words, not colour alone. */
+.unstaffed {
+  border: 2px solid var(--c-warn);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  padding: var(--sp-xs) var(--sp-sm);
+  margin: 0 0 var(--sp-sm);
+}
+.unstaffed p,
+.unstaffed ul {
+  margin: 0;
+}
+.unstaffed ul {
+  padding-left: 1.25rem;
+}
+.unstaffed-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+}
+.unstaffed-title svg {
+  color: var(--c-warn);
+  flex: none;
+}
+.unstaffed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-sm);
+}
+.unstaffed .unstaffed-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  color: var(--c-info-text);
+}
+/* Desktop fit: one row, so the owner's dashboard keeps its height. */
+@media (min-width: 1280px) and (min-height: 640px) {
+  .unstaffed {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--sp-md);
+  }
+  .unstaffed ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-md);
+    list-style: none;
+    padding: 0;
+  }
+}

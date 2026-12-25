@@ -28,6 +28,7 @@ import { TapAlarmBanner } from '../../features/washroom/TapAlarmBanner';
 import { useMyRoles } from '../../features/washroom/useMyRoles';
 import { pickArea, useAreas } from '../../features/washroom/washroomData';
 import { OwnerDashboard } from '../../features/dashboard/OwnerDashboard';
+import { UnstaffedWarning } from '../../features/tasks/UnstaffedWarning';
 import { QuickActions, WasherStrip } from '../../features/home/ManagerHome';
 import '../../lib/forms.css';
 import './home.css';
@@ -195,6 +196,7 @@ export function HomePage() {
       </div>
       <TapAlarmBanner />
       {plantId && rolesKnown && (isOwner || isManager) && <AlertsOffBanner plantId={plantId} />}
+      {plantId && rolesKnown && isOwner && <UnstaffedWarning plantId={plantId} />}
       {customizing && rolesKnown && (
         <Customize
           prefs={prefs}

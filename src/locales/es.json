@@ -140,7 +140,10 @@
     "unlock": "Desbloquear",
     "unlocked": "{{name}} ya puede entrar otra vez.",
     "alertsTitle": "Alertas",
-    "buzzHint": "Sonar: una notificación en sus teléfonos. Apagado: sin notificación."
+    "buzzHint": "Sonar: una notificación en sus teléfonos. Apagado: sin notificación.",
+    "languageLabel": "Idioma",
+    "languageNotSet": "Sin elegir",
+    "languageSaved": "Idioma de {{name}}: {{language}}."
   },
   "control": {
     "placeholder": "Elige una pantalla.",
@@ -554,13 +557,15 @@
     "bannerHowFix": "Cómo arreglarlo"
   },
   "tapAlarm": {
-    "title": "Carga no registrada: avísale al dueño",
+    "title": "Carga no registrada: avísale al gerente",
     "aWasher": "Una lavadora",
     "tappedAt": "empezada a las {{time}}",
     "late": "Llegó al servidor más de 30 minutos tarde, así que la carga no se contó.",
     "stuck_one": "Sin enviar hace {{count}} minuto. Revisa el Wi-Fi: después de 30 minutos ya no se puede contar.",
     "stuck_other": "Sin enviar hace {{count}} minutos. Revisa el Wi-Fi: después de 30 minutos ya no se puede contar.",
-    "dismiss": "Quitar aviso"
+    "dismiss": "Quitar aviso",
+    "titleFix": "Carga no registrada",
+    "addMissed": "Agregar la carga que faltó"
   },
   "setup": {
     "ownerOnly": "Solo un dueño puede cambiar la configuración.",
@@ -886,7 +891,18 @@
     "sentBy": "Enviada por {{name}}",
     "confirmDone": "¿Marcar esta tarea como terminada?",
     "yesDone": "Sí, terminada",
-    "notYet": "No"
+    "notYet": "No",
+    "sentToOwnerFallback": "No hay nadie de turno, así que te llegó a ti.",
+    "toOwnersFallback": "No había nadie de turno, así que llegó a los dueños. Márcala como hecha cuando esté hecha.",
+    "unstaffed": {
+      "title_one": "Un turno sin gerente",
+      "title_other": "{{count}} turnos sin gerente",
+      "lineNow": "Turno {{shift}} ({{area}}), ahora",
+      "lineLater": "Turno {{shift}} ({{area}}), {{time}}",
+      "comesToYou_one": "Las tareas de ese turno te llegan a ti.",
+      "comesToYou_other": "Las tareas de esos turnos te llegan a ti.",
+      "setInPeople": "Ponerlo en Personas"
+    }
   },
   "nav": {
     "label": "Principal",
@@ -1389,5 +1405,73 @@
     "saveAgain": "Guardar otra vez",
     "throwAway": "Botar",
     "refusedCount_many": "{{count}} líneas no se guardaron. Anótalas otra vez, o bótalas."
+  },
+  "washerFix": {
+    "title": "Corregir una carga",
+    "linkLabel": "Corregir una carga",
+    "intro": "Quita una carga marcada por error, o agrega una que no se marcó. Puedes corregir este turno, y tus propias cargas hasta 5 horas después de que termina un turno.",
+    "introOwner": "Quita una carga marcada por error, o agrega una que no se marcó. Puedes corregir los últimos 30 días.",
+    "staffOnly": "Solo el dueño y los gerentes pueden corregir cargas.",
+    "addButton": "Agregar una carga que faltó",
+    "addTitle": "Agregar una carga que faltó",
+    "washer": "Lavadora",
+    "chooseWasher": "Elige una lavadora…",
+    "group": "Grupo de lavado",
+    "chooseGroup": "Elige un grupo de lavado…",
+    "startedAt": "Empezó a las",
+    "shiftRunning": "Este turno (desde las {{from}})",
+    "shiftEnded": "Turno {{from}}–{{to}}",
+    "timeHint": "Solo salen las horas que todavía puedes corregir.",
+    "ownerTimeHint": "Cualquier hora de los últimos 30 días.",
+    "queueItem": "Cuenta para el pedido de la cola",
+    "queueNone": "Ninguno (no cambiar la cola)",
+    "queueOption": "#{{position}} {{name}}",
+    "queueHint": "Elige el pedido de la cola de esta carga, para que la cola la cuente.",
+    "rewash": "Relavar",
+    "rewashTag": "Relavar",
+    "rewashFromQueueYes": "Cuenta como relavado (según el pedido de la cola).",
+    "rewashFromQueueNo": "No es relavado (según el pedido de la cola).",
+    "confirmAdd": "Agregar carga",
+    "adding": "Agregando…",
+    "added": "Carga agregada.",
+    "addedAlready": "Esa carga ya estaba agregada.",
+    "noShift": "No hay un turno de lavandería ahora, y ninguno terminó en las últimas 5 horas. Avísale al dueño, que puede agregarla.",
+    "listTitle": "Cargas recientes",
+    "showFor": "Ver cargas de",
+    "allWashers": "Todas las lavadoras",
+    "none": "No hay cargas para corregir ahora.",
+    "noneForWasher": "No hay cargas de esta lavadora para corregir ahora.",
+    "othersHidden": "Aquí no salen las cargas que otras personas entraron el turno pasado. Para corregir una, avísale al dueño.",
+    "startedTime": "empezó {{time}}",
+    "addedTag": "Agregada a mano",
+    "removedTag": "QUITADA",
+    "undoneReason": "Deshecha en la pantalla de la lavadora",
+    "fixUntil": "Se puede corregir hasta las {{time}}",
+    "remove": "Quitar esta carga",
+    "cantChange": "Ya no se puede cambiar aquí. Avísale al dueño.",
+    "whyRemove": "¿Por qué la quitas?",
+    "reasons": {
+      "mistake": "Marcada por error",
+      "wrongWasher": "Lavadora equivocada",
+      "wrongGroup": "Grupo de lavado equivocado",
+      "other": "Otra cosa"
+    },
+    "otherLabel": "¿Qué pasó?",
+    "confirmRemove": "Quitar carga",
+    "removing": "Quitando…",
+    "removed": "Carga quitada.",
+    "errors": {
+      "reason": "Elige por qué la quitas.",
+      "otherText": "Escribe qué pasó (hasta {{max}} letras).",
+      "washer": "Elige la lavadora.",
+      "group": "Elige el grupo de lavado.",
+      "time": "Elige cuándo empezó.",
+      "ownerTime": "Elige una hora de los últimos 30 días, no en el futuro.",
+      "ownerTooOld": "Esta carga tiene más de 30 días, así que no se puede cambiar.",
+      "outOfRange": "Esa hora está fuera de los turnos que puedes corregir. Avísale al dueño.",
+      "notAuthorized": "Esta carga ya no se puede cambiar. Avísale al dueño.",
+      "queueItemDone": "Ese pedido de la cola ya está terminado. Guarda sin él, o elige otro.",
+      "queueItemGroup": "Ese pedido de la cola es de otro grupo de lavado. Elige otro, o ninguno."
+    }
   }
 }
