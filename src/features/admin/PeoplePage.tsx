@@ -14,6 +14,7 @@ import {
 import { useOwnerPlants } from './useOwnerPlants';
 import { AlertToggles } from './AlertToggles';
 import { ManagerSettings } from './ManagerSettings';
+import { NoManagerWarning } from './NoManagerWarning';
 import { useAssignments, useShiftOptions } from './useManagerSchedule';
 import { useAlertMemberships } from './useAlertMemberships';
 import type { AlertMembership } from './alertRecipients';
@@ -337,6 +338,7 @@ export function PeoplePage() {
   return (
     <main className="form-page">
       <h1>{t('people.title')}</h1>
+      {plant && <NoManagerWarning plantId={plant.id} linkToPeople={false} />}
 
       {plantId === null ? (
         <p>{t('people.notOwner')}</p>

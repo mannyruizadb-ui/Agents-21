@@ -98,7 +98,9 @@
     "shiftsSaved": "Turnos guardados para {{name}}.",
     "shiftGroup": "{{area}} · {{shift}}",
     "shiftVariant": "{{from}}–{{to}} ({{days}})",
-    "shiftPartly": "en parte"
+    "shiftPartly": "en parte",
+    "noManager": "No hay gerente para el turno {{shift}} ({{area}}). Las tareas y alarmas de ese turno no le llegan a nadie.",
+    "setInPeople": "Ponerlo en Personas"
   },
   "control": {
     "placeholder": "Elige una pantalla.",
@@ -452,7 +454,7 @@
   },
   "notifications": {
     "title": "Notificaciones",
-    "what": "Alertas de máquina fuera de servicio: este teléfono muestra un aviso cuando alguien marca una máquina fuera de servicio (por ejemplo \"Washer 4 fuera de servicio: Bomba de agua\").",
+    "what": "Alertas en este teléfono: tareas que te mandan, una máquina fuera de servicio, una lavadora parada con trabajo esperando, un arranque de lavadora que no se registró, y camiones por cargar.",
     "notSetUp": "Las notificaciones todavía no están configuradas.",
     "iosInstallTitle": "Primero agrega PlantBoard a tu pantalla de inicio",
     "iosStep1": "En Safari, toca el botón Compartir (el cuadro con una flecha).",
@@ -473,7 +475,11 @@
     "dismissed": "No se permitieron las notificaciones. Toca Activar y elige Permitir.",
     "saveFailed": "No se pudieron activar las notificaciones. Revisa la conexión e intenta otra vez.",
     "offFailed": "No se pudieron desactivar las notificaciones. Revisa la conexión e intenta otra vez.",
-    "subscribeFailed": "Este teléfono no pudo conectarse a su servicio de notificaciones. Revisa el Wi-Fi o los datos e intenta otra vez."
+    "subscribeFailed": "Este teléfono no pudo conectarse a su servicio de notificaciones. Revisa el Wi-Fi o los datos e intenta otra vez.",
+    "bannerOff": "Las alertas están apagadas en este teléfono.",
+    "bannerBlocked": "Las alertas están bloqueadas en este teléfono.",
+    "bannerHowOn": "Cómo prenderlas",
+    "bannerHowFix": "Cómo arreglarlo"
   },
   "tapAlarm": {
     "title": "Carga no registrada: avísale al dueño",

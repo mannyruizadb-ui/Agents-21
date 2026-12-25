@@ -6,7 +6,9 @@ import { useRequiredSession } from '../auth/sessionContext';
 import { userStore } from '../../lib/scopedStore';
 import { useLiveRefetch } from '../../lib/useLiveRefetch';
 import { useNow } from '../../lib/useNow';
+import { NoManagerWarning } from '../../features/admin/NoManagerWarning';
 import { useOwnerPlants } from '../../features/admin/useOwnerPlants';
+import { AlertsOffBanner } from '../../features/notifications/AlertsOffBanner';
 import { useMyAlertCount } from '../../features/alerts/alertsData';
 import { HomeTile } from '../../features/home/HomeTiles';
 import { useTileLabel } from '../../features/home/useTileLabel';
@@ -175,6 +177,8 @@ export function HomePage() {
         </div>
       </div>
       <TapAlarmBanner />
+      {plantId && rolesKnown && (isOwner || isManager) && <AlertsOffBanner plantId={plantId} />}
+      {plantId && rolesKnown && isOwner && <NoManagerWarning plantId={plantId} linkToPeople />}
       {customizing && rolesKnown && (
         <Customize
           prefs={prefs}
