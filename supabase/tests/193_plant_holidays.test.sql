@@ -22,19 +22,29 @@ select is(array[app.is_plant_closed(pg_temp.id('plantA'), '2027-05-31'), app.is_
 update public.plant_holidays set active = false where name = 'Memorial Day (test)';
 select is(app.is_plant_closed(pg_temp.id('plantA'), '2027-05-31'), false, 'an inactive rule does not close the plant');
 
--- ══ Generation skips holidays (far-future dates, so "future instance" holds whenever the test runs) ══
-select ok(app.generate_shift_instances(pg_temp.id('plantA'), 7, '2030-11-25') > 0, 'generate Mon 2030-11-25 … Sun 2030-12-01');
-select is((select count(*)::int from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = '2030-11-28'), 0,
-  'no shift instance starts on Thanksgiving 2030-11-28');
-select ok((select count(*) from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = '2030-11-27') > 0
-          and (select count(*) from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = '2030-11-29') > 0,
+-- ══ Generation skips holidays (dates about 4 years ahead of now, so "future instance" holds whenever the test runs) ══
+-- pg_temp.tday(): Thanksgiving (4th Thursday of November) four years from now; pg_temp.jan_wed(): the
+-- second Wednesday of the January after it (Jan 8–14, never New Year's Day, always a shift day).
+create function pg_temp.tday() returns date language sql stable as $$
+  select d + ((4 - extract(dow from d)::int + 7) % 7) + 21
+    from (select make_date(extract(year from now() at time zone 'America/New_York')::int + 4, 11, 1) as d) x;
+$$;
+create function pg_temp.jan_wed() returns date language sql stable as $$
+  select d + ((3 - extract(dow from d)::int + 7) % 7) + 7
+    from (select make_date(extract(year from now() at time zone 'America/New_York')::int + 5, 1, 1) as d) x;
+$$;
+select ok(app.generate_shift_instances(pg_temp.id('plantA'), 7, pg_temp.tday() - 3) > 0, 'generate Mon … Sun of Thanksgiving week, 4 years ahead');
+select is((select count(*)::int from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = pg_temp.tday()), 0,
+  'no shift instance starts on Thanksgiving');
+select ok((select count(*) from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = pg_temp.tday() - 1) > 0
+          and (select count(*) from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = pg_temp.tday() + 1) > 0,
   'the days around it are generated');
 -- An instance generated before a rule existed is marked skipped (never deleted) by the next run.
-select ok(app.generate_shift_instances(pg_temp.id('plantA'), 2, '2031-01-08') >= 0, 'generate 2031-01-08 … 09');
-insert into public.plant_holidays (org_id, plant_id, name, month, day) values (pg_temp.id('orgA'), pg_temp.id('plantA'), 'Test closure', 1, 8);
-select ok(app.generate_shift_instances(pg_temp.id('plantA'), 2, '2031-01-08') > 0, 'regenerate after adding a rule for Jan 8');
-select is((select count(*) filter (where skipped_at is null)::int from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = '2031-01-08'), 0,
-  'the existing Jan 8 instances are now skipped');
+select ok(app.generate_shift_instances(pg_temp.id('plantA'), 2, pg_temp.jan_wed()) >= 0, 'generate a January Wednesday … Thursday');
+insert into public.plant_holidays (org_id, plant_id, name, month, day) values (pg_temp.id('orgA'), pg_temp.id('plantA'), 'Test closure', 1, extract(day from pg_temp.jan_wed())::smallint);
+select ok(app.generate_shift_instances(pg_temp.id('plantA'), 2, pg_temp.jan_wed()) > 0, 'regenerate after adding a rule for that January day');
+select is((select count(*) filter (where skipped_at is null)::int from public.shift_instances where plant_id = pg_temp.id('plantA') and business_date = pg_temp.jan_wed()), 0,
+  'the existing instances on that day are now skipped');
 
 -- ══ Access ═══════════════════════════════════════════════════════════════
 select is(pg_temp.reads($$select 1 from public.plant_holidays where plant_id = pg_temp.id('plantA')$$), '{5,5,5,5,0,0,0,42501}',

@@ -241,18 +241,19 @@ select throws_ok($$select app.resolve_entry_shift('b0000000-0000-0000-0000-00000
   'P0001', 'VALIDATION_FAILED', 'staff and area must be in the same plant');
 
 -- ── D6 re-runs: future unreferenced instances follow edits; past or referenced ones never change ──
+-- "Future" is pg_temp.far_monday() + 1, a Tuesday about 4 years from now (a fixed date turns into the past).
 insert into public.shifts (id, org_id, plant_id, area_id, name, start_local, end_local, days_of_week) values
   ('90000000-0000-0000-0000-0000000000c2', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('spare'), 'Early', '06:00', '07:00', '{2}');
-select ok(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2030-01-08') >= 6, 'future Tuesday generated');
+select ok(app.generate_shift_instances(pg_temp.id('plantA'), 1, pg_temp.far_monday() + 1) >= 6, 'future Tuesday generated');
 update public.shifts set start_local = '06:30' where id = '90000000-0000-0000-0000-0000000000c2';
-select is(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2030-01-08'), 1, 'edited shift updates its future instance');
-select is((select starts_at from public.shift_instances where shift_id = '90000000-0000-0000-0000-0000000000c2' and business_date = '2030-01-08'),
-  pg_temp.ny('2030-01-08 06:30'), 'future instance has the new start');
+select is(app.generate_shift_instances(pg_temp.id('plantA'), 1, pg_temp.far_monday() + 1), 1, 'edited shift updates its future instance');
+select is((select starts_at from public.shift_instances where shift_id = '90000000-0000-0000-0000-0000000000c2' and business_date = pg_temp.far_monday() + 1),
+  pg_temp.ny((pg_temp.far_monday() + 1)::text || ' 06:30'), 'future instance has the new start');
 insert into public.finished_goods_entries (org_id, plant_id, area_id, item_type_id, loose_pieces, entered_by, client_id, shift_instance_id)
 values (pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('fin'), pg_temp.id('mat'), 1, pg_temp.id('manager'), gen_random_uuid(),
-        pg_temp.si(pg_temp.id('fin'), 'Day', '2030-01-08'));
+        pg_temp.si(pg_temp.id('fin'), 'Day', pg_temp.far_monday() + 1));
 update public.shifts set start_local = '10:15' where id = pg_temp.id('finDay');
-select is(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2030-01-08'), 0, 'a referenced future instance is not changed');
+select is(app.generate_shift_instances(pg_temp.id('plantA'), 1, pg_temp.far_monday() + 1), 0, 'a referenced future instance is not changed');
 select ok(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2020-01-07') >= 6, 'past Tuesday generated');
 update public.shifts set start_local = '06:45' where id = '90000000-0000-0000-0000-0000000000c2';
 select is(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2020-01-07'), 0, 'past instances are never changed');
@@ -260,11 +261,11 @@ select is(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2020-01-07'), 0
 -- N1c: deactivating a shift or dropping a weekday marks unreferenced future instances skipped.
 update public.shifts set active = false where id = '90000000-0000-0000-0000-0000000000c2';
 update public.shifts set days_of_week = '{3}' where area_id = pg_temp.id('spare') and name = 'Overlap';
-select ok(app.generate_shift_instances(pg_temp.id('plantA'), 1, '2030-01-08') >= 2, 'future instances retired (count is date-independent below)');
+select ok(app.generate_shift_instances(pg_temp.id('plantA'), 1, pg_temp.far_monday() + 1) >= 2, 'future instances retired (count is date-independent below)');
 select is((select count(*)::int from public.shift_instances si join public.shifts s on s.id = si.shift_id
-            where si.business_date = '2030-01-08' and s.area_id = pg_temp.id('spare') and si.skipped_at is not null),
+            where si.business_date = pg_temp.far_monday() + 1 and s.area_id = pg_temp.id('spare') and si.skipped_at is not null),
   2, 'inactive shift / removed weekday instances are skipped, not deleted');
-select is((select skipped_at from public.shift_instances where id = pg_temp.si(pg_temp.id('fin'), 'Day', '2030-01-08')), null,
+select is((select skipped_at from public.shift_instances where id = pg_temp.si(pg_temp.id('fin'), 'Day', pg_temp.far_monday() + 1)), null,
   'referenced instances are left alone');
 
 -- N1d: generate_all_shift_instances isolates a failing plant and records an alert.
