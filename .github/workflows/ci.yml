@@ -32,6 +32,22 @@ jobs:
           VITE_SUPABASE_URL: http://127.0.0.1:54321
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
 
+  accessibility:
+    name: Accessibility (axe + 200% text, every route)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start local Supabase (migrations + seed)
+        run: npx supabase start -x studio,imgproxy,vector,logflare,mailpit,postgres-meta,edge-runtime
+      - run: npm run test:a11y
+
   edge-functions:
     name: Edge Function tests (Deno)
     runs-on: ubuntu-latest
