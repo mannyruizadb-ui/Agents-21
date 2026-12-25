@@ -169,7 +169,10 @@
     "machineDown": "Esa lavadora está fuera de servicio. Elige otra, o márcala como arreglada primero.",
     "pinAgain": "Esta entrada no se guardó. Escríbala otra vez.",
     "washerRunning": "Esta lavadora todavía está trabajando. Confirma para empezar otra carga.",
-    "offQueueReason": "Este arranque no es lo próximo de la cola. Elige un motivo e inténtalo otra vez."
+    "offQueueReason": "Este arranque no es lo próximo de la cola. Elige un motivo e inténtalo otra vez.",
+    "conversionMissing": "Este artículo no tiene tamaño de paquete, así que no se puede guardar. Cuéntalo como piezas sueltas, o pídele al dueño que ponga el tamaño del paquete.",
+    "signInAgain": "Tu sesión se venció. Sal y vuelve a entrar.",
+    "unknown": "Algo salió mal (no es el Wi-Fi). Intenta otra vez. Si sigue pasando, avísale al dueño."
   },
   "units": {
     "load_one": "{{n}} carga",

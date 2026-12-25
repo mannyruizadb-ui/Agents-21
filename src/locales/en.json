@@ -168,7 +168,10 @@
     "machineDown": "That washer is marked down. Choose another washer, or mark it back up first.",
     "pinAgain": "This entry was not saved. Enter it again.",
     "washerRunning": "This washer is still running. Confirm to start another load.",
-    "offQueueReason": "This start is not the queue's next. Pick a reason and try again."
+    "offQueueReason": "This start is not the queue's next. Pick a reason and try again.",
+    "conversionMissing": "This item has no pack size set, so it can't be saved. Count it as loose pieces, or ask the owner to set the pack size.",
+    "signInAgain": "Your sign-in ran out. Sign out, then sign in again.",
+    "unknown": "Something went wrong (not the Wi-Fi). Try again. If it keeps happening, tell the owner."
   },
   "units": {
     "load_one": "{{n}} load",
