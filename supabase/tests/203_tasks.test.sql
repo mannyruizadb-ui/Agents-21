@@ -26,10 +26,9 @@ select is(array[
   pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), 'x', gen_random_uuid(), pg_temp.id('ownerB'))$$),
   pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), '   ', gen_random_uuid(), pg_temp.id('manager'))$$),
   pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), repeat('x', 201), gen_random_uuid(), pg_temp.id('manager'))$$),
-  pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), 'x', null, pg_temp.id('manager'))$$),
-  pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), 'Who is on duty?', gen_random_uuid())$$)],
-  array['VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED'],
-  'rejects: a lead, another tenant''s user, empty or > 200 characters, no client_id, "on duty" when nobody is on duty');
+  pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), 'x', null, pg_temp.id('manager'))$$)],
+  array['VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED','VALIDATION_FAILED'],
+  'rejects: a lead, another tenant''s user, empty or > 200 characters, no client_id ("on duty" with nobody on duty goes to the owners since 2026-12-25: 208)');
 insert into public.manager_shift_assignments (org_id, plant_id, membership_id, shift_id)
 select pg_temp.id('orgA'), pg_temp.id('plantA'), m.id, '90000000-0000-0000-0000-0000000000d1' from public.memberships m where m.user_id = pg_temp.id('manager');
 select is(pg_temp.val_as('owner', $$select row((r).to_on_duty, (r).assignee_user_ids, (r).duplicate)::text
