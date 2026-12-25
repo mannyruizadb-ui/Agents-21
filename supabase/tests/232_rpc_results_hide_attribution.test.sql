@@ -9,7 +9,7 @@
 -- Matrix arrays: [owner, manager, lead, viewer, display, display-without-device, owner of B, anon].
 begin;
 \ir _fixtures.psql
-select plan(38);
+select plan(41);
 
 create function pg_temp.cid(n int) returns uuid language sql immutable as $$
   select ('c0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid;
@@ -162,10 +162,10 @@ grant execute on function pg_temp.q(int) to authenticated, anon;
 -- The running washroom shift started 6 h ago. q1 done 8 h ago (a past shift), q2 done 20 min ago,
 -- q3 cancelled, q4 in progress.
 insert into public.queue_items (id, org_id, plant_id, area_id, wash_group_id, qty, unit, position, created_by, client_id, status, started_at, completed_at) values
-  (pg_temp.q(1), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 101, pg_temp.id('owner'), gen_random_uuid(), 'done', now() - interval '9 hours', now() - interval '8 hours'),
-  (pg_temp.q(2), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 102, pg_temp.id('owner'), gen_random_uuid(), 'done', now() - interval '40 minutes', now() - interval '20 minutes'),
-  (pg_temp.q(3), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 103, pg_temp.id('owner'), gen_random_uuid(), 'cancelled', null, null),
-  (pg_temp.q(4), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 104, pg_temp.id('owner'), gen_random_uuid(), 'in_progress', now() - interval '10 minutes', null);
+  (pg_temp.q(1), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 101, pg_temp.id('owner'), 'c2320000-0000-0000-0000-000000000001', 'done', now() - interval '9 hours', now() - interval '8 hours'),
+  (pg_temp.q(2), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 102, pg_temp.id('owner'), 'c2320000-0000-0000-0000-000000000002', 'done', now() - interval '40 minutes', now() - interval '20 minutes'),
+  (pg_temp.q(3), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 103, pg_temp.id('owner'), 'c2320000-0000-0000-0000-000000000003', 'cancelled', null, null),
+  (pg_temp.q(4), pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gNapkin'), 1, 'load', 104, pg_temp.id('owner'), 'c2320000-0000-0000-0000-000000000004', 'in_progress', now() - interval '10 minutes', null);
 select is((select array_agg(version order by id) from public.queue_items where id in (pg_temp.q(1), pg_temp.q(2), pg_temp.q(3), pg_temp.q(4))),
   array[1, 1, 1, 1], 'fixture: every item is at version 1');
 select is(array[
@@ -209,6 +209,21 @@ select is(array[pg_temp.run_as('owner', $$select public.update_queue_item(pg_tem
 select is((select count(*)::int from pg_proc p where p.proname in ('set_queue_item_status', 'update_queue_item', 'create_queue_item', 'reorder_queue_item', 'cancel_queue_item')
              and p.pronamespace = 'public'::regnamespace and obj_description(p.oid, 'pg_proc') like '%updated_by_staff_id null%'), 5,
   'the five queue RPC comments document the hidden columns');
+
+-- ══ L1 (review): a non-owner client_id replay only returns an item they can still see ══
+select is(array[
+  pg_temp.run_as('manager', $$select public.create_queue_item(pg_temp.id('wash'), 1, 'load', 'c2320000-0000-0000-0000-000000000001', pg_temp.id('gNapkin'), p_is_rewash => true)$$),
+  pg_temp.run_as('manager', $$select public.create_queue_item(pg_temp.id('wash'), 1, 'load', 'c2320000-0000-0000-0000-000000000003', pg_temp.id('gNapkin'), p_is_rewash => true)$$),
+  pg_temp.err_as('manager', $$select public.create_queue_item(pg_temp.id('wash'), 1, 'load', 'c2320000-0000-0000-0000-000000000001', pg_temp.id('gNapkin'), p_is_rewash => true)$$)],
+  array['VALIDATION_FAILED', 'VALIDATION_FAILED', 'VALIDATION_FAILED: p_client_id: already used'],
+  'L1: a manager replaying the client_id of an item done in a past shift or cancelled gets ''already used'', not the row');
+select is(array[
+  pg_temp.run_as('manager', $$select public.create_queue_item(pg_temp.id('wash'), 1, 'load', 'c2320000-0000-0000-0000-000000000002', pg_temp.id('gNapkin'), p_is_rewash => true)$$),
+  pg_temp.val_as('owner', $$select (r).id::text from public.create_queue_item(pg_temp.id('wash'), 1, 'load', 'c2320000-0000-0000-0000-000000000001', pg_temp.id('gNapkin')) r$$),
+  pg_temp.val_as('owner', $$select (r).status::text from public.create_queue_item(pg_temp.id('wash'), 1, 'load', 'c2320000-0000-0000-0000-000000000003', pg_temp.id('gNapkin')) r$$)],
+  array['1', pg_temp.q(1)::text, 'cancelled'],
+  'L1: an item done in the running shift is still replayed to a manager; the owner gets any of the plant''s rows');
+select is((select count(*)::int from public.queue_items where client_id::text like 'c2320000-%'), 4, 'L1: replays created nothing');
 
 -- ══ L3: import batch sources ═════════════════════════════════════════════
 select is(array[

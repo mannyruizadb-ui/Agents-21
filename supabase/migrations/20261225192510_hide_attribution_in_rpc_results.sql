@@ -22,6 +22,9 @@
 --     checked for non-owners right after the role check and again on the locked row, BEFORE the version
 --     check and any return; a hidden item raises the same NOT_AUTHORIZED as a missing id. Owners are
 --     unchanged.
+-- L1  (review of this port) create_queue_item's client_id replay returned any same-plant row to a manager.
+--     A non-owner replay now returns only an item they can still see (app.queue_item_visible_to_non_owner);
+--     otherwise the same VALIDATION_FAILED 'p_client_id: already used' as another plant's client_id.
 -- L3  import_batches.source shares app.cycle_source, so it accepted 'manual'. Only Accu-Flow imports
 --     write batches (nothing writes them yet); limit it to the two Accu-Flow sources.
 --
@@ -200,7 +203,10 @@ begin
   -- Idempotency: a retry returns the row it created (same plant only).
   select q.* into v_row from public.queue_items q where q.client_id = p_client_id;
   if v_row.id is not null then
-    if v_row.plant_id = v_area.plant_id then
+    -- Security review L1: a non-owner replay only returns an item they can still see (no read of
+    -- past-shift or cancelled items by client_id).
+    if v_row.plant_id = v_area.plant_id
+       and (app.has_role(v_area.plant_id, '{owner}') or app.queue_item_visible_to_non_owner(v_row)) then
       return app.queue_item_result(v_row);
     end if;
     raise exception 'VALIDATION_FAILED' using detail = 'p_client_id: already used';
@@ -246,7 +252,8 @@ begin
   v_new := v_row.id is not null;
   if v_row.id is null then   -- a concurrent retry won the race
     select q.* into v_row from public.queue_items q where q.client_id = p_client_id and q.plant_id = v_area.plant_id;
-    if v_row.id is null then
+    if v_row.id is null
+       or (not app.has_role(v_area.plant_id, '{owner}') and not app.queue_item_visible_to_non_owner(v_row)) then
       raise exception 'VALIDATION_FAILED' using detail = 'p_client_id: already used';
     end if;
   end if;

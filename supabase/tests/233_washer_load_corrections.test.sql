@@ -7,7 +7,7 @@
 -- Matrix arrays: [owner, manager, lead, viewer, display, display-without-device, owner of B, anon].
 begin;
 \ir _fixtures.psql
-select plan(43);
+select plan(45);
 
 -- Washroom shifts relative to now: cur (running), recent (ended 1 h ago), old (ended 10 h ago);
 -- 10 h → 9 h ago is off-shift.
@@ -159,6 +159,33 @@ select is((select array_agg(p.parameter_name::text order by p.ordinal_position) 
            where r.routine_schema = 'public' and r.routine_name = 'get_recent_washer_loads' and p.parameter_mode = 'OUT'
              and p.parameter_name::text in ('entered_by', 'staff_id', 'voided_by', 'created_by')), null,
   'no who-entered columns in the list');
+
+-- ══ Same org, other plant: a manager of plant A2 has no say in plant A ══
+insert into auth.users (id, email) values ('aaaaaaaa-0000-0000-0000-0000000011e2', 'manager@a2.test');
+insert into public.memberships (user_id, org_id, plant_id, role) values
+  ('aaaaaaaa-0000-0000-0000-0000000011e2', pg_temp.id('orgA'), pg_temp.id('plantA2'), 'manager');
+create function pg_temp.as_a2(p_sql text) returns text language plpgsql as $$
+declare
+  n bigint;
+begin
+  perform pg_temp.login('aaaaaaaa-0000-0000-0000-0000000011e2');
+  execute p_sql;
+  get diagnostics n = row_count;
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  return n::text;
+exception when others then
+  perform set_config('request.jwt.claims', '', true);
+  return case when sqlstate = 'P0001' then sqlerrm else sqlstate end;
+end;
+$$;
+select is(array[
+  pg_temp.as_a2($$select public.void_washer_load(pg_temp.w(3), 'x')$$),
+  pg_temp.as_a2($$select public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '10 minutes', false, gen_random_uuid())$$),
+  pg_temp.as_a2($$select * from public.get_recent_washer_loads(pg_temp.id('plantA'))$$)],
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED}',
+  'a manager of another plant in the same org: void, add and list for plant A are NOT_AUTHORIZED');
+select is((select voided_at is null from public.washer_cycles where id = pg_temp.w(3)), true, '... and the load is untouched');
 
 -- ══ L2: queue fields hidden from non-owners unless the item is visible ═══
 -- A queue item done 2 h ago (in the shift that ended: hidden from non-owners), with taps on it.

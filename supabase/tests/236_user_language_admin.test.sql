@@ -4,7 +4,7 @@
 -- Matrix arrays: [owner, manager, lead, viewer, display, display-without-device, owner of B, anon].
 begin;
 \ir _fixtures.psql
-select plan(23);
+select plan(25);
 
 -- A staff-admin manager of plant A, with its own run helper; a viewer of plant A2 only.
 insert into auth.users (id, email) values ('aaaaaaaa-0000-0000-0000-0000000000e2', 'admin@a.test');
@@ -115,6 +115,18 @@ select is(pg_temp.run_as('ownerP', $$select public.set_user_language(pg_temp.id(
 select is(pg_temp.run_as('owner', $$select public.set_user_language(pg_temp.id('plantA'), pg_temp.id('owner'), 'es')$$), '1',
   'L1: the org-wide owner still sets their own (org-wide) language');
 
+-- ══ Review (c): a non-owner staff admin and targets outside a plant-scoped scope ══
+insert into auth.users (id, email) values ('aaaaaaaa-0000-0000-0000-0000000013a3', 'orgmgr@a.test');
+insert into public.memberships (user_id, org_id, plant_id, role) values
+  ('aaaaaaaa-0000-0000-0000-0000000013a3', pg_temp.id('orgA'), null, 'manager');
+select is(array[
+  pg_temp.as_admin($$select public.set_user_language(pg_temp.id('plantA'), 'aaaaaaaa-0000-0000-0000-0000000013a3', 'es')$$),
+  pg_temp.as_admin($$select public.set_user_language(pg_temp.id('plantA'), 'aaaaaaaa-0000-0000-0000-0000000013a2', 'es')$$),
+  pg_temp.as_admin($$select public.set_user_language(pg_temp.id('plantA'), 'aaaaaaaa-0000-0000-0000-0000000013a1', 'es')$$)],
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED}',
+  'a staff-admin manager: an org-wide manager, a person with a revoked membership in another plant, and a person also in another org are out of scope');
+select is(pg_temp.run_as('owner', $$select public.set_user_language(pg_temp.id('plantA'), 'aaaaaaaa-0000-0000-0000-0000000013a3', 'es')$$), '1',
+  'the org-wide owner does set the org-wide manager''s language');
 
 select * from finish();
 rollback;

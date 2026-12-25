@@ -561,11 +561,14 @@ begin
      where w.plant_id = p_plant_id
        and (p_machine_id is null or w.machine_id = p_machine_id)
        and case when v_owner then w.started_at >= pg_catalog.now() - interval '30 days'
-                else coalesce(app.manager_cycle_fix_until(w) > pg_catalog.now(), false) end
+                -- cheap bound first (a shift is under a day, + the 5 h window), then the per-row rule
+                else w.started_at >= pg_catalog.now() - interval '2 days'
+                     and coalesce(app.manager_cycle_fix_until(w) > pg_catalog.now(), false) end
      order by w.started_at desc, w.id
      limit 500;
 end;
 $$;
+create index if not exists washer_cycles_plant_started_idx on public.washer_cycles (plant_id, started_at desc);
 comment on function public.get_recent_washer_loads(uuid, uuid) is
   'Washer correction list (owner/manager; owner 2026-12-25): the plant''s washer cycles the caller may correct, newest first (max 500), optionally one machine. Owner: started in the last 30 days. Manager (M1 option A): every cycle of the area''s running shift, plus their OWN cycles (entered by their account) of a shift that ended within app.correction_window() (5 h); other people''s previous-shift cycles are not listed. Voided ones included (voided_at, void_reason). fixable_until = until when void_washer_load accepts it for this caller (own → shift end + 5 h, others'' → shift end; owner → started + 30 days; null when voided or an import). source: manual (a tap), manual_correction (an added load), accuflow_*. No who-entered columns. Errors: NOT_AUTHORIZED (missing plant, other tenant, no owner/manager role, must_change_password; one code).';
 revoke all on function public.get_recent_washer_loads(uuid, uuid) from public, anon;
