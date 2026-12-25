@@ -54,6 +54,8 @@
   margin: 0 0 var(--sp-md);
   padding: 0;
   display: grid;
+  /* Without this a long word at large text widens the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-sm);
 }
 .wf-load {

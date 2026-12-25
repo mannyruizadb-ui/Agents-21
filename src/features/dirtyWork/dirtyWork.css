@@ -117,6 +117,25 @@
     grid-template-areas: 'caret name amount bar loads';
   }
 }
+/* A very narrow box in text units (large text on a phone): one value per line. */
+@container (max-width: 14rem) {
+  .dirty-cat-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'name' 'loads' 'amount' 'bar';
+  }
+  .form-page .dirty-cat-button {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    grid-template-areas:
+      'caret name'
+      '. loads'
+      '. amount'
+      '. bar';
+  }
+  .dirty-cat-row .dirty-cat-loads {
+    text-align: left;
+    white-space: normal;
+  }
+}
 .dirty-caret {
   grid-area: caret;
   color: var(--c-text-muted);

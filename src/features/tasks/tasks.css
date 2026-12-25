@@ -64,6 +64,8 @@
   padding: 0;
   margin: 0 0 1rem;
   display: grid;
+  /* Without this a long word at large text widens the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 .form-page .task-card {
