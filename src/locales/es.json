@@ -684,7 +684,8 @@
     "estimates": "Estimados",
     "tasks": "Tareas",
     "more": "Más",
-    "home": "Inicio"
+    "home": "Inicio",
+    "finishedGoods": "Terminado"
   },
   "alerts": {
     "unavailable": "La lista de alertas todavía no está disponible. Las alertas siguen llegando como notificaciones a este teléfono (actívalas en Más).",
@@ -777,14 +778,8 @@
     "alertsUnavailable": "Todavía no disponible",
     "bellLabel_one": "Alertas ({{count}} nueva)",
     "bellLabel_other": "Alertas ({{count}} nuevas)",
-    "customize": "Personalizar",
-    "customizeTitle": "Personalizar Inicio",
-    "customizeHint": "Marca los cuadros que quieres ver. Usa las flechas para cambiar el orden. Se guarda en este teléfono para tu cuenta.",
     "moveUp": "Subir {{name}}",
     "moveDown": "Bajar {{name}}",
-    "customizeDone": "Listo",
-    "customizeReset": "Volver a lo normal",
-    "noTiles": "Todos los cuadros están ocultos. Toca Personalizar para mostrar algunos.",
     "ageSec_one": "Hace {{count}} s",
     "ageSec_other": "Hace {{count}} s",
     "ageMin_one": "Hace {{count}} min",
@@ -963,5 +958,44 @@
   "pin": {
     "wrong": "Ese PIN no es correcto. Intenta otra vez.",
     "locked": "Demasiados PIN equivocados. Espera 5 minutos e intenta otra vez. Si sigue pasando, dile al dueño."
+  },
+  "layout": {
+    "title": "Diseño de pantallas",
+    "intro": "Escoge lo que ve cada rol en Inicio y en la barra de abajo. Todos los que tienen ese rol ven las mismas pantallas.",
+    "whoLabel": "Diseño para",
+    "notSavedShort": "sin guardar",
+    "tilesTitle": "Cuadros de Inicio",
+    "tilesHint": "Arrastra el agarre o usa las flechas para cambiar el orden. Pequeño es la mitad del ancho; Ancho es todo el ancho.",
+    "drag": "Arrastrar {{name}}",
+    "sizeOf": "Tamaño de {{name}}",
+    "small": "Pequeño",
+    "wide": "Ancho",
+    "remove": "Quitar",
+    "addTitle": "Agregar un cuadro",
+    "add": "Agregar {{name}}",
+    "barTitle": "Barra de abajo",
+    "tabsHint": "Inicio siempre va primero y Más siempre al final. Escoge las 3 del medio. Si escoges una que ya está, se cambian de lugar.",
+    "tabsFixed": "Este rol solo puede abrir estas pantallas, así que la barra siempre es igual.",
+    "fixed": "(siempre está)",
+    "tabSlot": "Pestaña {{n}}",
+    "bigTextHint": "Con letra muy grande solo caben Inicio, {{tab}} y Más. Las otras pantallas siguen en Más.",
+    "previewTitle": "Vista previa: {{role}}",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado. Todos con el rol {{role}} lo ven en unos minutos.",
+    "notSaved": "Los cambios no están guardados. Toca Guardar.",
+    "reset": "Volver al diseño original",
+    "resetDone": "El diseño original volvió al editor. Toca Guardar para quedarte con él.",
+    "needOneTile": "Deja por lo menos un cuadro en Inicio.",
+    "leaveTitle": "Los cambios del diseño no están guardados. ¿Salir de todos modos?",
+    "stay": "Quedarme aquí",
+    "leave": "Salir sin guardar",
+    "dnd": {
+      "instructions": "Para mover un cuadro, presiona espacio o enter, usa las flechas arriba y abajo y presiona espacio o enter otra vez. Presiona escape para cancelar.",
+      "start": "Tomaste {{name}}.",
+      "over": "{{name}} está en el lugar {{n}}.",
+      "end": "{{name}} quedó en el lugar {{n}}.",
+      "cancel": "Se canceló mover {{name}}."
+    }
   }
 }

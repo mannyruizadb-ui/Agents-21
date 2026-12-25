@@ -84,6 +84,12 @@ export function ControlHome() {
       show: isOwner,
     },
     {
+      to: '/control/setup/layout',
+      label: t('layout.title'),
+      icon: <IconHome />,
+      show: isOwner,
+    },
+    {
       to: '/control/setup/reasons',
       label: t('setup.reasons.title'),
       icon: <IconList />,

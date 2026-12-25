@@ -82,6 +82,13 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        // Owner 2026-12-25: the Home tiles and bottom-bar tabs per role.
+        path: 'setup/layout',
+        lazy: async () => ({
+          Component: (await import('./features/setup/SetupLayoutPage')).SetupLayoutPage,
+        }),
+      },
+      {
         path: 'setup/reasons',
         lazy: async () => ({
           Component: (await import('./features/setup/SetupReasonsPage')).SetupReasonsPage,

@@ -684,7 +684,8 @@
     "estimates": "Estimates",
     "tasks": "Tasks",
     "more": "More",
-    "home": "Home"
+    "home": "Home",
+    "finishedGoods": "Finished goods"
   },
   "alerts": {
     "unavailable": "The alerts list isn't available yet. Alerts still arrive as notifications on this phone (turn them on under More).",
@@ -777,14 +778,8 @@
     "alertsUnavailable": "Not available yet",
     "bellLabel_one": "Alerts ({{count}} new)",
     "bellLabel_other": "Alerts ({{count}} new)",
-    "customize": "Customize",
-    "customizeTitle": "Customize Home",
-    "customizeHint": "Check the tiles to show. Use the arrows to change the order. Saved on this phone for your account.",
     "moveUp": "Move {{name}} up",
     "moveDown": "Move {{name}} down",
-    "customizeDone": "Done",
-    "customizeReset": "Back to the default",
-    "noTiles": "All tiles are hidden. Tap Customize to show some.",
     "ageSec_one": "Updated {{count}} s ago",
     "ageSec_other": "Updated {{count}} s ago",
     "ageMin_one": "Updated {{count}} min ago",
@@ -963,5 +958,44 @@
   "pin": {
     "wrong": "That PIN is not right. Try again.",
     "locked": "Too many wrong PINs. Wait 5 minutes and try again. If it keeps happening, tell the owner."
+  },
+  "layout": {
+    "title": "Screen layout",
+    "intro": "Choose what each role sees on Home and in the bottom bar. Everyone with that role gets the same screens.",
+    "whoLabel": "Layout for",
+    "notSavedShort": "not saved",
+    "tilesTitle": "Home tiles",
+    "tilesHint": "Drag the handle or use the arrows to change the order. Small is half the width; Wide is the full width.",
+    "drag": "Drag {{name}}",
+    "sizeOf": "Size of {{name}}",
+    "small": "Small",
+    "wide": "Wide",
+    "remove": "Remove",
+    "addTitle": "Add a tile",
+    "add": "Add {{name}}",
+    "barTitle": "Bottom bar",
+    "tabsHint": "Home is always first and More is always last. Pick the 3 in between. Picking one that is already used swaps them.",
+    "tabsFixed": "People with this role can open only these screens, so the bar is always the same.",
+    "fixed": "(always there)",
+    "tabSlot": "Tab {{n}}",
+    "bigTextHint": "With very large text only Home, {{tab}} and More fit. The other screens are still in More.",
+    "previewTitle": "Preview: {{role}}",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. Everyone with the {{role}} role sees it within a few minutes.",
+    "notSaved": "Changes not saved yet. Tap Save.",
+    "reset": "Reset to default",
+    "resetDone": "The default layout is back in the editor. Tap Save to keep it.",
+    "needOneTile": "Keep at least one tile on Home.",
+    "leaveTitle": "Your layout changes are not saved. Leave anyway?",
+    "stay": "Stay here",
+    "leave": "Leave without saving",
+    "dnd": {
+      "instructions": "To move a tile, press space or enter, use the up and down arrow keys, then press space or enter again. Press escape to cancel.",
+      "start": "Picked up {{name}}.",
+      "over": "{{name}} is at place {{n}}.",
+      "end": "{{name}} dropped at place {{n}}.",
+      "cancel": "Moving {{name}} was cancelled."
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { TileId } from './homePrefs';
+import type { TileId } from './layout';
 
 /** The tile names, for Customize. */
 export function useTileLabel() {

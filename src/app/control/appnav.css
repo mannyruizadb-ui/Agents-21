@@ -58,7 +58,9 @@
   text-align: center;
 }
 .nav-label {
-  white-space: nowrap;
+  /* Two-word tabs ("Finished goods") wrap to two lines instead of widening the tab. */
+  white-space: normal;
+  max-width: 100%;
   text-align: center;
   line-height: 1.1;
 }

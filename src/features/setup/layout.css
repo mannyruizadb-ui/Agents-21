@@ -1,0 +1,226 @@
+/* Setup → Screen layout. Targets ≥ 48 px (forms.css); the preview is a picture, not controls. */
+.lay-label {
+  margin: 0 0 var(--sp-xs);
+  font-weight: 700;
+}
+.lay-roles {
+  margin: var(--sp-md) 0;
+}
+.form-page .lay-tiles {
+  list-style: none;
+  margin: 0 0 var(--sp-md);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-sm);
+}
+.lay-tile {
+  border: 1px solid var(--c-seam);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  padding: var(--sp-sm);
+  display: grid;
+  gap: var(--sp-sm);
+  touch-action: manipulation;
+}
+.lay-tile.dragging {
+  position: relative;
+  z-index: 2;
+  border-color: var(--c-info-text);
+  background: var(--c-surface-high);
+}
+.lay-tile-top,
+.lay-tile-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-sm);
+}
+.form-page .lay-handle {
+  width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  /* The handle alone starts a drag, so the page still scrolls under a finger elsewhere. */
+  touch-action: none;
+}
+.lay-name {
+  flex: 1 1 8rem;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  font-weight: 700;
+  min-width: 0;
+}
+.lay-pos {
+  color: var(--c-text-muted);
+}
+.lay-name-icon {
+  display: inline-flex;
+}
+.lay-size {
+  display: flex;
+  gap: 4px;
+}
+.lay-move {
+  display: flex;
+  gap: 4px;
+}
+.form-page .lay-move button {
+  width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.form-page .lay-remove {
+  margin-left: auto;
+}
+.lay-add h3 {
+  margin: var(--sp-md) 0 var(--sp-sm);
+  font-size: var(--fs-md);
+}
+.form-page .lay-add-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-sm);
+}
+.lay-add-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-sm);
+}
+.form-page .lay-bar-list {
+  list-style: none;
+  margin: 0 0 var(--sp-sm);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-sm);
+}
+.lay-bar-list li {
+  border: 1px solid var(--c-seam);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  padding: var(--sp-sm) var(--sp-md);
+}
+.lay-bar-list label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: var(--sp-xs);
+}
+.lay-bar-list select {
+  width: 100%;
+}
+.lay-fixed {
+  color: var(--c-text-muted);
+}
+
+/* Preview: a phone-shaped picture of Home + bar at the same proportions as the real screens. */
+.lay-preview {
+  margin: var(--sp-lg) 0;
+}
+.lay-preview figcaption {
+  font-family: var(--font-head);
+  font-size: var(--fs-h-md);
+  font-weight: 700;
+  margin-bottom: var(--sp-sm);
+}
+.lay-phone {
+  max-width: 22rem;
+  margin: 0 auto;
+  border: 3px solid var(--c-outline);
+  border-radius: 1.25rem;
+  background: var(--c-bg);
+  padding: var(--sp-sm);
+  overflow: hidden;
+}
+.lay-phone-title {
+  margin: 0 0 var(--sp-sm);
+  font-size: var(--fs-h-md);
+  font-weight: 700;
+}
+.lay-phone-grid-wrap {
+  container-type: inline-size;
+}
+.form-page .lay-phone-grid {
+  list-style: none;
+  margin: 0 0 var(--sp-sm);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+@container (max-width: 15rem) {
+  .form-page .lay-phone-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lay-phone-grid li {
+  min-height: 3.5rem;
+  border: 2px solid var(--c-seam);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.lay-phone-grid li.wide {
+  grid-column: 1 / -1;
+}
+.form-page .lay-phone-bar {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  display: flex;
+  border-top: 1px solid var(--c-seam);
+  container-type: inline-size;
+}
+.lay-phone-bar li {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+}
+/* Same rule as the real bar: at very large text only Home · first tab · More stay. */
+@container (max-width: 17rem) {
+  .lay-phone-bar li.optional {
+    display: none;
+  }
+}
+
+.lay-save,
+.lay-leave {
+  margin-top: var(--sp-md);
+  padding: var(--sp-sm) var(--sp-md);
+  border: 2px solid var(--c-info);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface-high);
+}
+.lay-status {
+  margin: 0 0 var(--sp-sm);
+}
+.lay-status:empty {
+  display: none;
+}
+.lay-unsaved {
+  color: var(--c-warn);
+  font-weight: 700;
+}
+.lay-leave {
+  border-color: var(--c-warn);
+}

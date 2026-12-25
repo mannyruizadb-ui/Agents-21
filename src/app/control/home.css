@@ -36,13 +36,24 @@
   top: -6px;
   right: -6px;
 }
+.home-grid-wrap {
+  container-type: inline-size;
+}
+/* Two columns: a Small tile is half the width, a Wide tile the full width (owner 2026-12-25,
+   set per role in Setup → Screen layout). With very large text two columns don't fit, so every
+   tile takes the full width (rem in a container query follows the page's text size). */
 .home-grid {
   list-style: none;
   margin: var(--sp-md) 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-sm);
+}
+@container (max-width: 19rem) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .home-tile {
   border: 2px solid var(--c-seam);
@@ -150,60 +161,4 @@
 .home-age.data-age-stale,
 .home-age.data-age-old {
   color: var(--c-warn);
-}
-
-/* Customize */
-.home-customize {
-  margin: var(--sp-md) 0;
-  padding: var(--sp-md);
-  border: 2px solid var(--c-info);
-  border-radius: var(--radius-lg);
-  background: var(--c-surface);
-}
-.home-customize h2 {
-  margin-top: 0;
-}
-.home-custom-list {
-  list-style: none;
-  margin: 0 0 var(--sp-md);
-  padding: 0;
-}
-.home-custom-list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-sm);
-  padding: 0.35rem 0;
-  border-top: 1px solid var(--c-seam);
-}
-.home-custom-list li.off .home-custom-check span {
-  color: var(--c-text-muted);
-}
-.form-page .home-custom-check {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-sm);
-  min-height: var(--target);
-  margin: 0;
-  flex: 1 1 8rem;
-  font-weight: 600;
-  font-size: var(--fs-lg);
-}
-.home-custom-check input {
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: none;
-}
-.home-custom-move {
-  display: flex;
-  margin-left: auto;
-  gap: 6px;
-}
-.form-page .home-custom-move button {
-  width: var(--target);
-  min-height: var(--target);
-  padding: 0;
-  display: grid;
-  place-items: center;
 }

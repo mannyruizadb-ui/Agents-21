@@ -29,7 +29,7 @@ import {
 } from '../washroom/Icons';
 import { ageSeconds, estimateServerNow, freshness, washerNow } from '../washroom/washerTime';
 import { useAreas, useMachineStatus, useQueue, useWashroomBoard } from '../washroom/washroomData';
-import type { TileId } from './homePrefs';
+import type { TileId, TileSize } from './layout';
 import { IconFolded } from '../finished-goods/IconFolded';
 import { useCurrentFinishingShift, useShiftEntries } from '../finished-goods/fgData';
 import { shiftTotals } from '../finished-goods/fgMath';
@@ -128,7 +128,7 @@ function Loading() {
   return <span className="home-sub">{t('common.loading')}</span>;
 }
 
-function WashersTile({ c }: { c: Ctx }) {
+function WashersTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t } = useTranslation();
   const board = useWashroomBoard(c.washroomId);
   const rows = board.data ?? [];
@@ -147,6 +147,7 @@ function WashersTile({ c }: { c: Ctx }) {
   const down = rows.filter((r) => r.is_down).length;
   return (
     <Tile
+      wide={wide}
       to="/control/washers"
       icon={<IconWasher size="1.5em" />}
       title={t('nav.washers')}
@@ -182,7 +183,7 @@ function WashersTile({ c }: { c: Ctx }) {
   );
 }
 
-function MachinesDownTile({ c }: { c: Ctx }) {
+function MachinesDownTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t } = useTranslation();
   const names = useLocalNames();
   const labeler = useReasonLabeler();
@@ -191,11 +192,11 @@ function MachinesDownTile({ c }: { c: Ctx }) {
   const shown = down.slice(0, 3);
   return (
     <Tile
+      wide={wide}
       to="/control/machines"
       icon={<IconMachineDown size="1.5em" />}
       title={t('home.machinesDown')}
       tone={down.length > 0 ? 'danger' : 'ok'}
-      wide={down.length > 0}
       updatedAt={status.dataUpdatedAt}
       isFetching={status.isFetching}
       isError={status.isError}
@@ -234,7 +235,7 @@ function MachinesDownTile({ c }: { c: Ctx }) {
   );
 }
 
-function NextTruckTile({ c }: { c: Ctx }) {
+function NextTruckTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t, i18n } = useTranslation();
   const plant = usePlant(c.plantId);
   const board = useLoadOutBoard(c.plantId);
@@ -262,6 +263,7 @@ function NextTruckTile({ c }: { c: Ctx }) {
             : 'info';
   return (
     <Tile
+      wide={wide}
       to="/control/load-out"
       icon={<IconTruck size="1.5em" />}
       title={t('loadOut.nextLabel')}
@@ -299,12 +301,13 @@ function NextTruckTile({ c }: { c: Ctx }) {
   );
 }
 
-function TasksTile({ c }: { c: Ctx }) {
+function TasksTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t } = useTranslation();
   const tasks = useTasks(c.plantId, false);
   const open = (tasks.data ?? []).filter((x) => !x.done_at).length;
   return (
     <Tile
+      wide={wide}
       to="/control/tasks"
       icon={<IconTasks size="1.5em" />}
       title={c.isOwner ? t('tasks.title') : t('tasks.myTitle')}
@@ -330,7 +333,7 @@ function TasksTile({ c }: { c: Ctx }) {
   );
 }
 
-function DirtyWorkTile({ c }: { c: Ctx }) {
+function DirtyWorkTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t, i18n } = useTranslation();
   const groups = useEstimateGroups(c.plantId);
   const current = useCurrentEstimates(c.plantId);
@@ -361,6 +364,7 @@ function DirtyWorkTile({ c }: { c: Ctx }) {
   const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
   return (
     <Tile
+      wide={wide}
       to="/control/estimates"
       icon={<IconBins size="1.5em" />}
       title={t('home.dirtyWork')}
@@ -390,7 +394,7 @@ function DirtyWorkTile({ c }: { c: Ctx }) {
   );
 }
 
-function QueueTile({ c }: { c: Ctx }) {
+function QueueTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t, i18n } = useTranslation();
   const queue = useQueue(c.washroomId);
   const items = queue.data ?? [];
@@ -399,6 +403,7 @@ function QueueTile({ c }: { c: Ctx }) {
   const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
   return (
     <Tile
+      wide={wide}
       to="/control/queue"
       icon={<IconQueue size="1.5em" />}
       title={t('nav.queue')}
@@ -427,12 +432,13 @@ function QueueTile({ c }: { c: Ctx }) {
   );
 }
 
-function AlertsTile({ c }: { c: Ctx }) {
+function AlertsTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t } = useTranslation();
   const count = useMyAlertCount(c.plantId, c.userId);
   const n = count.data;
   return (
     <Tile
+      wide={wide}
       to="/control/alerts"
       icon={<IconBell size="1.5em" />}
       title={t('nav.alerts')}
@@ -456,7 +462,7 @@ function AlertsTile({ c }: { c: Ctx }) {
 }
 
 /** This shift's finished pieces (owner and managers; managers see only the current shift). */
-function FinishedGoodsTile({ c }: { c: Ctx }) {
+function FinishedGoodsTile({ c, wide }: { c: Ctx; wide: boolean }) {
   const { t, i18n } = useTranslation();
   const areas = useAreas();
   const finishing = areas.data?.find((a) => a.kind === 'finishing' && a.plant_id === c.plantId);
@@ -466,6 +472,7 @@ function FinishedGoodsTile({ c }: { c: Ctx }) {
   const fmt = new Intl.NumberFormat(i18n.language);
   return (
     <Tile
+      wide={wide}
       to="/control/finished-goods"
       icon={<IconFolded size="1.5em" />}
       title={t('finished_goods.title')}
@@ -488,23 +495,24 @@ function FinishedGoodsTile({ c }: { c: Ctx }) {
   );
 }
 
-export function HomeTile({ id, ctx }: { id: TileId; ctx: Ctx }) {
+export function HomeTile({ id, size, ctx }: { id: TileId; size: TileSize; ctx: Ctx }) {
+  const wide = size === 'wide';
   switch (id) {
     case 'washers':
-      return <WashersTile c={ctx} />;
+      return <WashersTile c={ctx} wide={wide} />;
     case 'machinesDown':
-      return <MachinesDownTile c={ctx} />;
+      return <MachinesDownTile c={ctx} wide={wide} />;
     case 'nextTruck':
-      return <NextTruckTile c={ctx} />;
+      return <NextTruckTile c={ctx} wide={wide} />;
     case 'tasks':
-      return <TasksTile c={ctx} />;
+      return <TasksTile c={ctx} wide={wide} />;
     case 'dirtyWork':
-      return <DirtyWorkTile c={ctx} />;
+      return <DirtyWorkTile c={ctx} wide={wide} />;
     case 'finishedGoods':
-      return <FinishedGoodsTile c={ctx} />;
+      return <FinishedGoodsTile c={ctx} wide={wide} />;
     case 'queue':
-      return <QueueTile c={ctx} />;
+      return <QueueTile c={ctx} wide={wide} />;
     case 'alerts':
-      return <AlertsTile c={ctx} />;
+      return <AlertsTile c={ctx} wide={wide} />;
   }
 }
