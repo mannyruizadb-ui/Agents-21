@@ -20,6 +20,8 @@ export interface Person {
   memberships: PersonMembership[];
   is_self: boolean;
   manageable: boolean;
+  /** profiles.language (owner 2026-12-25); null when the account has no profile row yet. */
+  language?: string | null;
 }
 
 export interface TempPasswordResult {

@@ -104,7 +104,10 @@
     "shiftVariant": "{{from}}–{{to}} ({{days}})",
     "shiftPartly": "en parte",
     "noManager": "No hay gerente para el turno {{shift}} ({{area}}). Las tareas y alarmas de ese turno te llegan a ti.",
-    "setInPeople": "Ponerlo en Personas"
+    "setInPeople": "Ponerlo en Personas",
+    "languageLabel": "Idioma de la app",
+    "languageNotSet": "Sin escoger",
+    "languageSaved": "{{name}} verá la app en {{language}} la próxima vez que la abra."
   },
   "control": {
     "placeholder": "Elige una pantalla.",

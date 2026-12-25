@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRequiredSession } from '../../app/auth/sessionContext';
+import { availableLocales } from '../../lib/i18n';
 import { isValidUsername } from '../../lib/loginId';
+import { supabase } from '../../lib/supabase';
+import { unwrap } from '../washroom/rpcError';
 import {
   ASSIGNABLE_ROLES,
   callManageUsers,
@@ -15,6 +18,7 @@ import { useOwnerPlants } from './useOwnerPlants';
 import { AlertToggles } from './AlertToggles';
 import { ManagerSettings } from './ManagerSettings';
 import { NoManagerWarning } from './NoManagerWarning';
+import { PersonLanguage } from './PersonLanguage';
 import { useAssignments, useShiftOptions } from './useManagerSchedule';
 import { useAlertMemberships } from './useAlertMemberships';
 import type { AlertMembership } from './alertRecipients';
@@ -88,10 +92,12 @@ function PersonCard({
   alertMemberships,
   shifts,
   assignments,
+  languages,
   onSecret,
   onStatus,
 }: {
   person: Person;
+  languages: readonly string[];
   plantId: string;
   plant: { id: string; org_id: string };
   alertMemberships: AlertMembership[];
@@ -147,6 +153,15 @@ function PersonCard({
       </h3>
       <p>{t('people.usernameValue', { username: person.username ?? t('people.noUsername') })}</p>
       <p>{t('people.roleValue', { roles })}</p>
+      <PersonLanguage
+        plantId={plantId}
+        userId={person.user_id}
+        name={name}
+        isSelf={person.is_self}
+        language={person.language ?? null}
+        languages={languages}
+        onStatus={onStatus}
+      />
       <AlertToggles
         userId={person.user_id}
         name={name}
@@ -326,6 +341,22 @@ export function PeoplePage() {
   const alertMemberships = useAlertMemberships(plant);
   const shiftOptions = useShiftOptions(plant?.id);
   const assignments = useAssignments(plant?.id);
+  // The languages a person can be given: turned on for the plant and with app text (PRD H1).
+  const languages = useQuery({
+    queryKey: ['plant-languages', plantId],
+    enabled: plantId !== null,
+    queryFn: async () => {
+      const row = unwrap(
+        await supabase
+          .from('plants')
+          .select('enabled_languages')
+          .eq('id', plantId as string)
+          .maybeSingle(),
+      );
+      return (row?.enabled_languages ?? []).filter((c) => availableLocales.includes(c));
+    },
+    staleTime: 5 * 60_000,
+  });
   const people = useQuery({
     queryKey: ['people', plantId],
     enabled: plantId !== null,
@@ -385,6 +416,7 @@ export function PeoplePage() {
                   alertMemberships={alertMemberships.data ?? []}
                   shifts={shiftOptions.data ?? []}
                   assignments={assignments.data ?? []}
+                  languages={languages.data ?? []}
                   onSecret={(s) => {
                     setStatus('');
                     setSecret(s);

@@ -104,7 +104,10 @@
     "shiftVariant": "{{from}}–{{to}} ({{days}})",
     "shiftPartly": "partly",
     "noManager": "No manager is set for the {{shift}} shift ({{area}}). Tasks and alarms for it come to you.",
-    "setInPeople": "Set in People"
+    "setInPeople": "Set in People",
+    "languageLabel": "App language",
+    "languageNotSet": "Not set yet",
+    "languageSaved": "{{name}} will see the app in {{language}} the next time it opens."
   },
   "control": {
     "placeholder": "Choose a screen.",
