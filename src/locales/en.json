@@ -124,11 +124,14 @@
     "validation": "The server didn't accept that. Check the values and try again.",
     "queueChanged": "Someone changed the queue. It was refreshed. Check it and try again.",
     "statusChanged": "That item already changed status. The list was refreshed.",
-    "tooLate": "Too late to undo. Ask a manager to correct it.",
+    "tooLate": "Too late to undo here. Tell the owner which washer and the time so he can fix it.",
     "rateLimited": "Too many changes at once. Wait a few seconds and try again.",
     "network": "Couldn't reach the server. Check the Wi-Fi and try again.",
     "machineDown": "That washer is marked down. Choose another washer, or mark it back up first.",
-    "pinAgain": "The PIN has to be entered again. Enter it and save."
+    "pinAgain": "The PIN has to be entered again. Enter it and save.",
+    "conversionMissing": "This item has no pack size set, so it can't be saved. Count it as loose pieces, or tell the owner to set the pack size.",
+    "signInAgain": "Your sign-in ran out. Sign out, then sign in again.",
+    "unknown": "Something went wrong (not the Wi-Fi). Try again. If it keeps happening, tell the owner."
   },
   "units": {
     "load_one": "{{n}} load",
@@ -207,7 +210,7 @@
     "rejected": "The start from {{time}} was not recorded.",
     "dismiss": "OK, dismiss",
     "noStorage": "This device can't save starts if the page is closed. Keep this page open until the connection is back.",
-    "rejectTooLate": "It reached the server more than 30 minutes late, so it can't be counted. Tell the manager so they can add the load.",
+    "rejectTooLate": "It reached the server more than 30 minutes late, so it can't be counted here. Tell the owner which washer and the time so he can fix it.",
     "rejectDown": "The washer was marked down at that time. If it really ran, tell the manager.",
     "downNoStart": "START is off while this washer is down. Mark it back up when it's fixed.",
     "undoCountdown": "UNDO · {{count}} s"

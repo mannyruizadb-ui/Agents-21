@@ -32,6 +32,31 @@ describe('rpcError', () => {
     expect(errorMessageKey(new Error('offline'))).toBe('errors.network');
   });
 
+  it('says Wi-Fi only for real network failures (review #14)', () => {
+    expect(errorMessageKey({ message: 'TypeError: Failed to fetch', code: '' })).toBe(
+      'errors.network',
+    );
+    expect(errorMessageKey({ message: 'Load failed' })).toBe('errors.network');
+    expect(errorMessageKey({ message: 'NETWORK' })).toBe('errors.network');
+    expect(errorMessageKey({ message: 'UNKNOWN' })).toBe('errors.unknown');
+    expect(errorMessageKey({ message: 'duplicate key value violates', code: '23505' })).toBe(
+      'errors.unknown',
+    );
+    expect(errorMessageKey({ message: 'SOME_NEW_CODE' })).toBe('errors.unknown');
+  });
+
+  it('asks to sign in again for an expired token', () => {
+    expect(errorMessageKey({ message: 'JWT expired', code: 'PGRST301' })).toBe(
+      'errors.signInAgain',
+    );
+    expect(errorMessageKey({ message: 'x', status: 401 })).toBe('errors.signInAgain');
+  });
+
+  it('maps CONVERSION_MISSING plainly and does not retry it', () => {
+    expect(errorMessageKey({ message: 'CONVERSION_MISSING' })).toBe('errors.conversionMissing');
+    expect(isRetryable({ message: 'CONVERSION_MISSING' })).toBe(false);
+  });
+
   it('unwraps data and throws RpcError with the detail', () => {
     expect(unwrap({ data: 5, error: null })).toBe(5);
     try {

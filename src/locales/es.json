@@ -124,11 +124,14 @@
     "validation": "El servidor no aceptó eso. Revisa los datos e intenta de nuevo.",
     "queueChanged": "Alguien cambió la cola. Se actualizó. Revísala e intenta de nuevo.",
     "statusChanged": "Ese trabajo ya cambió de estado. La lista se actualizó.",
-    "tooLate": "Ya es tarde para deshacer. Pídele a un gerente que lo corrija.",
+    "tooLate": "Ya es tarde para deshacerlo aquí. Dile al dueño qué lavadora y a qué hora para que lo arregle.",
     "rateLimited": "Demasiados cambios a la vez. Espera unos segundos e intenta de nuevo.",
     "network": "No hay conexión con el servidor. Revisa el Wi-Fi e intenta de nuevo.",
     "machineDown": "Esa lavadora está fuera de servicio. Elige otra, o márcala como arreglada primero.",
-    "pinAgain": "Hay que poner el PIN otra vez. Escríbelo y guarda."
+    "pinAgain": "Hay que poner el PIN otra vez. Escríbelo y guarda.",
+    "conversionMissing": "Este artículo no tiene tamaño de paquete, así que no se puede guardar. Cuéntalo como piezas sueltas, o dile al dueño que ponga el tamaño del paquete.",
+    "signInAgain": "Tu sesión se venció. Sal y vuelve a entrar.",
+    "unknown": "Algo salió mal (no es el Wi-Fi). Intenta otra vez. Si sigue pasando, dile al dueño."
   },
   "units": {
     "load_one": "{{n}} carga",
@@ -207,7 +210,7 @@
     "rejected": "El arranque de las {{time}} no se registró.",
     "dismiss": "Entendido, quitar",
     "noStorage": "Este equipo no puede guardar arranques si se cierra la página. Deja esta página abierta hasta que vuelva la conexión.",
-    "rejectTooLate": "Llegó al servidor más de 30 minutos tarde y no se puede contar. Avísale al gerente para que agregue la carga.",
+    "rejectTooLate": "Llegó al servidor más de 30 minutos tarde y no se puede contar aquí. Dile al dueño qué lavadora y a qué hora para que lo arregle.",
     "rejectDown": "La lavadora estaba fuera de servicio a esa hora. Si de verdad lavó, avísale al gerente.",
     "downNoStart": "EMPEZAR está apagado mientras esta lavadora esté fuera de servicio. Márcala como arreglada cuando funcione.",
     "undoCountdown": "DESHACER · {{count}} s"

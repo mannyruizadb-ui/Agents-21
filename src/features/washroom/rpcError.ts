@@ -12,6 +12,7 @@ export const APP_ERROR_CODES = [
   'RATE_LIMITED',
   'MACHINE_DOWN',
   'STAFF_SESSION_REQUIRED',
+  'CONVERSION_MISSING',
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
@@ -65,6 +66,31 @@ export function isRetryable(e: unknown): boolean {
   return code === null || code === 'RATE_LIMITED';
 }
 
+function messageOf(e: unknown): string {
+  if (typeof e === 'string') return e;
+  const m = asErrorLike(e)?.message;
+  return typeof m === 'string' ? m : '';
+}
+
+/** The sign-in ran out (expired or refused token): signing in again fixes it, the Wi-Fi doesn't. */
+export function isAuthExpired(e: unknown): boolean {
+  const like = asErrorLike(e) as (ErrorLike & { code?: unknown; status?: unknown }) | null;
+  if (like?.status === 401) return true;
+  if (like?.code === 'PGRST301' || like?.code === 'PGRST302' || like?.code === 'PGRST303') {
+    return true;
+  }
+  return /\bJWT\b|jwt expired|invalid jwt|refresh token/i.test(messageOf(e));
+}
+
+/** The request never reached the server (no signal, Wi-Fi, a timeout). */
+export function isNetworkError(e: unknown): boolean {
+  const m = messageOf(e);
+  if (m.trim() === 'NETWORK') return true;
+  return /failed to fetch|fetch failed|load failed|networkerror|network request failed|network error|offline|timed? ?out|aborted|ERR_INTERNET|ERR_NETWORK|ECONNRE|ENOTFOUND/i.test(
+    m,
+  );
+}
+
 /** i18n key for a user-facing message: what went wrong and how to fix it. */
 export function errorMessageKey(e: unknown): string {
   switch (appErrorCode(e)) {
@@ -85,8 +111,14 @@ export function errorMessageKey(e: unknown): string {
       return 'errors.machineDown';
     case 'STAFF_SESSION_REQUIRED':
       return 'errors.pinAgain';
+    case 'CONVERSION_MISSING':
+      return 'errors.conversionMissing';
     default:
-      return 'errors.network';
+      // Only a request that never reached the server is a Wi-Fi problem. Anything else must not
+      // send people to check the Wi-Fi (review 2026-12-25, #14).
+      if (isAuthExpired(e)) return 'errors.signInAgain';
+      if (isNetworkError(e)) return 'errors.network';
+      return 'errors.unknown';
   }
 }
 
