@@ -4,6 +4,8 @@ import {
   canRemove,
   defaultChoice,
   fixErrorKey,
+  pickedQueueItem,
+  queueMatches,
   presetOf,
   reasonToSend,
   timeChoices,
@@ -84,5 +86,43 @@ describe('fixErrorKey', () => {
     expect(fixErrorKey('OUT_OF_RANGE_TIMESTAMP')).toBe('washerFix.errors.outOfRange');
     expect(fixErrorKey('NOT_AUTHORIZED')).toBe('washerFix.errors.notAuthorized');
     expect(fixErrorKey(null)).toBe('');
+  });
+  it('says when the queue item is already finished', () => {
+    expect(
+      fixErrorKey(
+        'VALIDATION_FAILED',
+        "queue_item_id: not an open queue item of this washer's area",
+      ),
+    ).toBe('washerFix.errors.queueItemDone');
+    expect(fixErrorKey('VALIDATION_FAILED', 'wash_group_id: does not match the queue item')).toBe(
+      'washerFix.errors.queueItemGroup',
+    );
+    expect(fixErrorKey('VALIDATION_FAILED', 'p_machine_id: inactive')).toBe(
+      'washerFix.errors.validation',
+    );
+  });
+});
+
+describe('queue item picker', () => {
+  const q = [
+    { id: 'a', status: 'queued', wash_group_id: 'g1' },
+    { id: 'b', status: 'done', wash_group_id: 'g1' },
+    { id: 'c', status: 'in_progress', wash_group_id: 'g2' },
+    { id: 'd', status: 'cancelled', wash_group_id: 'g2' },
+    { id: 'e', status: 'queued', wash_group_id: 'g2' },
+  ];
+  it('lists only open items of the group', () => {
+    expect(queueMatches(q, 'g1').map((x) => x.id)).toEqual(['a']);
+    expect(queueMatches(q, 'g2').map((x) => x.id)).toEqual(['c', 'e']);
+    expect(queueMatches(q, '')).toEqual([]);
+  });
+  it('preselects a single match, otherwise none', () => {
+    expect(pickedQueueItem(queueMatches(q, 'g1'), undefined)).toBe('a');
+    expect(pickedQueueItem(queueMatches(q, 'g2'), undefined)).toBe('');
+  });
+  it('keeps a valid choice, including choosing none', () => {
+    expect(pickedQueueItem(queueMatches(q, 'g2'), 'e')).toBe('e');
+    expect(pickedQueueItem(queueMatches(q, 'g1'), '')).toBe('');
+    expect(pickedQueueItem(queueMatches(q, 'g1'), 'gone')).toBe('');
   });
 });

@@ -29,8 +29,14 @@ insert into public.queue_items (org_id, plant_id, area_id, wash_group_id, qty, u
 values (pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('spare'), pg_temp.id('gNapkin'), 2, 'load', 1, pg_temp.id('owner'), gen_random_uuid());
 select is(app.generate_washer_idle_alerts(), 1, 'Washer S idle');
 select is(pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA'), 'Move the parked trucks', 'c0000000-0000-0000-0000-000000000001', pg_temp.id('nobody'))$$), '1', 'a task to the other manager');
-update public.alert_events set sent_at = now() - interval '11 minutes' where kind = 'task_assigned';
-select is(app.generate_task_reminders(), 1, 'one reminder');
+update public.alert_events set sent_at = now() - interval '11 minutes'
+ where kind = 'task_assigned' and subject_id = (select id from public.tasks where client_id = 'c0000000-0000-0000-0000-000000000001');
+-- The generator runs across every plant: assert on this test's task only (the return value is a global count).
+create temp table _reminders on commit drop as select app.generate_task_reminders() as n;
+select is((select string_agg(dedupe_key, ',' order by dedupe_key::int) from public.alert_events
+            where kind = 'task_assigned' and plant_id = pg_temp.id('plantA')
+              and subject_id = (select id from public.tasks where client_id = 'c0000000-0000-0000-0000-000000000001')),
+  '1,2', 'one reminder for this task');
 insert into public.routes (id, org_id, plant_id, name, load_time, days_of_week) values
   ('a1000000-0000-0000-0000-000000000001', pg_temp.id('orgA'), pg_temp.id('plantA'), 'Route Daily', '05:00', '{0,1,2,3,4,5,6}');
 select is(pg_temp.run_as('owner', $$select public.mark_route_loaded('a1000000-0000-0000-0000-000000000001', (now() at time zone 'America/New_York')::date, gen_random_uuid())$$), '1', 'a route loaded');

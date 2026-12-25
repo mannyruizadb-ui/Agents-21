@@ -99,7 +99,14 @@ export function presetOf(stored: string | null | undefined): Exclude<RemoveReaso
 }
 
 /** Message key for a refused correction (plain words; what to do next). */
-export function fixErrorKey(code: string | null): string {
+export function fixErrorKey(code: string | null, detail?: string | null): string {
+  // The queue item went done or cancelled (or isn't this washer's) after the screen loaded.
+  if (code === 'VALIDATION_FAILED' && detail?.startsWith('queue_item_id')) {
+    return 'washerFix.errors.queueItemDone';
+  }
+  if (code === 'VALIDATION_FAILED' && detail?.startsWith('wash_group_id: does not match')) {
+    return 'washerFix.errors.queueItemGroup';
+  }
   switch (code) {
     case 'OUT_OF_RANGE_TIMESTAMP':
       return 'washerFix.errors.outOfRange';
@@ -112,4 +119,28 @@ export function fixErrorKey(code: string | null): string {
     default:
       return '';
   }
+}
+
+/** A queue row as far as the "Counts for queue item" picker cares. */
+export interface QueueLike {
+  id: string;
+  status: string;
+  wash_group_id: string;
+}
+
+/** OPEN queue items of the chosen wash group, in queue order (the server re-checks on save). */
+export function queueMatches<Q extends QueueLike>(queue: readonly Q[], groupId: string): Q[] {
+  if (!groupId) return [];
+  return queue.filter(
+    (q) => q.wash_group_id === groupId && (q.status === 'queued' || q.status === 'in_progress'),
+  );
+}
+
+/**
+ * The picked queue item. `choice` undefined = the person hasn't touched the picker: exactly one match
+ * is preselected, otherwise none. A choice that is no longer open falls back to none.
+ */
+export function pickedQueueItem(matches: readonly QueueLike[], choice: string | undefined): string {
+  if (choice === undefined) return matches.length === 1 ? (matches[0]?.id ?? '') : '';
+  return matches.some((m) => m.id === choice) ? choice : '';
 }

@@ -1004,7 +1004,7 @@
   },
   "washerFix": {
     "title": "Corregir una carga",
-    "intro": "Quita una carga que se tocó por error, o agrega una que no se tocó. Puedes corregir cargas de este turno y de un turno que terminó hace menos de 5 horas.",
+    "intro": "Quita una carga que se tocó por error, o agrega una que no se tocó. Puedes corregir cargas del turno de ahora, y cargas que tú pusiste en un turno que terminó hace menos de 5 horas.",
     "introOwner": "Quita una carga que se tocó por error, o agrega una que no se tocó. Puedes corregir los últimos 30 días.",
     "staffOnly": "Solo quien es dueño y la gerencia pueden corregir cargas. Avísale a la gerencia.",
     "showFor": "Ver cargas de",
@@ -1057,7 +1057,18 @@
       "ownerTime": "Escoge una hora de los últimos 30 días, no en el futuro.",
       "outOfRange": "Esa hora está fuera de los turnos que puedes corregir. Avísale a quien es dueño.",
       "notAuthorized": "Esta carga ya no se puede cambiar. Avísale a quien es dueño.",
-      "validation": "No funcionó: puede que la lavadora o el grupo de lavado estén apagados. Revísalos y prueba otra vez."
-    }
+      "validation": "No funcionó: puede que la lavadora o el grupo de lavado estén apagados. Revísalos y prueba otra vez.",
+      "queueItemDone": "Ese pedido de la cola ya está terminado. Guarda sin él, o escoge otro.",
+      "queueItemGroup": "Ese pedido de la cola es de otro grupo de lavado. Escógelo otra vez."
+    },
+    "othersHidden": "No se muestran las cargas del turno anterior que pusieron otras personas. Avísale a quien es dueño para que las corrija.",
+    "queueItem": "Cuenta para el pedido de la cola (opcional)",
+    "queueNone": "Ninguno",
+    "queueOption": "#{{position}} {{name}}",
+    "queueLeft_one": "falta {{count}} carga",
+    "queueLeft_other": "faltan {{count}} cargas",
+    "queueHint": "Escoge el pedido de la cola de esta carga, para que la cola la cuente. Deja Ninguno si no estás seguro.",
+    "rewashFromQueueYes": "Relavado: sí (del pedido de la cola).",
+    "rewashFromQueueNo": "Relavado: no (del pedido de la cola)."
   }
 }

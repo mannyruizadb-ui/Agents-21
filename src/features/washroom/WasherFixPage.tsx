@@ -18,7 +18,7 @@ import {
 import { startSessionDetailed } from '../estimates/useEstimateOutbox';
 import { useLayoutRole } from '../home/layoutData';
 import { IconRewash, IconWarning } from './Icons';
-import { appErrorCode, errorMessageKey } from './rpcError';
+import { appErrorCode, errorMessageKey, toRpcError } from './rpcError';
 import { WashGroupLabel } from './WashGroupLabel';
 import { useLocalizedName } from './localizedName';
 import {
@@ -32,11 +32,14 @@ import {
   REMOVE_REASONS,
   timeChoices,
   type RemoveReason,
+  pickedQueueItem,
+  queueMatches,
 } from './washerFix';
 import { fixKeys, useFixShifts, useRecentWasherLoads, type RecentLoad } from './washerFixData';
 import {
   pickArea,
   useAreas,
+  useQueue,
   useWashers,
   useWashGroups,
   washroomKeys,
@@ -209,7 +212,9 @@ function RemoveForm({
       if (res.error) {
         const code = appErrorCode(res.error);
         if (code === 'STAFF_SESSION_REQUIRED') staffSession.forget();
-        return setError(t(fixErrorKey(code) || errorMessageKey(res.error)));
+        return setError(
+          t(fixErrorKey(code, toRpcError(res.error).detail) || errorMessageKey(res.error)),
+        );
       }
       onDone(t('washerFix.removed'));
     } finally {
@@ -293,6 +298,7 @@ function AddForm({
   const clock = useClock();
   const washers = useWashers(areaId);
   const groups = useWashGroups(plantId);
+  const queue = useQueue(areaId);
   const shifts = useFixShifts(isOwner ? undefined : areaId);
   const staffSession = useStaffSession(userId, plantId);
   const [openedAt] = useState(() => Date.now());
@@ -305,6 +311,8 @@ function AddForm({
   const [time, setTime] = useState<number | null>(null);
   const [ownerTime, setOwnerTime] = useState(() => toLocalInput(openedAt - 10 * 60_000));
   const [rewash, setRewash] = useState(false);
+  // undefined = not touched: one open match is preselected (and shown), otherwise none.
+  const [queueChoice, setQueueChoice] = useState<string | undefined>(undefined);
   const [staffId, setStaffId] = useState(() => readSession(userStore(userId))?.staffId ?? '');
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -313,6 +321,9 @@ function AddForm({
   const pinNeeded = !staffId || !staffSession.cachedFor(staffId);
   const washerId = washer || washers.data?.[0]?.id || '';
   const pickedTime = time ?? defaultChoice(choices, openedAt);
+  const matches = queueMatches(queue.data ?? [], group);
+  const queueItemId = pickedQueueItem(matches, queueChoice);
+  const queueItem = matches.find((q) => q.id === queueItemId);
 
   if (!isOwner && shifts.isPending) return <p role="status">{t('common.loading')}</p>;
   if (!isOwner && windowStart === null) {
@@ -351,13 +362,16 @@ function AddForm({
         p_machine_id: washerId,
         p_wash_group_id: group,
         p_started_at: new Date(started).toISOString(),
-        p_is_rewash: rewash,
+        p_is_rewash: queueItem ? queueItem.is_rewash : rewash,
         p_client_id: clientId.current,
+        ...(queueItemId ? { p_queue_item_id: queueItemId } : {}),
       });
       if (res.error) {
         const code = appErrorCode(res.error);
         if (code === 'STAFF_SESSION_REQUIRED') staffSession.forget();
-        return setError(t(fixErrorKey(code) || errorMessageKey(res.error)));
+        return setError(
+          t(fixErrorKey(code, toRpcError(res.error).detail) || errorMessageKey(res.error)),
+        );
       }
       onDone(t('washerFix.added'));
     } finally {
@@ -387,7 +401,14 @@ function AddForm({
       </div>
       <div className="field">
         <label htmlFor="wf-group">{t('washerFix.group')}</label>
-        <select id="wf-group" value={group} onChange={(e) => setGroup(e.target.value)}>
+        <select
+          id="wf-group"
+          value={group}
+          onChange={(e) => {
+            setGroup(e.target.value);
+            setQueueChoice(undefined);
+          }}
+        >
           <option value="">{t('washerFix.chooseGroup')}</option>
           {(groups.data ?? []).map((g) => (
             <option key={g.id} value={g.id}>
@@ -429,12 +450,51 @@ function AddForm({
           </p>
         )}
       </div>
-      <div className="field check">
-        <label>
-          <input type="checkbox" checked={rewash} onChange={(e) => setRewash(e.target.checked)} />
-          {t('washerFix.rewash')}
-        </label>
-      </div>
+      {matches.length > 0 && (
+        <div className="field">
+          <label htmlFor="wf-queue">{t('washerFix.queueItem')}</label>
+          <select
+            id="wf-queue"
+            value={queueItemId}
+            onChange={(e) => setQueueChoice(e.target.value)}
+            aria-describedby="wf-queue-hint"
+          >
+            <option value="">{t('washerFix.queueNone')}</option>
+            {matches.map((q) => (
+              <option key={q.id} value={q.id}>
+                {t('washerFix.queueOption', {
+                  position: q.position,
+                  name: localized(
+                    q.item_name ?? q.wash_group_name,
+                    q.item_name_i18n ?? q.wash_group_name_i18n,
+                  ),
+                })}
+                {q.loads_remaining != null
+                  ? ` · ${t('washerFix.queueLeft', { count: q.loads_remaining })}`
+                  : ''}
+                {q.is_rewash ? ` · ${t('washerFix.rewashTag')}` : ''}
+              </option>
+            ))}
+          </select>
+          <p id="wf-queue-hint" className="hint">
+            {t('washerFix.queueHint')}
+          </p>
+        </div>
+      )}
+      {queueItem ? (
+        <p className="hint">
+          {queueItem.is_rewash
+            ? t('washerFix.rewashFromQueueYes')
+            : t('washerFix.rewashFromQueueNo')}
+        </p>
+      ) : (
+        <div className="field check">
+          <label>
+            <input type="checkbox" checked={rewash} onChange={(e) => setRewash(e.target.checked)} />
+            {t('washerFix.rewash')}
+          </label>
+        </div>
+      )}
       <WhoAndPin
         idBase="add"
         plantId={plantId}
@@ -630,6 +690,7 @@ export function WasherFixPage() {
           </button>
         </div>
       )}
+      {!who.isOwner && <p className="hint">{t('washerFix.othersHidden')}</p>}
       {loads.data && loads.data.length === 0 && <p>{t('washerFix.none')}</p>}
       {loads.data && loads.data.length > 0 && (
         <ul className="wf-list">
@@ -646,7 +707,7 @@ export function WasherFixPage() {
                 setRemoving(l.id);
               }}
             >
-              {removing === l.id && plantId && (
+              {removing === l.id && plantId && canRemove(l, now) && (
                 <RemoveForm
                   load={l}
                   plantId={plantId}

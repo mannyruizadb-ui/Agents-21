@@ -96,6 +96,23 @@ const SCREENS: Screen[] = [
     },
   },
   {
+    // The "Counts for queue item" picker: try wash groups until one has an open queue item.
+    name: 'washer fix add queue item',
+    path: '/control/washers/fix',
+    roles: ['owner'],
+    open: async (p) => {
+      await p.locator('.wf-add-button').click();
+      const values = await p
+        .locator('#wf-group option')
+        .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+      for (const v of values) {
+        await p.locator('#wf-group').selectOption(v);
+        if (await p.locator('#wf-queue').count()) break;
+      }
+      await expect(p.locator('#wf-queue')).toBeVisible();
+    },
+  },
+  {
     // The owner can fix the last 30 days, so the fixture's loads are always removable.
     name: 'washer fix remove',
     path: '/control/washers/fix',

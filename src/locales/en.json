@@ -1004,7 +1004,7 @@
   },
   "washerFix": {
     "title": "Fix a washer load",
-    "intro": "Remove a load that was tapped by mistake, or add one that wasn't tapped. You can fix loads of this shift and of a shift that ended in the last 5 hours.",
+    "intro": "Remove a load that was tapped by mistake, or add one that wasn't tapped. You can fix loads of the shift running now, and loads you entered yourself in a shift that ended in the last 5 hours.",
     "introOwner": "Remove a load that was tapped by mistake, or add one that wasn't tapped. You can fix the last 30 days.",
     "staffOnly": "Only the owner and managers can fix washer loads. Tell a manager.",
     "showFor": "Show loads for",
@@ -1057,7 +1057,18 @@
       "ownerTime": "Choose a time in the last 30 days, not in the future.",
       "outOfRange": "That time is outside the shifts you can fix. Tell the owner.",
       "notAuthorized": "This load can't be changed anymore. Tell the owner.",
-      "validation": "That didn't work: the washer or wash group may be switched off. Check them and try again."
-    }
+      "validation": "That didn't work: the washer or wash group may be switched off. Check them and try again.",
+      "queueItemDone": "That queue item is already finished. Save without it, or pick another.",
+      "queueItemGroup": "That queue item is for another wash group. Pick it again."
+    },
+    "othersHidden": "Loads from the last shift that others entered aren't shown. Tell the owner to fix those.",
+    "queueItem": "Counts for queue item (optional)",
+    "queueNone": "None",
+    "queueOption": "#{{position}} {{name}}",
+    "queueLeft_one": "{{count}} load left",
+    "queueLeft_other": "{{count}} loads left",
+    "queueHint": "Pick the queue item this load was for, so the queue counts it. Leave None if you're not sure.",
+    "rewashFromQueueYes": "Rewash: yes (from the queue item).",
+    "rewashFromQueueNo": "Rewash: no (from the queue item)."
   }
 }
