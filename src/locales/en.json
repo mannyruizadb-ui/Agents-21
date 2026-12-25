@@ -906,5 +906,27 @@
       "night": "Night"
     },
     "synced": "Synced: everything saved on the phone is now sent."
+  },
+  "outbox": {
+    "label": "Entries waiting on this phone",
+    "waiting_one": "{{count}} entry is waiting on this phone. It sends by itself when there is signal.",
+    "waiting_other": "{{count}} entries are waiting on this phone. They send by themselves when there is signal.",
+    "pin": {
+      "finishedGoods_one": "Finished goods needs your PIN to send {{count}} entry.",
+      "finishedGoods_other": "Finished goods needs your PIN to send {{count}} entries.",
+      "estimates_one": "Estimates needs your PIN to send {{count}} estimate.",
+      "estimates_other": "Estimates needs your PIN to send {{count}} estimates."
+    },
+    "refused": {
+      "finishedGoods_one": "Finished goods: {{count}} entry was not saved. Open it to enter it again.",
+      "finishedGoods_other": "Finished goods: {{count}} entries were not saved. Open it to enter them again.",
+      "estimates_one": "Estimates: {{count}} estimate was not saved. Open it to enter it again.",
+      "estimates_other": "Estimates: {{count}} estimates were not saved. Open it to enter them again."
+    },
+    "open": "Open",
+    "screen": {
+      "finishedGoods": "finished goods",
+      "estimates": "estimates"
+    }
   }
 }

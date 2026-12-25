@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { isSignedInAs } from '../../lib/authUser';
 import type { EntryOutboxApi, RecordOutcome } from '../../lib/entryOutbox';
 import { scopedKey, userStore } from '../../lib/scopedStore';
+import { createSingleFlight } from '../../lib/singleFlight';
 import { supabase } from '../../lib/supabase';
 import type { Database } from '../../types/database';
 import { appErrorCode, isRetryable } from '../washroom/rpcError';
@@ -31,8 +32,6 @@ import {
 // account's batches and runs only while that account is signed in. One flusher per account per tab.
 
 export { fgKeys };
-
-const RETRY_EVERY_MS = 15_000;
 
 export type FgResult = Database['public']['CompositeTypes']['finished_goods_result'];
 
@@ -92,10 +91,11 @@ export interface FgSnapshot {
 interface UserState {
   snapshot: FgSnapshot;
   needsPin: FgSnapshot['needsPin'];
-  flushing: Promise<number> | null;
 }
 
 const users = new Map<string, UserState>();
+/** One flush per account at a time, shared by the app-wide flusher and the screen. */
+const flight = createSingleFlight<string, number>();
 const listeners = new Set<() => void>();
 
 function read(userId: string, needsPin: FgSnapshot['needsPin']): FgSnapshot {
@@ -114,7 +114,7 @@ function read(userId: string, needsPin: FgSnapshot['needsPin']): FgSnapshot {
 function state(userId: string): UserState {
   let s = users.get(userId);
   if (!s) {
-    s = { needsPin: null, flushing: null, snapshot: read(userId, null) };
+    s = { needsPin: null, snapshot: read(userId, null) };
     users.set(userId, s);
   }
   return s;
@@ -126,7 +126,7 @@ function refresh(userId: string) {
   for (const l of listeners) l();
 }
 
-interface FlushContext {
+export interface FlushContext {
   plantId: string;
   reuseMinutes: number;
   qc?: QueryClient;
@@ -134,9 +134,8 @@ interface FlushContext {
 
 /** Sends this account's waiting finished-goods entries (only while it is the signed-in account). */
 export function flushFinishedGoods(userId: string, ctx?: FlushContext): Promise<number> {
-  const s = state(userId);
-  if (s.flushing) return s.flushing;
-  s.flushing = (async () => {
+  return flight(userId, async () => {
+    const s = state(userId);
     try {
       if (!(await isSignedInAs(userId))) return 0;
       const store = userStore(userId);
@@ -161,11 +160,9 @@ export function flushFinishedGoods(userId: string, ctx?: FlushContext): Promise<
       }
       return r.saved.length;
     } finally {
-      s.flushing = null;
       refresh(userId);
     }
-  })();
-  return s.flushing;
+  });
 }
 
 /** How many finished-goods entries this account has waiting (for the guarded sign-out). */
@@ -192,8 +189,8 @@ export interface SubmitResult {
   rejectedCode: string | null;
 }
 
-export function useFgOutbox(userId: string, plantId: string, reuseMinutes: number) {
-  const qc = useQueryClient();
+/** This account's waiting / refused entries and PIN state, live across screens and tabs. */
+export function useFgSnapshot(userId: string): FgSnapshot {
   const subscribe = useMemo(
     () => (l: () => void) => {
       listeners.add(l);
@@ -215,19 +212,13 @@ export function useFgOutbox(userId: string, plantId: string, reuseMinutes: numbe
   );
   const getSnapshot = useCallback(() => state(userId).snapshot, [userId]);
   const snap = useSyncExternalStore(subscribe, getSnapshot);
-  const hasPending = snap.pending.length > 0;
-  const ctx = useMemo(() => ({ plantId, reuseMinutes, qc }), [plantId, reuseMinutes, qc]);
+  return snap;
+}
 
-  useEffect(() => {
-    const run = () => void flushFinishedGoods(userId, ctx);
-    if (fgOutbox.readOutbox(userStore(userId)).length > 0) run();
-    window.addEventListener('online', run);
-    const id = hasPending ? window.setInterval(run, RETRY_EVERY_MS) : undefined;
-    return () => {
-      window.removeEventListener('online', run);
-      if (id !== undefined) window.clearInterval(id);
-    };
-  }, [userId, ctx, hasPending]);
+export function useFgOutbox(userId: string, plantId: string, reuseMinutes: number) {
+  const qc = useQueryClient();
+  const snap = useFgSnapshot(userId);
+  const ctx = useMemo(() => ({ plantId, reuseMinutes, qc }), [plantId, reuseMinutes, qc]);
 
   const cachedSession = useCallback(
     (staffId: string | null, nowMs: number) =>
@@ -262,7 +253,10 @@ export function useFgOutbox(userId: string, plantId: string, reuseMinutes: numbe
         // not remembered; asked again next time
       }
       refresh(userId);
+      // A flush already running read the outbox before this batch was added: run once more.
+      const joined = flight.running(userId);
       await flushFinishedGoods(userId, ctx);
+      if (joined) await flushFinishedGoods(userId, ctx);
       const clientId = batch.entries[0]?.clientId ?? '';
       const result = results.get(clientId) ?? null;
       results.delete(clientId);

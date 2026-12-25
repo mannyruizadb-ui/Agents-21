@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { isSignedInAs } from '../../lib/authUser';
 import { scopedKey, userStore } from '../../lib/scopedStore';
+import { createSingleFlight } from '../../lib/singleFlight';
 import { supabase } from '../../lib/supabase';
 import { appErrorCode, isRetryable, toRpcError } from '../washroom/rpcError';
 import {
@@ -31,8 +32,6 @@ import {
 // reuse cache (sessionCache.ts). Security H1: all of it lives in the signed-in account's own storage
 // (plantboard.<userId>.…), a flush reads only that account's batches and runs only while that
 // account is signed in. One flusher per account per tab.
-
-const RETRY_EVERY_MS = 15_000;
 
 export interface OpenedSession {
   sessionId: string;
@@ -108,10 +107,11 @@ export interface OutboxSnapshot {
 interface UserState {
   snapshot: OutboxSnapshot;
   needsPin: OutboxSnapshot['needsPin'];
-  flushing: Promise<number> | null;
 }
 
 const users = new Map<string, UserState>();
+/** One flush per account at a time, shared by the app-wide flusher and the screen. */
+const flight = createSingleFlight<string, number>();
 const listeners = new Set<() => void>();
 
 function read(userId: string, needsPin: OutboxSnapshot['needsPin']): OutboxSnapshot {
@@ -130,7 +130,7 @@ function read(userId: string, needsPin: OutboxSnapshot['needsPin']): OutboxSnaps
 function state(userId: string): UserState {
   let s = users.get(userId);
   if (!s) {
-    s = { needsPin: null, flushing: null, snapshot: read(userId, null) };
+    s = { needsPin: null, snapshot: read(userId, null) };
     users.set(userId, s);
   }
   return s;
@@ -151,9 +151,8 @@ export interface FlushContext {
 
 /** Sends this account's waiting estimates (only while it is the signed-in account). */
 export function flushEstimates(userId: string, ctx?: FlushContext): Promise<number> {
-  const s = state(userId);
-  if (s.flushing) return s.flushing;
-  s.flushing = (async () => {
+  return flight(userId, async () => {
+    const s = state(userId);
     try {
       if (!(await isSignedInAs(userId))) return 0;
       const store = userStore(userId);
@@ -178,11 +177,9 @@ export function flushEstimates(userId: string, ctx?: FlushContext): Promise<numb
       }
       return r.saved.length;
     } finally {
-      s.flushing = null;
       refresh(userId);
     }
-  })();
-  return s.flushing;
+  });
 }
 
 /** How many estimates this account has waiting (for the guarded sign-out). */
@@ -200,8 +197,8 @@ export function readLastStaff(userId: string): string {
   }
 }
 
-export function useEstimateOutbox(userId: string, plantId: string, reuseMinutes: number) {
-  const qc = useQueryClient();
+/** This account's waiting / refused entries and PIN state, live across screens and tabs. */
+export function useEstimateSnapshot(userId: string): OutboxSnapshot {
   const subscribe = useMemo(
     () => (l: () => void) => {
       listeners.add(l);
@@ -223,19 +220,13 @@ export function useEstimateOutbox(userId: string, plantId: string, reuseMinutes:
   );
   const getSnapshot = useCallback(() => state(userId).snapshot, [userId]);
   const snap = useSyncExternalStore(subscribe, getSnapshot);
-  const hasPending = snap.pending.length > 0;
-  const ctx = useMemo(() => ({ plantId, reuseMinutes, qc }), [plantId, reuseMinutes, qc]);
+  return snap;
+}
 
-  useEffect(() => {
-    const run = () => void flushEstimates(userId, ctx);
-    if (readOutbox(userStore(userId)).length > 0) run();
-    window.addEventListener('online', run);
-    const id = hasPending ? window.setInterval(run, RETRY_EVERY_MS) : undefined;
-    return () => {
-      window.removeEventListener('online', run);
-      if (id !== undefined) window.clearInterval(id);
-    };
-  }, [userId, ctx, hasPending]);
+export function useEstimateOutbox(userId: string, plantId: string, reuseMinutes: number) {
+  const qc = useQueryClient();
+  const snap = useEstimateSnapshot(userId);
+  const ctx = useMemo(() => ({ plantId, reuseMinutes, qc }), [plantId, reuseMinutes, qc]);
 
   /** A still-valid session for this account, plant and person on this phone. */
   const cachedSession = useCallback(
@@ -275,7 +266,17 @@ export function useEstimateOutbox(userId: string, plantId: string, reuseMinutes:
         // not remembered; asked again next time
       }
       refresh(userId);
-      const saved = await flushEstimates(userId, ctx);
+      // A flush already running read the outbox before this batch was added: run once more.
+      const joined = flight.running(userId);
+      await flushEstimates(userId, ctx);
+      if (joined) await flushEstimates(userId, ctx);
+      // Count only this batch: what is neither still waiting nor refused was saved.
+      const ids = new Set(batch.entries.map((e) => e.clientId));
+      const waiting = readOutbox(store)
+        .flatMap((b) => b.entries)
+        .filter((e) => ids.has(e.clientId)).length;
+      const refused = readRejectedEstimates(store).filter((r) => ids.has(r.clientId)).length;
+      const saved = stored ? batch.entries.length - waiting - refused : 0;
       return { stored, saved };
     },
     [userId, ctx],

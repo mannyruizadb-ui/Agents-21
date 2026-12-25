@@ -906,5 +906,27 @@
       "night": "Noche"
     },
     "synced": "Enviado: todo lo guardado en el teléfono ya se envió."
+  },
+  "outbox": {
+    "label": "Datos esperando en este teléfono",
+    "waiting_one": "{{count}} dato está esperando en este teléfono. Se envía solo cuando hay señal.",
+    "waiting_other": "{{count}} datos están esperando en este teléfono. Se envían solos cuando hay señal.",
+    "pin": {
+      "finishedGoods_one": "Producto terminado necesita tu PIN para enviar {{count}} entrada.",
+      "finishedGoods_other": "Producto terminado necesita tu PIN para enviar {{count}} entradas.",
+      "estimates_one": "Estimados necesita tu PIN para enviar {{count}} estimado.",
+      "estimates_other": "Estimados necesita tu PIN para enviar {{count}} estimados."
+    },
+    "refused": {
+      "finishedGoods_one": "Producto terminado: {{count}} entrada no se guardó. Ábrelo para ponerla otra vez.",
+      "finishedGoods_other": "Producto terminado: {{count}} entradas no se guardaron. Ábrelo para ponerlas otra vez.",
+      "estimates_one": "Estimados: {{count}} estimado no se guardó. Ábrelo para ponerlo otra vez.",
+      "estimates_other": "Estimados: {{count}} estimados no se guardaron. Ábrelo para ponerlos otra vez."
+    },
+    "open": "Abrir",
+    "screen": {
+      "finishedGoods": "producto terminado",
+      "estimates": "estimados"
+    }
   }
 }
