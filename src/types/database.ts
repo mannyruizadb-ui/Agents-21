@@ -1121,14 +1121,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assignee_user_ids": (string)[],"body": string,"client_id": string,"created_at": string,"created_by": string | null,"done_at": string | null,"done_by": string | null,"done_note": string | null,"id": string,"org_id": string,"plant_id": string,"reviewed_at": string | null,"reviewed_by": string | null,"to_on_duty": boolean
+                    "assignee_user_ids": (string)[],"body": string,"client_id": string,"created_at": string,"created_by": string | null,"done_at": string | null,"done_by": string | null,"done_note": string | null,"id": string,"org_id": string,"plant_id": string,"reviewed_at": string | null,"reviewed_by": string | null,"sent_to_owner_fallback": boolean,"to_on_duty": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignee_user_ids": (string)[],"body": string,"client_id": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"done_by"?: string | null,"done_note"?: string | null,"id"?: string,"org_id": string,"plant_id": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"to_on_duty": boolean
+                    "assignee_user_ids": (string)[],"body": string,"client_id": string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"done_by"?: string | null,"done_note"?: string | null,"id"?: string,"org_id": string,"plant_id": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sent_to_owner_fallback"?: boolean,"to_on_duty": boolean
                   }
                   Update: {
-                    "assignee_user_ids"?: (string)[],"body"?: string,"client_id"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"done_by"?: string | null,"done_note"?: string | null,"id"?: string,"org_id"?: string,"plant_id"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"to_on_duty"?: boolean
+                    "assignee_user_ids"?: (string)[],"body"?: string,"client_id"?: string,"created_at"?: string,"created_by"?: string | null,"done_at"?: string | null,"done_by"?: string | null,"done_note"?: string | null,"id"?: string,"org_id"?: string,"plant_id"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sent_to_owner_fallback"?: boolean,"to_on_duty"?: boolean
                   }
                   Relationships: [
                     {
@@ -1668,6 +1668,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_unstaffed_shifts":
+{ Args: { "p_hours"?: number,"p_plant_id": string }; Returns: {
+              "area_id": string,"area_name": string,"ends_at": string,"running_now": boolean,"shift_id": string,"shift_instance_id": string,"shift_name": string,"starts_at": string
+            }[]
+                           },
 "get_wash_group_pace":
 { Args: { "p_plant_id": string,"p_production_date"?: string }; Returns: {
               "backlog_loads_approx": number,"color_hex": string,"color_hex_2": string,"estimate_age_minutes": number,"estimate_entered_at": string,"estimate_freshness": string,"estimate_loads": number,"estimate_qty": number,"estimate_unit": "load"|"basket"|"bin"|"piece"|"pack","last_load_at": string,"loads_run": number,"production_date": string,"queue_items_without_load_count": number,"queue_loads_remaining": number,"queue_open_items": number,"rewash_loads": number,"server_time": string,"ships_next_morning": boolean,"sort_order": number,"standard_loads": number,"standard_loads_since_estimate": number,"wash_group_id": string,"wash_group_name": string,"wash_group_name_i18n": Json
@@ -2074,7 +2079,7 @@ isOneToOne: false
                       },"staff_session_result": {
                         "staff_session_id": string | null,"error": string | null,"locked_until": string | null,"expires_at": string | null
                       },"task_result": {
-                        "task_id": string | null,"plant_id": string | null,"body": string | null,"to_on_duty": boolean | null,"assignee_user_ids": (string)[] | null,"created_at": string | null,"done_at": string | null,"done_note": string | null,"duplicate": boolean | null,"reviewed_at": string | null,"awaiting_review": boolean | null,"created_by_name": string | null,"done_by_name": string | null,"reviewed_by_name": string | null
+                        "task_id": string | null,"plant_id": string | null,"body": string | null,"to_on_duty": boolean | null,"assignee_user_ids": (string)[] | null,"created_at": string | null,"done_at": string | null,"done_note": string | null,"duplicate": boolean | null,"reviewed_at": string | null,"awaiting_review": boolean | null,"created_by_name": string | null,"done_by_name": string | null,"reviewed_by_name": string | null,"sent_to_owner_fallback": boolean | null
                       },"washer_load_result": {
                         "cycle_id": string | null,"machine_id": string | null,"area_id": string | null,"wash_group_id": string | null,"wash_formula_id": string | null,"queue_item_id": string | null,"is_rewash": boolean | null,"started_at": string | null,"expected_end_at": string | null,"shift_instance_id": string | null,"production_date": string | null,"voided_at": string | null,"queue_status": "queued"|"in_progress"|"done"|"cancelled" | null,"queue_version": number | null,"loads_started": number | null,"loads_needed": number | null,"duplicate": boolean | null
                       }
