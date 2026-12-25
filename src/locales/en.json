@@ -426,7 +426,7 @@
     "open": "+ Add rewash"
   },
   "estimates": {
-    "title": "Dirty work",
+    "title": "Estimates",
     "intro": "For each wash group, say how much dirty work is waiting. Review, then save them all at once.",
     "notAllowed": "Only the owner and managers enter estimates.",
     "summaryTitle": "Waiting now",

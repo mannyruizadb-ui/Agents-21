@@ -427,7 +427,7 @@
     "open": "+ Agregar relavado"
   },
   "estimates": {
-    "title": "Ropa sucia",
+    "title": "Estimados",
     "intro": "Para cada grupo de lavado, diga cuánto trabajo sucio está esperando. Revise y guárdelos todos juntos.",
     "notAllowed": "Solo el dueño y los gerentes ponen estimados.",
     "summaryTitle": "Esperando ahora",
