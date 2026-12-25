@@ -41,10 +41,10 @@ describe('guarded sign-out', () => {
     const { source, events, signOut } = setup();
     const r = await signOutWith('send', [source], signOut);
     expect(events).toEqual(['flush', 'signOut']);
-    expect(r.stillPending).toBe(0);
+    expect(r).toEqual({ stillPending: 0, signedOut: true });
   });
 
-  it('Send now still signs out when sending fails, keeping what is left', async () => {
+  it('Send now stays signed in when something could not be sent', async () => {
     const { mine, events, signOut } = setup();
     const failing: PendingSource = {
       count: () => readPending(mine).length,
@@ -53,7 +53,15 @@ describe('guarded sign-out', () => {
       },
     };
     const r = await signOutWith('send', [failing], signOut);
-    expect(events).toEqual(['signOut']);
-    expect(r.stillPending).toBe(1);
+    expect(events).toEqual([]);
+    expect(r).toEqual({ stillPending: 1, signedOut: false });
+  });
+
+  it('Send now stays signed in when a flush ends with entries still waiting', async () => {
+    const { events, signOut } = setup();
+    const stuck: PendingSource = { count: () => 2, flush: async () => undefined };
+    const r = await signOutWith('send', [stuck], signOut);
+    expect(events).toEqual([]);
+    expect(r).toEqual({ stillPending: 2, signedOut: false });
   });
 });

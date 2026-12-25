@@ -448,7 +448,9 @@
     "sendNow": "Enviar ahora",
     "sending": "Enviando…",
     "keep": "Guardar para la próxima vez",
-    "cantSendYet": "Cambia tu contraseña primero para enviarlos. Se quedan en este equipo para tu cuenta."
+    "cantSendYet": "Cambia tu contraseña primero para enviarlos. Se quedan en este equipo para tu cuenta.",
+    "stillUnsent_one": "{{count}} no se pudo enviar (no hay señal). Quédate dentro hasta que se envíe, o elige Guardar para la próxima vez.",
+    "stillUnsent_other": "{{count}} no se pudieron enviar (no hay señal). Quédate dentro hasta que se envíen, o elige Guardar para la próxima vez."
   },
   "notifications": {
     "title": "Notificaciones",
