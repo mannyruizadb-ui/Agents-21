@@ -18,7 +18,11 @@
     "signingIn": "Signing in…",
     "wrongCredentials": "Wrong username or password. Check both and try again.",
     "signInFailed": "Couldn't sign in. Check your connection and try again.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "typeBoth": "Type your username and your password.",
+    "badUsername": "Usernames have no spaces, for example denise.l",
+    "tooManyTries": "Too many tries. Wait a minute, then try again.",
+    "forgotPassword": "Forgot your password? Ask the owner to reset it."
   },
   "changePassword": {
     "title": "Choose a new password",

@@ -7,7 +7,7 @@ import { BRAND_LOGO_SRC } from '../../lib/brand';
 import { LanguageSwitch } from './LanguageSwitch';
 import '../../lib/forms.css';
 
-type Status = 'idle' | 'signing-in' | 'wrong' | 'failed';
+type Status = 'idle' | 'signing-in' | 'wrong' | 'failed' | 'empty' | 'badUsername' | 'tooMany';
 
 // Username + password (PRD A4, owner decision 2026-11-03). Magic links were dropped: they open in
 // Safari, not the installed iOS PWA, so the session never reached the app.
@@ -21,10 +21,15 @@ export function SignInPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (username.trim() === '' || password.length === 0) {
+      setStatus('empty');
+      return;
+    }
+    // A value that can't be a username (spaces, capitals are fine): say what a username looks like.
+    // This says nothing about whether an account exists.
     const email = toLoginEmail(username);
-    // A value that can't be a username gets the same message as a wrong password.
-    if (!email || password.length === 0) {
-      setStatus('wrong');
+    if (!email) {
+      setStatus('badUsername');
       return;
     }
     setStatus('signing-in');
@@ -33,9 +38,14 @@ export function SignInPage() {
       navigate('/control', { replace: true });
       return;
     }
-    // 4xx = bad credentials (never says whether the user exists); anything else = try again.
+    // 429 = too many tries; other 4xx = bad credentials (never says whether the user exists);
+    // anything else = try again.
     setStatus(
-      error.status !== undefined && error.status >= 400 && error.status < 500 ? 'wrong' : 'failed',
+      error.status === 429
+        ? 'tooMany'
+        : error.status !== undefined && error.status >= 400 && error.status < 500
+          ? 'wrong'
+          : 'failed',
     );
   }
 
@@ -98,14 +108,18 @@ export function SignInPage() {
         </button>
       </form>
       <p role="status" aria-live="polite" className="error">
-        {(status === 'wrong' || status === 'failed') && (
+        {status !== 'idle' && status !== 'signing-in' && (
           <span aria-hidden="true" className="error-icon">
             ⚠
           </span>
         )}
         {status === 'wrong' && t('auth.wrongCredentials')}
         {status === 'failed' && t('auth.signInFailed')}
+        {status === 'empty' && t('auth.typeBoth')}
+        {status === 'badUsername' && t('auth.badUsername')}
+        {status === 'tooMany' && t('auth.tooManyTries')}
       </p>
+      <p className="hint">{t('auth.forgotPassword')}</p>
     </main>
   );
 }

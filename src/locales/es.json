@@ -18,7 +18,11 @@
     "signingIn": "Iniciando sesión…",
     "wrongCredentials": "Usuario o contraseña incorrectos. Revise ambos e intente de nuevo.",
     "signInFailed": "No se pudo iniciar sesión. Revise su conexión e intente de nuevo.",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "typeBoth": "Escribe tu usuario y tu contraseña.",
+    "badUsername": "Los usuarios no tienen espacios, por ejemplo denise.l",
+    "tooManyTries": "Demasiados intentos. Espera un minuto e intenta otra vez.",
+    "forgotPassword": "¿Se te olvidó la contraseña? Pídele al dueño que la cambie."
   },
   "changePassword": {
     "title": "Elija una contraseña nueva",
