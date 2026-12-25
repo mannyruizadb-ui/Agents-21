@@ -90,6 +90,15 @@ body {
 }
 
 /* Reusable pieces */
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .head {
   font-family: var(--font-head);
   font-weight: 700;
@@ -111,7 +120,9 @@ body {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* wraps instead of pushing the card off screen at 200% text */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .status-pill.ok {
   color: var(--c-ok);

@@ -95,13 +95,9 @@
   margin: 0 0 var(--sp-md);
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 2 columns on a phone; 1 column at large text (rem-based, so it follows the text size). */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
   gap: var(--sp-sm);
-}
-@media (max-width: 340px) {
-  .form-page .wb-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .form-page .wb-tile {
   border: 2px solid var(--c-seam);
@@ -149,6 +145,7 @@
 }
 .wb-timer {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--sp-sm);
   color: var(--c-ok);

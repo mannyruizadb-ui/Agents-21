@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useRequiredSession } from '../auth/sessionContext';
@@ -48,8 +48,29 @@ function Tab({
   );
 }
 
+/**
+ * Keeps --nav-h equal to the nav's real height: it grows when the tabs wrap at large text, and
+ * everything that must clear the nav (page padding, the estimates save bar) reads that variable.
+ */
+function useNavHeight() {
+  const observer = useRef<ResizeObserver | null>(null);
+  return useCallback((nav: HTMLElement | null) => {
+    observer.current?.disconnect();
+    const root = document.documentElement;
+    if (!nav || typeof ResizeObserver === 'undefined') {
+      root.style.removeProperty('--nav-h');
+      return;
+    }
+    observer.current = new ResizeObserver(() => {
+      root.style.setProperty('--nav-h', `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+    });
+    observer.current.observe(nav);
+  }, []);
+}
+
 export function AppNav() {
   const { t } = useTranslation();
+  const navRef = useNavHeight();
   const session = useRequiredSession();
   const areas = useAreas();
   const washroom = pickArea(areas.data, 'washroom');
@@ -65,7 +86,7 @@ export function AppNav() {
   ).length;
 
   return (
-    <nav className="app-nav" aria-label={t('nav.label')}>
+    <nav ref={navRef} className="app-nav" aria-label={t('nav.label')}>
       <Tab to="/control" icon={<IconHome size="26" />} label={t('nav.home')} />
       <Tab to="/control/washers" icon={<IconWasher size="26" />} label={t('nav.washers')} />
       {isManager ? (

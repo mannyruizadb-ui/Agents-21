@@ -19,6 +19,11 @@
 .form-page *::after {
   box-sizing: inherit;
 }
+.form-page h1,
+.form-page h2,
+.form-page h3 {
+  overflow-wrap: anywhere;
+}
 .form-page h1 {
   font-family: var(--font-head);
   font-weight: 700;
@@ -76,6 +81,11 @@
 .form-page select:focus,
 .form-page textarea:focus {
   border-color: var(--c-info);
+}
+.form-page input[type='date']:focus-within {
+  /* the focus sits on the day/month/year parts inside, so :focus-visible never matches the box */
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
 }
 .form-page input[aria-invalid='true'] {
   border-color: var(--c-danger);

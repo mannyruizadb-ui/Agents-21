@@ -21,6 +21,11 @@
 }
 .lo-date-row .field {
   margin-bottom: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.form-page .lo-date-row input {
+  min-width: 0;
 }
 .lo-date-chip {
   margin: 0 0 0.6rem;
@@ -237,6 +242,7 @@
 }
 .lo-next-main {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-md);
   align-items: center;
 }
@@ -257,6 +263,10 @@
 .lo-next.late .lo-next-icon {
   background: var(--c-surface-lowest);
   color: var(--c-danger-text);
+}
+.lo-next-main > :not(.lo-next-icon) {
+  flex: 1 1 7rem;
+  min-width: 0;
 }
 .lo-next-label {
   margin: 0;
@@ -350,6 +360,7 @@
   border: 2px solid var(--c-outline);
   border-radius: var(--radius-lg);
   padding: var(--sp-md);
+  min-width: 0;
   background: var(--c-surface);
 }
 .form-page .lo-board-card.next {
@@ -364,6 +375,7 @@
 }
 .lo-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-sm);
@@ -389,6 +401,7 @@
 }
 .form-page .lo-lines li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 0.75rem;
@@ -399,9 +412,6 @@
 .form-page .lo-lines li.special span::before {
   content: '★ ' / '';
   color: var(--c-warn);
-}
-.form-page .lo-lines strong {
-  white-space: nowrap;
 }
 .form-page .lo-loaded-button {
   width: 100%;

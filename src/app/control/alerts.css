@@ -18,6 +18,7 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-sm);
 }
 .al-row {
@@ -41,8 +42,9 @@
 }
 .al-page .al-link {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-md);
+  gap: var(--sp-sm) var(--sp-md);
   min-height: var(--target);
   padding: var(--sp-sm) var(--sp-md);
   color: var(--c-text);
@@ -77,7 +79,7 @@
   background: var(--c-info-container);
 }
 .al-main {
-  flex: 1;
+  flex: 1 1 7rem;
   min-width: 0;
   display: grid;
   gap: 0.25rem;
