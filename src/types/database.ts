@@ -1919,6 +1919,11 @@ isOneToOne: false
 "set_staff_pin":
 { Args: { "p_pin": string,"p_staff_id": string }; Returns: undefined
                            },
+"set_user_language":
+{ Args: { "p_language": string,"p_plant_id": string,"p_user_id": string }; Returns: {
+              "language": string,"user_id": string
+            }[]
+                           },
 "set_washer_idle_alert":
 { Args: { "p_membership_id": string,"p_notify": boolean }; Returns: {
               "alert_levels": NonNullable<Json>,

@@ -342,12 +342,13 @@ Deno.test({
       );
     });
 
-    await t.step('list shows the new person with name and username', async () => {
+    await t.step('list shows the new person with name, username and language', async () => {
       const r = await call(owner.access_token, { action: 'list', plant_id: plant.id });
       assertEquals(r.status, 200);
       const p = r.body.people.find((x: { user_id: string }) => x.user_id === newUserId);
       assertEquals(p.display_name, 'Ana Prueba');
       assertEquals(p.username, newName);
+      assertEquals(p.language, 'en', 'each person carries their language (profiles default)');
       assertEquals(p.manageable, true);
       // RLS hides org-wide membership rows from a plant-scoped owner, so they are not listed
       // (and canManageTarget would refuse them anyway; see the no-oracle step).
