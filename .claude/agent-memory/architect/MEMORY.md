@@ -32,3 +32,8 @@
 - Whole-load rounding: DB ceil(to_loads) vs UI wholeLoads (round to cents first) disagree for 3-decimal factors (0.667×3=2.001 → DB 3, UI 2).
 - Production day = instance start date rule puts finishing Day 10:00–16:00 into the previous day; owner "today" (default production_date(now)) drops it after noon.
 - Load-out board default date (before noon today, else tomorrow) + client minutesUntil verified consistent; noon flip hides an unloaded route's lateness.
+- 2026-12-25 rebuild-on-main review (54c6a65 vs 6c8d1cc): PASS WITH NOTES; types regenerated = committed; CI e2e local-only (localStack host guard).
+- Washer corrections (add_missed/void_washer_load) are online-only by design; not in the tap outbox; refused late tap stays listed until the fix succeeds. Needs PRD v1.6 / ADR line.
+- Hand-written RPC row interfaces (e.g. washerFixData RecentLoad) should derive from generated Database types with nullable overrides, not redeclare.
+- Language pickers: plants.enabled_languages ∩ availableLocales is the accepted pattern (PeoplePage); profile language at sign-in is behind APPLY_PROFILE_LANGUAGE_AT_SIGN_IN=false until owner answers.
+- Playwright deps approved via rules (frontend.md axe scan): @playwright/test ~1.63 + @axe-core/playwright, playwright-core override pinned to the same minor.
