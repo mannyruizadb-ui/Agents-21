@@ -508,7 +508,9 @@
     "sendNow": "Send now",
     "sending": "Sending…",
     "keep": "Keep for next time",
-    "cantSendYet": "Change your password first to send them. They stay on this device for your account."
+    "cantSendYet": "Change your password first to send them. They stay on this device for your account.",
+    "stillUnsent_one": "{{count}} couldn't be sent (no signal). Stay signed in until it sends, or choose Keep for next time.",
+    "stillUnsent_other": "{{count}} couldn't be sent (no signal). Stay signed in until they send, or choose Keep for next time."
   },
   "notifications": {
     "title": "Notifications",

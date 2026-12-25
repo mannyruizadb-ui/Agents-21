@@ -56,4 +56,39 @@ describe('guarded sign-out', () => {
     expect(events).toEqual(['signOut']);
     expect(r.stillPending).toBe(1);
   });
+
+  it('Send now on a personal phone stays signed in when something could not be sent', async () => {
+    const { mine, events, signOut } = setup();
+    const failing: PendingSource = {
+      count: () => readPending(mine).length,
+      flush: async () => {
+        throw new Error('offline');
+      },
+    };
+    const r = await signOutWith('send', [failing], signOut, { stayIfUnsent: true });
+    expect(events).toEqual([]);
+    expect(r).toEqual({ stillPending: 1, signedOut: false });
+  });
+
+  it('Send now on a personal phone stays signed in when a flush leaves entries waiting', async () => {
+    const { events, signOut } = setup();
+    const stuck: PendingSource = { count: () => 2, flush: async () => undefined };
+    const r = await signOutWith('send', [stuck], signOut, { stayIfUnsent: true });
+    expect(events).toEqual([]);
+    expect(r).toEqual({ stillPending: 2, signedOut: false });
+  });
+
+  it('Send now on a personal phone signs out once everything is sent', async () => {
+    const { source, events, signOut } = setup();
+    const r = await signOutWith('send', [source], signOut, { stayIfUnsent: true });
+    expect(events).toEqual(['flush', 'signOut']);
+    expect(r).toEqual({ stillPending: 0, signedOut: true });
+  });
+
+  it('Keep for next time signs out even on a personal phone', async () => {
+    const { source, events, signOut } = setup();
+    const r = await signOutWith('keep', [source], signOut, { stayIfUnsent: true });
+    expect(events).toEqual(['signOut']);
+    expect(r.signedOut).toBe(true);
+  });
 });
