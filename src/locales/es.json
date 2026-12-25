@@ -793,8 +793,8 @@
       "linen": "Lencería",
       "towel": "Toallas y paños",
       "apparel": "Ropa",
-      "mat": "Mapos",
-      "mop": "Trapeadores",
+      "mat": "Tapetes",
+      "mop": "Mapos",
       "other": "Otros"
     },
     "byUnit": "Por unidad",
@@ -834,7 +834,7 @@
     "fixIt": "Corregir la cantidad",
     "bigConfirm": "{{total}} piezas es más de 5,000. ¿Es correcto?",
     "replacingHint": "Se quitó la entrada equivocada. Escriba la cantidad correcta.",
-    "saved": "✓ {{n}} {{item}} guardados",
+    "saved": "{{n}} {{item}} guardados",
     "alreadySaved": "(ya estaba guardado)",
     "otherShift": "Cuenta para su propio turno, no para el que está corriendo ahora.",
     "savedOnPhone": "Guardado en el teléfono, se enviará: {{n}} {{item}}.",
@@ -893,6 +893,15 @@
     },
     "piecesThisShift_one": "pieza en este turno",
     "piecesThisShift_other": "piezas en este turno",
-    "noShiftShort": "No hay turno de terminación ahora"
+    "noShiftShort": "No hay turno de terminación ahora",
+    "shiftError": "No se pudieron cargar los totales del turno. Revise la conexión; se actualizan solos.",
+    "jumpToShift_one": "Este turno: {{n}} pieza · totales y revisión ↓",
+    "jumpToShift_other": "Este turno: {{n}} piezas · totales y revisión ↓",
+    "shiftNames": {
+      "day": "Día",
+      "evening": "Tarde",
+      "night": "Noche"
+    },
+    "synced": "Enviado: todo lo guardado en el teléfono ya se envió."
   }
 }

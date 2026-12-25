@@ -171,15 +171,7 @@ export function EntryPanel(p: EntryPanelProps) {
           ))}
           <button
             type="button"
-            className="secondary"
-            onPointerDown={noFocus}
-            onMouseDown={noFocus}
-            onClick={() => key('clear')}
-          >
-            {t('finished_goods.keyClear')}
-          </button>
-          <button
-            type="button"
+            className="fg-key-zero"
             onPointerDown={noFocus}
             onMouseDown={noFocus}
             onClick={() => key('0')}
@@ -188,7 +180,16 @@ export function EntryPanel(p: EntryPanelProps) {
           </button>
           <button
             type="button"
-            className="secondary"
+            className="secondary fg-key-half"
+            onPointerDown={noFocus}
+            onMouseDown={noFocus}
+            onClick={() => key('clear')}
+          >
+            {t('finished_goods.keyClear')}
+          </button>
+          <button
+            type="button"
+            className="secondary fg-key-half"
             onPointerDown={noFocus}
             onMouseDown={noFocus}
             onClick={() => key('back')}

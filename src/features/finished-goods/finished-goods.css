@@ -102,9 +102,20 @@
 }
 .fg-keypad {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 6 columns: digits take 2 each (3 per row); 0 is full width; Clear and Delete take half each,
+     so their words never break, even at 200% text on a 360 px phone. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   margin: var(--sp-sm) 0;
+}
+.fg-keypad button {
+  grid-column: span 2;
+}
+.form-page .fg-keypad .fg-key-zero {
+  grid-column: 1 / -1;
+}
+.form-page .fg-keypad .fg-key-half {
+  grid-column: span 3;
 }
 .form-page .fg-keypad button {
   min-height: 56px;
@@ -113,7 +124,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-h-md);
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 .form-page .fg-keypad button.secondary {
   font-family: var(--font-body);
@@ -123,7 +133,7 @@
   grid-column: 1 / -1;
 }
 .form-page .fg-more-toggle {
-  min-height: var(--target-floor);
+  min-height: 48px;
   margin: var(--sp-xs) 0;
 }
 .fg-more {
@@ -136,17 +146,24 @@
   margin: var(--sp-sm) 0;
   padding: var(--sp-sm);
 }
-.fg-shift-choice label,
-.fg-radio {
+.form-page .fg-shift-choice label,
+.form-page .fg-radio {
   display: flex;
   align-items: center;
   gap: var(--sp-sm);
-  min-height: var(--target-floor);
+  min-height: 48px;
+  margin: 0;
+  font-weight: 600;
 }
-.fg-shift-choice input,
-.fg-radio input {
+.form-page .fg-shift-choice input[type='radio'],
+.form-page .fg-radio input[type='radio'] {
+  flex: none;
   width: 1.5rem;
   height: 1.5rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--c-info);
 }
 .fg-actions {
   display: flex;
@@ -238,4 +255,29 @@
   margin: 4px 0 0;
   font-weight: 700;
   color: var(--c-text);
+}
+
+.form-page .fg-jump {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  margin: var(--sp-sm) 0;
+  padding: var(--sp-sm) var(--sp-md);
+  border: 1px solid var(--c-info);
+  border-radius: var(--radius);
+  color: var(--c-info-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.fg-shift {
+  scroll-margin-top: var(--sp-md);
+}
+/* With large text the keypad is narrow in rem terms: Clear and Delete get a full row each. */
+.fg-keypad {
+  container-type: inline-size;
+}
+@container (max-width: 16rem) {
+  .form-page .fg-keypad .fg-key-half {
+    grid-column: 1 / -1;
+  }
 }

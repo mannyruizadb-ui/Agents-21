@@ -60,7 +60,8 @@ export function useCurrentFinishingShift(areaId: string | undefined) {
         unwrap(
           await supabase
             .from('shift_instances')
-            .select('id, starts_at, ends_at, shifts(name)')
+            // Two FKs lead to shifts (area and plant scoped): name one, or PostgREST refuses (PGRST201).
+            .select('id, starts_at, ends_at, shifts!shift_instances_shift_id_area_id_fkey(name)')
             .eq('area_id', areaId ?? '')
             .lte('starts_at', now)
             .gt('ends_at', now)

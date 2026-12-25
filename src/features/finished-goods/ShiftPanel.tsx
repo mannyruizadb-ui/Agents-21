@@ -15,6 +15,8 @@ export interface ShiftPanelProps {
   shift: CurrentShift | null | undefined;
   entries: FgEntry[] | undefined;
   loading: boolean;
+  /** The shift or its entries could not be read. */
+  error: boolean;
   items: Map<string, FgItemRow>;
   nameOf: (item: FgItemRow | undefined) => string;
   /** Voids an entry; `reenter` = open the item again to type the right count. */
@@ -29,9 +31,21 @@ export function ShiftPanel(p: ShiftPanelProps) {
   const [fixing, setFixing] = useState<string | null>(null);
   const ids = useId();
 
+  const shiftName = (name: string) =>
+    t(`finished_goods.shiftNames.${name.trim().toLowerCase()}`, { defaultValue: name });
+  if (p.error) {
+    return (
+      <section id="fg-shift" className="fg-shift card" aria-labelledby={`${ids}-t`}>
+        <h2 id={`${ids}-t`}>{t('finished_goods.shiftTitle')}</h2>
+        <p className="notice notice-bad">
+          <IconWarning /> {t('finished_goods.shiftError')}
+        </p>
+      </section>
+    );
+  }
   if (p.shift === null) {
     return (
-      <section className="fg-shift card" aria-labelledby={`${ids}-t`}>
+      <section id="fg-shift" className="fg-shift card" aria-labelledby={`${ids}-t`}>
         <h2 id={`${ids}-t`}>{t('finished_goods.shiftTitle')}</h2>
         <p className="hint">{t('finished_goods.noShift')}</p>
       </section>
@@ -45,10 +59,10 @@ export function ShiftPanel(p: ShiftPanelProps) {
       : t('finished_goods.packsLoose', { packs: nf.format(packs), loose: nf.format(loose) });
 
   return (
-    <section className="fg-shift card" aria-labelledby={`${ids}-t`}>
+    <section id="fg-shift" className="fg-shift card" aria-labelledby={`${ids}-t`}>
       <h2 id={`${ids}-t`}>
         {p.shift?.name
-          ? t('finished_goods.shiftTitleNamed', { name: p.shift.name })
+          ? t('finished_goods.shiftTitleNamed', { name: shiftName(p.shift.name) })
           : t('finished_goods.shiftTitle')}
       </h2>
       {p.shift && (

@@ -21,6 +21,7 @@ import {
   itemSections,
   parseRecent,
   pushRecent,
+  shiftTotals,
   undoSeconds,
   type FgDraft,
   type RecentItem,
@@ -79,6 +80,7 @@ export function FinishedGoodsPage() {
 
 type Message =
   | { kind: 'saved'; text: string; entryId: string | null; until: number }
+  | { kind: 'phone'; text: string } // saved on the phone: becomes "synced" once nothing waits
   | { kind: 'ok' | 'warn' | 'bad'; text: string };
 
 function FinishedGoodsScreen({
@@ -228,13 +230,14 @@ function FinishedGoodsScreen({
         setMessage({ kind: 'bad', text: rejectedText(r.rejectedCode) });
         return;
       }
+      setQuery('');
       close();
       if (r.result) {
         setMessage(savedMessage(r.result, name, Date.now() + undoSeconds(undefined) * 1000));
         void qc.invalidateQueries({ queryKey: fgKeys.all });
       } else if (r.stored) {
         setMessage({
-          kind: 'warn',
+          kind: 'phone',
           text: t('finished_goods.savedOnPhone', { n: nf.format(check.pieces ?? 0), item: name }),
         });
       } else {
@@ -354,6 +357,16 @@ function FinishedGoodsScreen({
               </button>
             )}
           </div>
+        ) : message?.kind === 'phone' ? (
+          pendingCount > 0 ? (
+            <p className="notice notice-warn">
+              <IconOffline /> {message.text}
+            </p>
+          ) : (
+            <p className="notice notice-ok">
+              <IconReady /> {t('finished_goods.synced')}
+            </p>
+          )
         ) : message ? (
           <p className={`notice notice-${message.kind}`}>
             {message.kind === 'ok' ? (
@@ -406,6 +419,14 @@ function FinishedGoodsScreen({
         />
       ) : (
         <section aria-labelledby="fg-pick-title">
+          {shift.data && entries.data && (
+            <a className="fg-jump" href="#fg-shift">
+              {t('finished_goods.jumpToShift', {
+                n: nf.format(shiftTotals(entries.data).pieces),
+                count: shiftTotals(entries.data).pieces,
+              })}
+            </a>
+          )}
           <h2 id="fg-pick-title" className="fg-pick-title">
             {t('finished_goods.pickTitle')}
           </h2>
@@ -461,6 +482,7 @@ function FinishedGoodsScreen({
         shift={shift.isSuccess ? shift.data : undefined}
         entries={entries.data}
         loading={entries.isPending && !!shift.data}
+        error={shift.isError || entries.isError}
         items={byId}
         nameOf={nameOf}
         onVoid={onVoid}

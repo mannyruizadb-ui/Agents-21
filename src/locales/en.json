@@ -834,7 +834,7 @@
     "fixIt": "Fix the count",
     "bigConfirm": "{{total}} pieces is more than 5,000. Is that right?",
     "replacingHint": "The wrong entry was removed. Type the right count.",
-    "saved": "✓ {{n}} {{item}} saved",
+    "saved": "{{n}} {{item}} saved",
     "alreadySaved": "(it was already saved)",
     "otherShift": "It counts for your own shift, not the one running now.",
     "savedOnPhone": "Saved on phone, will sync: {{n}} {{item}}.",
@@ -893,6 +893,15 @@
     },
     "piecesThisShift_one": "piece this shift",
     "piecesThisShift_other": "pieces this shift",
-    "noShiftShort": "No finishing shift now"
+    "noShiftShort": "No finishing shift now",
+    "shiftError": "Could not load this shift's totals. Check the connection; they refresh by themselves.",
+    "jumpToShift_one": "This shift: {{n}} piece · totals and review ↓",
+    "jumpToShift_other": "This shift: {{n}} pieces · totals and review ↓",
+    "shiftNames": {
+      "day": "Day",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "synced": "Synced: everything saved on the phone is now sent."
   }
 }
