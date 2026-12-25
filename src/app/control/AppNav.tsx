@@ -20,23 +20,29 @@ import './appnav.css';
 //   managers:         Home · Washers · Estimates · Load-out · More
 // Alerts moved to the bell on Home; tasks are a Home tile and a More tile. Every tab shows an icon
 // AND its word; the badge number is part of the link's name.
+// At very large text (or zoom) five tabs don't fit on one row, so Washers and Load-out drop out
+// (both stay in More) and the bar keeps three tabs on one row: Home · main screen · More.
 
 function Tab({
   to,
   icon,
   label,
   badge,
+  optional = false,
 }: {
   to: string;
   icon: ReactNode;
   label: string;
   badge?: number;
+  /** Hidden when the text is too big for five tabs on one row; the screen stays in More. */
+  optional?: boolean;
 }) {
+  const base = optional ? 'nav-tab nav-tab-optional' : 'nav-tab';
   return (
     <NavLink
       to={to}
       end={to === '/control'}
-      className={({ isActive }) => (isActive ? 'nav-tab active' : 'nav-tab')}
+      className={({ isActive }) => (isActive ? `${base} active` : base)}
     >
       <span className="nav-icon" aria-hidden="true">
         {icon}
@@ -88,7 +94,12 @@ export function AppNav() {
   return (
     <nav ref={navRef} className="app-nav" aria-label={t('nav.label')}>
       <Tab to="/control" icon={<IconHome size="26" />} label={t('nav.home')} />
-      <Tab to="/control/washers" icon={<IconWasher size="26" />} label={t('nav.washers')} />
+      <Tab
+        to="/control/washers"
+        icon={<IconWasher size="26" />}
+        label={t('nav.washers')}
+        optional
+      />
       {isManager ? (
         <Tab to="/control/estimates" icon={<IconBins size="26" />} label={t('nav.estimates')} />
       ) : (
@@ -104,6 +115,7 @@ export function AppNav() {
         icon={<IconTruck size="26" />}
         label={t('nav.loadOut')}
         badge={loadOutCount}
+        optional
       />
       <Tab to="/control/more" icon={<IconMenu size="26" />} label={t('nav.more')} />
     </nav>

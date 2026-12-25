@@ -6,9 +6,10 @@
   bottom: 0;
   z-index: 20;
   display: flex;
-  /* At large text the tabs wrap onto a second row instead of breaking words; AppNav then sets
-     --nav-h to the real height so pages and the save bar stay clear of it. */
+  /* One row always. The container query below drops two tabs when the text is too big for five;
+     wrapping stays as a last resort, and AppNav keeps --nav-h equal to the real height. */
   flex-wrap: wrap;
+  container-type: inline-size;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--c-surface-lowest);
   border-top: 1px solid var(--c-seam);
@@ -68,4 +69,12 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* rem here follows the page's own text size, and zoom shrinks the width, so this catches both:
+   at normal text a 360 px phone is 22.5rem wide and keeps all five tabs. */
+@container (max-width: 21rem) {
+  .nav-tab-optional {
+    display: none;
+  }
 }
