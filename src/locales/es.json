@@ -411,8 +411,6 @@
     "errors": {
       "who": "Elige quién lo pone.",
       "pin": "Escribe el PIN de 4 números.",
-      "wrongPin": "PIN equivocado. Intenta otra vez.",
-      "locked": "Demasiados PIN equivocados. Espera 5 minutos e intenta otra vez.",
       "tooOld": "Tiene más de 6 horas, así que el servidor no lo puede guardar. Ponlo otra vez."
     },
     "noTimeGroups_one": "{{count}} grupo no tiene tiempo de lavadora, así que el tiempo no lo incluye.",
@@ -838,10 +836,10 @@
     "saving": "Guardando…",
     "fixIt": "Corregir la cantidad",
     "bigConfirm": "{{total}} piezas es más de 5,000. ¿Es correcto?",
-    "replacingHint": "Se quitó la entrada equivocada. Escriba la cantidad correcta.",
+    "replacingHint": "Esto corrige una entrada anterior. La vieja se quita cuando se guarde esta. Cancelar deja la vieja.",
     "saved": "{{n}} {{item}} guardados",
     "alreadySaved": "(ya estaba guardado)",
-    "otherShift": "Cuenta para su propio turno, no para el que está corriendo ahora.",
+    "otherShift": "Cuenta para otro turno, así que no está en la lista de este turno. Búscala abajo en \"Tus entradas\".",
     "savedOnPhone": "Guardado en el teléfono, se enviará: {{n}} {{item}}.",
     "notStored": "No se guardó: el teléfono no pudo almacenarlo. Libere espacio o intente otra vez.",
     "undo_one": "Deshacer ({{count}} s)",
@@ -891,10 +889,9 @@
       "noteTooLong": "La nota puede tener máximo 140 caracteres.",
       "who": "Elija quién anota.",
       "pin": "Escriba el PIN de 4 dígitos.",
-      "wrongPin": "Ese PIN no es correcto. Intente otra vez.",
-      "locked": "Demasiados PIN equivocados. Espere unos minutos o pregunte al dueño.",
       "tooOld": "Esperó más de 6 horas en el teléfono. Anótelo otra vez.",
-      "reasonRequired": "Elija qué estaba mal (o escríbalo)."
+      "reasonRequired": "Elija qué estaba mal (o escríbalo).",
+      "cantChange": "Esta entrada ya no se puede cambiar. Dile al dueño."
     },
     "piecesThisShift_one": "pieza en este turno",
     "piecesThisShift_other": "piezas en este turno",
@@ -907,7 +904,25 @@
       "evening": "Tarde",
       "night": "Noche"
     },
-    "synced": "Enviado: todo lo guardado en el teléfono ya se envió."
+    "synced": "Enviado: todo lo guardado en el teléfono ya se envió.",
+    "voidAndPick": "Quitar y elegir el artículo correcto",
+    "pickHint": "Después eliges el artículo correcto. Las cantidades se quedan. La entrada equivocada se quita cuando se guarde la nueva.",
+    "oldRemoved": "Se quitó la entrada vieja.",
+    "oldRemovedLater": "La entrada vieja se quita cuando esta se envíe.",
+    "replaceFailed_one": "La cantidad nueva se guardó, pero {{count}} entrada vieja no se pudo quitar. Dile al dueño para que la quite.",
+    "replaceFailed_other": "Las cantidades nuevas se guardaron, pero {{count}} entradas viejas no se pudieron quitar. Dile al dueño para que las quite.",
+    "gotIt": "OK, le aviso al dueño",
+    "rejectedCount": "{{item}} no se guardó: {{count}}.",
+    "enterAgain": "Ponerlo otra vez",
+    "throwAway": "Tirar",
+    "pickRightTitle": "Elige el artículo correcto",
+    "pickRightHint": "Corrigiendo {{item}} ({{count}}). Elige el artículo correcto; las cantidades se quedan.",
+    "itemGone": "Este artículo está apagado, así que no se puede poner otra vez. Quítalo, o dile al dueño.",
+    "recentTitle": "Tus entradas, últimas 5 horas",
+    "recentHint": "Entradas que guardaste que cuentan para otro turno. Las puedes corregir aquí.",
+    "canFixUntil": "Se puede corregir hasta las {{time}}",
+    "myShiftNamed": "Turno {{name}} (el tuyo)",
+    "nextShiftNamed": "Turno {{name}} (el próximo)"
   },
   "outbox": {
     "label": "Datos esperando en este teléfono",
@@ -930,5 +945,9 @@
       "finishedGoods": "producto terminado",
       "estimates": "estimados"
     }
+  },
+  "pin": {
+    "wrong": "Ese PIN no es correcto. Intenta otra vez.",
+    "locked": "Demasiados PIN equivocados. Espera 5 minutos e intenta otra vez. Si sigue pasando, dile al dueño."
   }
 }

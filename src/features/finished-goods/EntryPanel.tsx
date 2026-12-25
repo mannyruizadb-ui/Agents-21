@@ -30,8 +30,11 @@ export interface EntryPanelProps {
   /** Who + PIN block (rendered above Save). */
   who: ReactNode;
   busy: boolean;
-  /** Set when the screen is replacing a voided entry. */
+  /** Set when this entry will replace (fix) an earlier one. */
   replacing: boolean;
+  /** Names behind "My shift" / "Next shift" when known (e.g. "Night"). */
+  ownShiftName?: string | null;
+  nextShiftName?: string | null;
   onSave: (confirmedBig: boolean) => void;
   onCancel: () => void;
 }
@@ -261,7 +264,9 @@ export function EntryPanel(p: EntryPanelProps) {
                   checked={p.shiftChoice === 'own'}
                   onChange={() => p.onShiftChoice('own')}
                 />{' '}
-                {t('finished_goods.myShift')}
+                {p.ownShiftName
+                  ? t('finished_goods.myShiftNamed', { name: p.ownShiftName })
+                  : t('finished_goods.myShift')}
               </label>
               <label>
                 <input
@@ -270,7 +275,9 @@ export function EntryPanel(p: EntryPanelProps) {
                   checked={p.shiftChoice === 'next'}
                   onChange={() => p.onShiftChoice('next')}
                 />{' '}
-                {t('finished_goods.nextShift')}
+                {p.nextShiftName
+                  ? t('finished_goods.nextShiftNamed', { name: p.nextShiftName })
+                  : t('finished_goods.nextShift')}
               </label>
             </fieldset>
           </div>

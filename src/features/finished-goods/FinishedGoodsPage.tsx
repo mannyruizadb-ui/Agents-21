@@ -10,7 +10,7 @@ import { useEntryStaff, usePinReuseMinutes } from '../estimates/estimatesData';
 import { startSessionDetailed } from '../estimates/useEstimateOutbox';
 import { IconOffline, IconReady, IconWarning } from '../washroom/Icons';
 import { useLocalizedName } from '../washroom/localizedName';
-import { errorMessageKey } from '../washroom/rpcError';
+import { appErrorCode, errorMessageKey } from '../washroom/rpcError';
 import { useMyRoles } from '../washroom/useMyRoles';
 import { useAreas } from '../washroom/washroomData';
 import { EntryPanel } from './EntryPanel';
@@ -29,12 +29,18 @@ import {
 import {
   useCurrentFinishingShift,
   useFgItems,
+  useMyRecentEntries,
+  useShiftDefs,
   useShiftEntries,
+  useStaffHomeShifts,
   type FgEntry,
   type FgItemRow,
 } from './fgData';
 import type { FgBatch } from './fgOutbox';
+import { prefillFrom, previewPieces, shiftChoiceNames, type FixAction } from './fixFlow';
+import { RecentEntries } from './RecentEntries';
 import { ShiftPanel } from './ShiftPanel';
+import { useCountText } from './useCountText';
 import { fgKeys, readLastFgStaff, useFgOutbox, type FgResult } from './useFgOutbox';
 import '../../lib/forms.css';
 import '../washroom/washroom.css';
@@ -75,7 +81,14 @@ export function FinishedGoodsPage() {
       </main>
     );
   }
-  return <FinishedGoodsScreen userId={session.user.id} plantId={plantId} areaId={finishing?.id} />;
+  return (
+    <FinishedGoodsScreen
+      userId={session.user.id}
+      plantId={plantId}
+      areaId={finishing?.id}
+      isOwner={myRoles.has('owner')}
+    />
+  );
 }
 
 type Message =
@@ -83,14 +96,22 @@ type Message =
   | { kind: 'phone'; text: string } // saved on the phone: becomes "synced" once nothing waits
   | { kind: 'ok' | 'warn' | 'bad'; text: string };
 
+/** A fix in progress: the old entry is voided only after its replacement saves. */
+interface Replacing {
+  entry: FgEntry;
+  reason: string;
+}
+
 function FinishedGoodsScreen({
   userId,
   plantId,
   areaId,
+  isOwner,
 }: {
   userId: string;
   plantId: string;
   areaId: string | undefined;
+  isOwner: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const nf = new Intl.NumberFormat(i18n.language);
@@ -106,6 +127,10 @@ function FinishedGoodsScreen({
   const staff = useEntryStaff(plantId);
   const reuse = usePinReuseMinutes(plantId);
   const outbox = useFgOutbox(userId, plantId, reuse.data ?? 0);
+  const recentQ = useMyRecentEntries(plantId);
+  const shiftDefs = useShiftDefs(plantId);
+  const homes = useStaffHomeShifts(plantId);
+  const countText = useCountText();
 
   const items = useMemo(() => finishingItems(itemsQ.data ?? []), [itemsQ.data]);
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
@@ -122,7 +147,11 @@ function FinishedGoodsScreen({
   const [openItem, setOpenItem] = useState<FgItemRow | null>(null);
   const [draft, setDraft] = useState<FgDraft>(emptyDraft);
   const [shiftChoice, setShiftChoice] = useState<'own' | 'next'>('own');
-  const [replacing, setReplacing] = useState(false);
+  const [replacing, setReplacing] = useState<Replacing | null>(null);
+  /** "Wrong item": back to the item list, the counts of this entry kept. */
+  const [picking, setPicking] = useState<Replacing | null>(null);
+  /** A refused entry being entered again (dismissed once the new one is saved). */
+  const [reentering, setReentering] = useState<string | null>(null);
   const [staffId, setStaffId] = useState(() => readLastFgStaff(userId));
   const [pin, setPin] = useState('');
   const [usePinAnyway, setUsePinAnyway] = useState(false);
@@ -143,16 +172,51 @@ function FinishedGoodsScreen({
   // Undo is offered until its window ends; the confirmation itself stays until the next action.
   const undoLeft = message?.kind === 'saved' ? Math.ceil((message.until - now) / 1000) : 0;
 
-  function open(item: FgItemRow, prefill?: Partial<FgDraft>) {
+  const shiftLabel = (name: string | null) =>
+    name
+      ? t(`finished_goods.shiftNames.${name.trim().toLowerCase()}`, { defaultValue: name })
+      : null;
+  const choiceNames = shiftChoiceNames(
+    areaId,
+    staffId ? homes.data?.get(staffId) : null,
+    shiftDefs.data ?? [],
+    shift.data?.name,
+  );
+
+  function open(item: FgItemRow, prefill?: Partial<FgDraft>, choice: 'own' | 'next' = 'own') {
     const last = recent.find((r) => r.itemId === item.id);
     setOpenItem(item);
     setDraft({ ...emptyDraft(), packSize: last?.packSize ?? '', ...prefill });
-    setShiftChoice('own');
+    setShiftChoice(choice);
+  }
+
+  function pick(item: FgItemRow) {
+    if (picking) {
+      const old = picking.entry;
+      setReplacing(picking);
+      setPicking(null);
+      open(
+        item,
+        prefillFrom(
+          {
+            packs: old.packs,
+            loose: old.loose_pieces,
+            packSizeUsed: old.pack_size_used,
+            note: old.note,
+          },
+          item,
+          { sameItem: item.id === old.item_type_id, oldPieces: old.pieces },
+        ),
+      );
+      return;
+    }
+    open(item);
   }
 
   function close() {
     setOpenItem(null);
-    setReplacing(false);
+    setReplacing(null);
+    setReentering(null);
     setDraft(emptyDraft());
     window.setTimeout(() => searchRef.current?.focus(), 0);
   }
@@ -175,10 +239,7 @@ function FinishedGoodsScreen({
         if (s.kind === 'pin') {
           setMessage({
             kind: 'bad',
-            text:
-              s.error === 'STAFF_LOCKED'
-                ? t('finished_goods.errors.locked')
-                : t('finished_goods.errors.wrongPin'),
+            text: s.error === 'STAFF_LOCKED' ? t('pin.locked') : t('pin.wrong'),
           });
           return;
         }
@@ -215,7 +276,10 @@ function FinishedGoodsScreen({
         createdAt: new Date().toISOString(),
         lastError: null,
       };
-      const r = await outbox.submit(batch);
+      const replaces = replacing
+        ? { voidId: replacing.entry.id, reason: replacing.reason }
+        : undefined;
+      const r = await outbox.submit(batch, replaces);
       const name = nameOf(openItem);
       const nextRecent = pushRecent(recent, { itemId: openItem.id, packSize: draft.packSize });
       setRecent(nextRecent);
@@ -227,18 +291,30 @@ function FinishedGoodsScreen({
       setPin('');
       setUsePinAnyway(false);
       if (r.rejectedCode) {
+        // The panel stays open with the counts; the refused copy is hidden while it is.
+        setReentering(batch.entries[0]?.clientId ?? null);
         setMessage({ kind: 'bad', text: rejectedText(r.rejectedCode) });
         return;
       }
+      if (r.stored && reentering) outbox.dismiss(reentering);
+      const wasReplacing = !!replacing;
       setQuery('');
       close();
       if (r.result) {
-        setMessage(savedMessage(r.result, name, Date.now() + undoSeconds(undefined) * 1000));
+        const msg = savedMessage(r.result, name, Date.now() + undoSeconds(undefined) * 1000);
+        // No Undo for a fix: the old entry is already gone, Undo would lose both.
+        setMessage(
+          wasReplacing && msg.kind === 'saved'
+            ? { ...msg, entryId: null, text: `${msg.text} ${t('finished_goods.oldRemoved')}` }
+            : msg,
+        );
         void qc.invalidateQueries({ queryKey: fgKeys.all });
       } else if (r.stored) {
         setMessage({
           kind: 'phone',
-          text: t('finished_goods.savedOnPhone', { n: nf.format(check.pieces ?? 0), item: name }),
+          text:
+            t('finished_goods.savedOnPhone', { n: nf.format(check.pieces ?? 0), item: name }) +
+            (wasReplacing ? ` ${t('finished_goods.oldRemovedLater')}` : ''),
         });
       } else {
         setMessage({ kind: 'bad', text: t('finished_goods.notStored') });
@@ -271,7 +347,13 @@ function FinishedGoodsScreen({
     const res = await supabase.rpc('void_finished_goods', { p_id: id, p_reason: reason });
     void qc.invalidateQueries({ queryKey: fgKeys.all });
     if (res.error) {
-      setMessage({ kind: 'bad', text: t(errorMessageKey(res.error)) });
+      setMessage({
+        kind: 'bad',
+        text:
+          appErrorCode(res.error) === 'NOT_AUTHORIZED'
+            ? t('finished_goods.errors.cantChange')
+            : t(errorMessageKey(res.error)),
+      });
       return false;
     }
     return true;
@@ -283,26 +365,49 @@ function FinishedGoodsScreen({
     }
   }
 
-  async function onVoid(e: FgEntry, reason: string, reenter: boolean) {
-    const ok = await voidEntry(e.id, reason);
-    if (!ok) return false;
-    const item = byId.get(e.item_type_id);
-    if (reenter && item) {
-      setReplacing(true);
-      open(item, {
-        packs: item.count_mode === 'unit' ? '' : String(e.packs || ''),
-        loose: String(e.loose_pieces || ''),
-        packSize:
-          e.pack_size_used !== null && e.pack_size_used !== item.pack_size
-            ? String(e.pack_size_used)
-            : '',
-      });
-      window.scrollTo({ top: 0 });
-    } else {
-      setMessage({ kind: 'ok', text: t('finished_goods.voided') });
+  async function onFix(e: FgEntry, reason: string, action: FixAction): Promise<boolean> {
+    if (action === 'remove') {
+      const ok = await voidEntry(e.id, reason);
+      if (ok) setMessage({ kind: 'ok', text: t('finished_goods.voided') });
+      return ok;
     }
+    setMessage(null);
+    setReentering(null);
+    if (action === 'pickItem') {
+      setOpenItem(null);
+      setReplacing(null);
+      setQuery('');
+      setPicking({ entry: e, reason });
+      window.scrollTo({ top: 0 });
+      window.setTimeout(() => searchRef.current?.focus(), 0);
+      return true;
+    }
+    const item = byId.get(e.item_type_id);
+    if (!item) {
+      setMessage({ kind: 'bad', text: t('finished_goods.itemGone') });
+      return false;
+    }
+    setPicking(null);
+    setReplacing({ entry: e, reason });
+    open(
+      item,
+      prefillFrom(
+        { packs: e.packs, loose: e.loose_pieces, packSizeUsed: e.pack_size_used, note: e.note },
+        item,
+      ),
+    );
+    window.scrollTo({ top: 0 });
     return true;
   }
+
+  const countOf = (
+    c: { packs: number; loose: number; packSizeUsed: number | null; note: string | null },
+    item: FgItemRow | undefined,
+  ) => {
+    const pieces = previewPieces(c, item);
+    const text = countText(c.packs, c.loose, item?.count_mode === 'unit');
+    return pieces === null ? text : `${text} = ${nf.format(pieces)}`;
+  };
 
   const staffName = staff.data?.find((s) => s.id === staffId)?.display_name;
   const who = (
@@ -391,17 +496,50 @@ function FinishedGoodsScreen({
         </p>
       )}
       {outbox.needsPin && <RePin staffId={outbox.needsPin.staffId} onPin={outbox.retryWithPin} />}
-      {outbox.rejected.map((r) => (
-        <div key={r.clientId} className="notice notice-bad" role="alert">
+      {outbox.replaceFailed > 0 && (
+        <div className="notice notice-bad" role="alert">
           <p>
-            <IconWarning /> {t('finished_goods.rejected', { item: nameOf(byId.get(r.itemTypeId)) })}{' '}
-            {rejectedText(r.errorCode)}
+            <IconWarning /> {t('finished_goods.replaceFailed', { count: outbox.replaceFailed })}
           </p>
-          <button type="button" className="secondary" onClick={() => outbox.dismiss(r.clientId)}>
-            {t('station.dismiss')}
+          <button type="button" className="secondary" onClick={outbox.clearReplaceFailed}>
+            {t('finished_goods.gotIt')}
           </button>
         </div>
-      ))}
+      )}
+      {outbox.rejected
+        .filter((r) => r.clientId !== reentering)
+        .map((r) => {
+          const item = byId.get(r.itemTypeId);
+          return (
+            <div key={r.clientId} className="notice notice-bad" role="alert">
+              <p>
+                <IconWarning />{' '}
+                {t('finished_goods.rejectedCount', { item: nameOf(item), count: countOf(r, item) })}{' '}
+                {rejectedText(r.errorCode)}
+              </p>
+              <div className="fg-actions">
+                {item && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReplacing(null);
+                      setPicking(null);
+                      setReentering(r.clientId);
+                      setMessage(null);
+                      open(item, prefillFrom(r, item), r.shiftChoice);
+                      window.scrollTo({ top: 0 });
+                    }}
+                  >
+                    {t('finished_goods.enterAgain')}
+                  </button>
+                )}
+                <button type="button" className="danger" onClick={() => outbox.dismiss(r.clientId)}>
+                  {t('finished_goods.throwAway')}
+                </button>
+              </div>
+            </div>
+          );
+        })}
 
       {openItem ? (
         <EntryPanel
@@ -413,7 +551,9 @@ function FinishedGoodsScreen({
           onShiftChoice={setShiftChoice}
           who={who}
           busy={busy}
-          replacing={replacing}
+          replacing={!!replacing}
+          ownShiftName={shiftLabel(choiceNames.own)}
+          nextShiftName={shiftLabel(choiceNames.next)}
           onSave={() => void save()}
           onCancel={close}
         />
@@ -428,8 +568,29 @@ function FinishedGoodsScreen({
             </a>
           )}
           <h2 id="fg-pick-title" className="fg-pick-title">
-            {t('finished_goods.pickTitle')}
+            {picking ? t('finished_goods.pickRightTitle') : t('finished_goods.pickTitle')}
           </h2>
+          {picking && (
+            <div className="notice notice-warn">
+              <p>
+                {t('finished_goods.pickRightHint', {
+                  item: nameOf(byId.get(picking.entry.item_type_id)),
+                  count: countOf(
+                    {
+                      packs: picking.entry.packs,
+                      loose: picking.entry.loose_pieces,
+                      packSizeUsed: picking.entry.pack_size_used,
+                      note: null,
+                    },
+                    byId.get(picking.entry.item_type_id),
+                  ),
+                })}
+              </p>
+              <button type="button" className="secondary" onClick={() => setPicking(null)}>
+                {t('common.cancel')}
+              </button>
+            </div>
+          )}
           <div className="field">
             <label htmlFor="fg-search">{t('finished_goods.searchLabel')}</label>
             <input
@@ -459,7 +620,7 @@ function FinishedGoodsScreen({
                 <ul className="fg-items">
                   {s.items.map((i) => (
                     <li key={`${s.key}-${i.id}`}>
-                      <button type="button" className="fg-item" onClick={() => open(i)}>
+                      <button type="button" className="fg-item" onClick={() => pick(i)}>
                         <span className="fg-item-name">{nameOf(i)}</span>
                         <span className="fg-item-unit">
                           {i.count_mode === 'unit'
@@ -485,7 +646,15 @@ function FinishedGoodsScreen({
         error={shift.isError || entries.isError}
         items={byId}
         nameOf={nameOf}
-        onVoid={onVoid}
+        onFix={onFix}
+      />
+      <RecentEntries
+        entries={recentQ.data}
+        currentShiftId={shift.data?.id ?? null}
+        items={byId}
+        nameOf={nameOf}
+        onFix={onFix}
+        showFixUntil={!isOwner}
       />
     </main>
   );

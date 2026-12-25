@@ -26,6 +26,7 @@ export type RejectedFg = RejectedEntry<FgOutboxEntry>;
 export const fgKeys = {
   all: ['finished-goods'] as const,
   shift: (shiftInstanceId: string) => ['finished-goods', 'shift', shiftInstanceId] as const,
+  recent: (plantId: string) => ['finished-goods', 'mine-recent', plantId] as const,
 };
 
 export const FG_OUTBOX_KEY = 'finishedGoods.outbox.v1';

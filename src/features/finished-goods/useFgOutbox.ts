@@ -2,8 +2,9 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { isSignedInAs } from '../../lib/authUser';
 import type { EntryOutboxApi, RecordOutcome } from '../../lib/entryOutbox';
-import { scopedKey, userStore } from '../../lib/scopedStore';
+import { scopedKey, userStore, type KeyValueStore } from '../../lib/scopedStore';
 import { createSingleFlight } from '../../lib/singleFlight';
+import { settleReplacements, type Replacement } from './fixFlow';
 import { supabase } from '../../lib/supabase';
 import type { Database } from '../../types/database';
 import { appErrorCode, isRetryable } from '../washroom/rpcError';
@@ -86,6 +87,52 @@ export interface FgSnapshot {
   pending: FgBatch[];
   rejected: RejectedFg[];
   needsPin: { staffId: string; error: string } | null;
+  /** Replacements whose new entry saved but whose old entry could not be removed. */
+  replaceFailed: number;
+}
+
+// "Remove and enter again" (review 2026-12-25, #6): the old entry is voided only AFTER its
+// replacement is saved, so Cancel, no signal or a refused entry never lose the count. The pair is
+// kept on the phone until settled: new entry saved → void the old one; new entry refused → keep the
+// old one; void refused (e.g. no longer allowed) → flagged for the screen to say "tell the owner".
+const REPLACE_KEY = 'finishedGoods.replace.v1';
+
+function isReplacement(v: unknown): v is Replacement {
+  if (typeof v !== 'object' || v === null) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    typeof o.clientId === 'string' &&
+    typeof o.voidId === 'string' &&
+    typeof o.reason === 'string' &&
+    (o.failed === undefined || typeof o.failed === 'boolean')
+  );
+}
+
+function readReplacements(store: KeyValueStore): Replacement[] {
+  try {
+    const v: unknown = JSON.parse(store.getItem(REPLACE_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter(isReplacement) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeReplacements(store: KeyValueStore, list: Replacement[]) {
+  try {
+    store.setItem(REPLACE_KEY, JSON.stringify(list));
+  } catch {
+    // kept in memory only; at worst the old entry stays and is fixed by hand
+  }
+}
+
+async function voidOnServer(r: Replacement): Promise<'ok' | 'retry' | 'refused'> {
+  try {
+    const res = await supabase.rpc('void_finished_goods', { p_id: r.voidId, p_reason: r.reason });
+    if (!res.error) return 'ok';
+    return isRetryable(res.error) ? 'retry' : 'refused';
+  } catch {
+    return 'retry';
+  }
 }
 
 interface UserState {
@@ -105,6 +152,7 @@ function read(userId: string, needsPin: FgSnapshot['needsPin']): FgSnapshot {
   return {
     pending,
     rejected: fgOutbox.readRejected(store),
+    replaceFailed: readReplacements(store).filter((r) => r.failed).length,
     needsPin:
       needsPin ??
       (stuck ? { staffId: stuck.staffId, error: stuck.lastError ?? 'PIN_NEEDED' } : null),
@@ -153,9 +201,20 @@ export function flushFinishedGoods(userId: string, ctx?: FlushContext): Promise<
         }
       });
       const r = await fgOutbox.flushOutbox(store, api);
+      const replacements = readReplacements(store);
+      if (replacements.length > 0 && (await isSignedInAs(userId))) {
+        const waiting = new Set(
+          fgOutbox.readOutbox(store).flatMap((b) => b.entries.map((e) => e.clientId)),
+        );
+        const refused = new Set(fgOutbox.readRejected(store).map((x) => x.clientId));
+        writeReplacements(
+          store,
+          await settleReplacements(replacements, waiting, refused, voidOnServer),
+        );
+      }
       s.needsPin = r.needsPin;
       if (r.needsPin) forgetSession(store);
-      if (ctx?.qc && (r.saved.length > 0 || r.rejected.length > 0)) {
+      if (ctx?.qc && (r.saved.length > 0 || r.rejected.length > 0 || replacements.length > 0)) {
         void ctx.qc.invalidateQueries({ queryKey: fgKeys.all });
       }
       return r.saved.length;
@@ -197,7 +256,8 @@ export function useFgSnapshot(userId: string): FgSnapshot {
       const onStorage = (e: StorageEvent) => {
         if (
           e.key === scopedKey(userId, FG_OUTBOX_KEY) ||
-          e.key === scopedKey(userId, FG_REJECTED_KEY)
+          e.key === scopedKey(userId, FG_REJECTED_KEY) ||
+          e.key === scopedKey(userId, REPLACE_KEY)
         ) {
           refresh(userId);
         }
@@ -244,9 +304,19 @@ export function useFgOutbox(userId: string, plantId: string, reuseMinutes: numbe
 
   /** Stores one entry on the phone, then sends everything waiting. */
   const submit = useCallback(
-    async (batch: FgBatch): Promise<SubmitResult> => {
+    async (
+      batch: FgBatch,
+      replaces?: { voidId: string; reason: string },
+    ): Promise<SubmitResult> => {
       const store = userStore(userId);
       const stored = fgOutbox.addBatch(store, batch);
+      const clientIdOf = batch.entries[0]?.clientId;
+      if (stored && replaces && clientIdOf) {
+        writeReplacements(store, [
+          ...readReplacements(store),
+          { clientId: clientIdOf, voidId: replaces.voidId, reason: replaces.reason },
+        ]);
+      }
       try {
         store.setItem(LAST_STAFF_KEY, batch.staffId);
       } catch {
@@ -284,5 +354,22 @@ export function useFgOutbox(userId: string, plantId: string, reuseMinutes: numbe
     [userId],
   );
 
-  return { ...snap, cachedSession, submit, rememberNewSession, retryWithPin, dismiss };
+  const clearReplaceFailed = useCallback(() => {
+    const store = userStore(userId);
+    writeReplacements(
+      store,
+      readReplacements(store).filter((r) => !r.failed),
+    );
+    refresh(userId);
+  }, [userId]);
+
+  return {
+    ...snap,
+    cachedSession,
+    submit,
+    rememberNewSession,
+    retryWithPin,
+    dismiss,
+    clearReplaceFailed,
+  };
 }

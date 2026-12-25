@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { unwrap } from '../washroom/rpcError';
 import type { I18nJson } from '../washroom/washroomData';
 import type { EntryRow, ListItem } from './fgMath';
+import type { ShiftDef } from './fixFlow';
 import { fgKeys } from './fgOutbox';
 
 // Reads for the finished-goods screen. Never selects who entered a row (those columns are not
@@ -95,5 +96,80 @@ export function useShiftEntries(shiftInstanceId: string | undefined) {
           .limit(1000),
       ) ?? []) as FgEntry[],
     refetchInterval: 60_000,
+  });
+}
+
+/** One of the caller's own entries of the last 5 hours (get_my_recent_finished_goods). */
+export interface MyRecentEntry extends FgEntry {
+  /** After this a manager can no longer fix it outside the running shift. */
+  fix_until: string;
+}
+
+/**
+ * The signed-in account's own entries of the last 5 hours, whatever their shift (owner 2026-12-25):
+ * late "My shift", "Next shift" and off-shift entries the current-shift list can't show a manager.
+ * The RPC returns no who-entered columns.
+ */
+export function useMyRecentEntries(plantId: string | undefined) {
+  return useQuery({
+    queryKey: fgKeys.recent(plantId ?? ''),
+    enabled: !!plantId,
+    queryFn: async (): Promise<MyRecentEntry[]> =>
+      (
+        unwrap(await supabase.rpc('get_my_recent_finished_goods', { p_plant_id: plantId ?? '' })) ??
+        []
+      ).map((r) => ({
+        id: r.id,
+        item_type_id: r.item_type_id,
+        packs: r.packs,
+        pack_size_used: r.pack_size_used,
+        loose_pieces: r.loose_pieces,
+        pieces: r.pieces,
+        occurred_at: r.occurred_at,
+        voided_at: r.voided_at,
+        void_reason: r.void_reason,
+        note: r.note,
+        shift_instance_id: r.shift_instance_id,
+        fix_until: r.fix_until,
+      })),
+    refetchInterval: 60_000,
+  });
+}
+
+/** The plant's active shifts (for naming "My shift" / "Next shift"). */
+export function useShiftDefs(plantId: string | undefined) {
+  return useQuery({
+    queryKey: ['fg-shift-defs', plantId ?? ''],
+    enabled: !!plantId,
+    queryFn: async (): Promise<ShiftDef[]> =>
+      unwrap(
+        await supabase
+          .from('shifts')
+          .select('id, name, area_id, start_local, end_local')
+          .eq('plant_id', plantId ?? '')
+          .eq('active', true),
+      ) ?? [],
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Home shift of each entry person (to name "My shift"); no secrets, no attribution. */
+export function useStaffHomeShifts(plantId: string | undefined) {
+  return useQuery({
+    queryKey: ['fg-staff-home', plantId ?? ''],
+    enabled: !!plantId,
+    queryFn: async (): Promise<Map<string, string | null>> =>
+      new Map(
+        (
+          unwrap(
+            await supabase
+              .from('entry_staff_public')
+              .select('id, home_shift_id')
+              .eq('plant_id', plantId ?? '')
+              .eq('active', true),
+          ) ?? []
+        ).map((r) => [r.id ?? '', r.home_shift_id ?? null]),
+      ),
+    staleTime: 5 * 60_000,
   });
 }

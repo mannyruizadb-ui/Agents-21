@@ -162,10 +162,7 @@ function EstimatesScreen({ userId, plantId }: { userId: string; plantId: string 
         if (s.kind === 'pin') {
           setMessage({
             kind: 'bad',
-            text:
-              s.error === 'STAFF_LOCKED'
-                ? t('estimates.errors.locked')
-                : t('estimates.errors.wrongPin'),
+            text: s.error === 'STAFF_LOCKED' ? t('pin.locked') : t('pin.wrong'),
           });
           return;
         }

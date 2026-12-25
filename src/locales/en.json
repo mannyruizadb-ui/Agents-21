@@ -411,8 +411,6 @@
     "errors": {
       "who": "Choose who is entering.",
       "pin": "Type the 4-digit PIN.",
-      "wrongPin": "Wrong PIN. Try again.",
-      "locked": "Too many wrong PINs. Wait 5 minutes and try again.",
       "tooOld": "It is more than 6 hours old, so the server can't save it. Enter it again."
     },
     "noTimeGroups_one": "{{count}} group has no washer time set, so the time leaves it out.",
@@ -838,10 +836,10 @@
     "saving": "Saving…",
     "fixIt": "Fix the count",
     "bigConfirm": "{{total}} pieces is more than 5,000. Is that right?",
-    "replacingHint": "The wrong entry was removed. Type the right count.",
+    "replacingHint": "This fixes an earlier entry. The old one is removed once this one is saved. Cancel keeps the old one.",
     "saved": "{{n}} {{item}} saved",
     "alreadySaved": "(it was already saved)",
-    "otherShift": "It counts for your own shift, not the one running now.",
+    "otherShift": "It counts for another shift, so it isn't in this shift's list. Find it under \"Your entries\" below.",
     "savedOnPhone": "Saved on phone, will sync: {{n}} {{item}}.",
     "notStored": "Not saved: this phone refused to store it. Free up space or try again.",
     "undo_one": "Undo ({{count}} s)",
@@ -891,10 +889,9 @@
       "noteTooLong": "The note can be at most 140 characters.",
       "who": "Choose who is entering.",
       "pin": "Type the 4-digit PIN.",
-      "wrongPin": "That PIN is not right. Try again.",
-      "locked": "Too many wrong PINs. Wait a few minutes, or ask the owner.",
       "tooOld": "It waited more than 6 hours on the phone. Enter it again.",
-      "reasonRequired": "Choose what was wrong (or type it)."
+      "reasonRequired": "Choose what was wrong (or type it).",
+      "cantChange": "This entry can't be changed anymore. Tell the owner."
     },
     "piecesThisShift_one": "piece this shift",
     "piecesThisShift_other": "pieces this shift",
@@ -907,7 +904,25 @@
       "evening": "Evening",
       "night": "Night"
     },
-    "synced": "Synced: everything saved on the phone is now sent."
+    "synced": "Synced: everything saved on the phone is now sent.",
+    "voidAndPick": "Remove and pick the right item",
+    "pickHint": "You'll pick the right item next. The counts stay. The wrong entry is removed once the new one is saved.",
+    "oldRemoved": "The old entry was removed.",
+    "oldRemovedLater": "The old entry is removed when this one sends.",
+    "replaceFailed_one": "The new count was saved, but {{count}} old entry could not be removed. Tell the owner so he can remove it.",
+    "replaceFailed_other": "The new counts were saved, but {{count}} old entries could not be removed. Tell the owner so he can remove them.",
+    "gotIt": "OK, I'll tell the owner",
+    "rejectedCount": "{{item}} was not saved: {{count}}.",
+    "enterAgain": "Enter it again",
+    "throwAway": "Throw away",
+    "pickRightTitle": "Pick the right item",
+    "pickRightHint": "Fixing {{item}} ({{count}}). Pick the right item; the counts stay.",
+    "itemGone": "This item is switched off, so it can't be entered again. Remove it, or tell the owner.",
+    "recentTitle": "Your entries, last 5 hours",
+    "recentHint": "Entries you saved that count for another shift. You can fix them here.",
+    "canFixUntil": "Can fix until {{time}}",
+    "myShiftNamed": "{{name}} shift (yours)",
+    "nextShiftNamed": "{{name}} shift (next)"
   },
   "outbox": {
     "label": "Entries waiting on this phone",
@@ -930,5 +945,9 @@
       "finishedGoods": "finished goods",
       "estimates": "estimates"
     }
+  },
+  "pin": {
+    "wrong": "That PIN is not right. Try again.",
+    "locked": "Too many wrong PINs. Wait 5 minutes and try again. If it keeps happening, tell the owner."
   }
 }
