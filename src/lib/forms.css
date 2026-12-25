@@ -335,3 +335,13 @@ body:has(.form-page) {
     padding-right: var(--sp-lg);
   }
 }
+
+/* Text for screen readers and voice control only (shared; also in washroom.css). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
