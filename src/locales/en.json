@@ -519,7 +519,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "what": "Machine down alerts: this phone shows an alert when someone marks a machine down (for example \"Washer 4 is down: Water pump\").",
+    "what": "Alerts on this phone: tasks sent to you, a machine marked down, and a washer standing idle while work waits. Owners also get trucks loaded, AA Linen deliveries, new estimates, rewash added and locked accounts. A late washer start shows on the screen, not as an alert.",
     "notSetUp": "Notifications aren't set up yet.",
     "iosInstallTitle": "Add PlantBoard to your Home Screen first",
     "iosStep1": "In Safari, tap the Share button (the square with an arrow).",
@@ -540,7 +540,11 @@
     "dismissed": "Notifications weren't allowed. Tap Turn on and choose Allow.",
     "saveFailed": "Couldn't turn on notifications. Check the connection and try again.",
     "offFailed": "Couldn't turn off notifications. Check the connection and try again.",
-    "subscribeFailed": "This phone couldn't reach its notification service. Check the Wi-Fi or data and try again."
+    "subscribeFailed": "This phone couldn't reach its notification service. Check the Wi-Fi or data and try again.",
+    "bannerOff": "Alerts are off on this phone.",
+    "bannerBlocked": "Alerts are blocked on this phone.",
+    "bannerHowOn": "How to turn on",
+    "bannerHowFix": "How to fix"
   },
   "tapAlarm": {
     "title": "Tap not recorded: tell the owner",

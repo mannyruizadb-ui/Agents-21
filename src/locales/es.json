@@ -522,7 +522,7 @@
   },
   "notifications": {
     "title": "Notificaciones",
-    "what": "Alertas de máquina fuera de servicio: este teléfono muestra un aviso cuando alguien marca una máquina fuera de servicio (por ejemplo \"Washer 4 fuera de servicio: Bomba de agua\").",
+    "what": "Alertas en este teléfono: tareas para ti, una máquina fuera de servicio y una lavadora parada mientras hay trabajo esperando. Los dueños también reciben camiones cargados, entregas de AA Linen, estimados nuevos, relavados agregados y cuentas bloqueadas. Un arranque tarde de lavadora se ve en la pantalla, no como alerta.",
     "notSetUp": "Las notificaciones todavía no están configuradas.",
     "iosInstallTitle": "Primero agrega PlantBoard a tu pantalla de inicio",
     "iosStep1": "En Safari, toca el botón Compartir (el cuadro con una flecha).",
@@ -543,7 +543,11 @@
     "dismissed": "No se permitieron las notificaciones. Toca Activar y elige Permitir.",
     "saveFailed": "No se pudieron activar las notificaciones. Revisa la conexión e intenta otra vez.",
     "offFailed": "No se pudieron desactivar las notificaciones. Revisa la conexión e intenta otra vez.",
-    "subscribeFailed": "Este teléfono no pudo conectarse a su servicio de notificaciones. Revisa el Wi-Fi o los datos e intenta otra vez."
+    "subscribeFailed": "Este teléfono no pudo conectarse a su servicio de notificaciones. Revisa el Wi-Fi o los datos e intenta otra vez.",
+    "bannerOff": "Las alertas están apagadas en este teléfono.",
+    "bannerBlocked": "Las alertas están bloqueadas en este teléfono.",
+    "bannerHowOn": "Cómo encenderlas",
+    "bannerHowFix": "Cómo arreglarlo"
   },
   "tapAlarm": {
     "title": "Carga no registrada: avísale al dueño",
