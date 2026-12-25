@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useLocalNames } from '../../lib/seededNames';
@@ -6,13 +7,15 @@ import { useRequiredSession } from '../../app/auth/sessionContext';
 import { userStore } from '../../lib/scopedStore';
 import { supabase } from '../../lib/supabase';
 import { useNow } from '../../lib/useNow';
+import { useLayoutRole } from '../home/layoutData';
 import { IconWarning } from './Icons';
 import { unwrap } from './rpcError';
 import { ackAlarm, readAcked, tapAlarms } from './tapAlarms';
 import { useTapSync } from './useTapSync';
 
 // Loud, persistent "Tap not recorded" alarm (owner 2026-11-05) on the station, the washer board and
-// Control home. Shown until dismissed; dismissing only hides it, the tap is never dropped.
+// Control home. Shown until dismissed; dismissing only hides it, the tap is never dropped. A tap
+// that arrived too late links owners and managers to Fix a washer load (owner 2026-12-25).
 
 function useMachineNames(ids: readonly string[]) {
   const key = [...new Set(ids)].sort();
@@ -39,6 +42,9 @@ export function TapAlarmBanner({ variant = 'light' }: { variant?: 'light' | 'dar
   const acked = useMemo(() => readAcked(userStore(userId)), [userId, ackVersion]);
   const alarms = tapAlarms(taps.pending, taps.rejected, acked, now);
   const names = useMachineNames(alarms.map((a) => a.machineId));
+  const who = useLayoutRole();
+  // Owner and managers fix it themselves (owner 2026-12-25); anyone else tells a manager.
+  const canFix = who.isOwner || who.isManager;
 
   if (alarms.length === 0) return null;
   const allIds = [...taps.pending.map((p) => p.clientId), ...taps.rejected.map((r) => r.clientId)];
@@ -68,6 +74,19 @@ export function TapAlarmBanner({ variant = 'light' }: { variant?: 'light' | 'dar
                 ? t('tapAlarm.late')
                 : t('tapAlarm.stuck', { count: a.waitingMinutes ?? 20 })}
             </p>
+            {a.kind === 'late' &&
+              (canFix ? (
+                <p>
+                  <Link
+                    className="button-link"
+                    to={`/control/washers/fix?washer=${a.machineId}&add=1`}
+                  >
+                    {t('tapAlarm.fixIt')}
+                  </Link>
+                </p>
+              ) : (
+                <p>{t('tapAlarm.tellManager')}</p>
+              ))}
             <button
               type="button"
               onClick={() => {

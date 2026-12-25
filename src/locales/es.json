@@ -133,7 +133,7 @@
     "validation": "El servidor no aceptó eso. Revisa los datos e intenta de nuevo.",
     "queueChanged": "Alguien cambió la cola. Se actualizó. Revísala e intenta de nuevo.",
     "statusChanged": "Ese trabajo ya cambió de estado. La lista se actualizó.",
-    "tooLate": "Ya es tarde para deshacerlo aquí. Dile al dueño qué lavadora y a qué hora para que lo arregle.",
+    "tooLate": "Ya es tarde para deshacerlo aquí. La gerencia puede quitarla en Corregir una carga.",
     "rateLimited": "Demasiados cambios a la vez. Espera unos segundos e intenta de nuevo.",
     "network": "No hay conexión con el servidor. Revisa el Wi-Fi e intenta de nuevo.",
     "machineDown": "Esa lavadora está fuera de servicio. Elige otra, o márcala como arreglada primero.",
@@ -219,7 +219,7 @@
     "rejected": "El arranque de las {{time}} no se registró.",
     "dismiss": "Entendido, quitar",
     "noStorage": "Este equipo no puede guardar arranques si se cierra la página. Deja esta página abierta hasta que vuelva la conexión.",
-    "rejectTooLate": "Llegó al servidor más de 30 minutos tarde y no se puede contar aquí. Dile al dueño qué lavadora y a qué hora para que lo arregle.",
+    "rejectTooLate": "Llegó al servidor más de 30 minutos tarde y no se contó. La gerencia puede agregarla en Corregir una carga.",
     "rejectDown": "La lavadora estaba fuera de servicio a esa hora. Si de verdad lavó, avísale al gerente.",
     "downNoStart": "EMPEZAR está apagado mientras esta lavadora esté fuera de servicio. Márcala como arreglada cuando funcione.",
     "undoCountdown": "DESHACER · {{count}} s"
@@ -489,13 +489,15 @@
     "bannerHowFix": "Cómo arreglarlo"
   },
   "tapAlarm": {
-    "title": "Carga no registrada: avísale al dueño",
+    "title": "Toque no registrado",
     "aWasher": "Una lavadora",
     "tappedAt": "empezada a las {{time}}",
     "late": "Llegó al servidor más de 30 minutos tarde, así que la carga no se contó.",
     "stuck_one": "Sin enviar hace {{count}} minuto. Revisa el Wi-Fi: después de 30 minutos ya no se puede contar.",
     "stuck_other": "Sin enviar hace {{count}} minutos. Revisa el Wi-Fi: después de 30 minutos ya no se puede contar.",
-    "dismiss": "Quitar aviso"
+    "dismiss": "Quitar aviso",
+    "fixIt": "Agrégala en Corregir una carga",
+    "tellManager": "Avísale a la gerencia: pueden agregarla en Corregir una carga."
   },
   "setup": {
     "ownerOnly": "Solo un dueño puede cambiar la configuración.",
@@ -999,6 +1001,64 @@
       "over": "{{name}} está en el lugar {{n}}.",
       "end": "{{name}} quedó en el lugar {{n}}.",
       "cancel": "Se canceló mover {{name}}."
+    }
+  },
+  "washerFix": {
+    "title": "Corregir una carga",
+    "intro": "Quita una carga que se tocó por error, o agrega una que no se tocó. Puedes corregir cargas de este turno y de un turno que terminó hace menos de 5 horas.",
+    "introOwner": "Quita una carga que se tocó por error, o agrega una que no se tocó. Puedes corregir los últimos 30 días.",
+    "staffOnly": "Solo quien es dueño y la gerencia pueden corregir cargas. Avísale a la gerencia.",
+    "showFor": "Ver cargas de",
+    "allWashers": "Todas las lavadoras",
+    "addButton": "Agregar una carga que faltó",
+    "addTitle": "Agregar una carga que faltó",
+    "washer": "Lavadora",
+    "group": "Grupo de lavado",
+    "chooseGroup": "Escoge un grupo de lavado",
+    "startedAt": "¿Cuándo empezó?",
+    "timeHint": "Puedes escoger una hora desde las {{from}} hasta ahora.",
+    "rewash": "Fue un relavado",
+    "who": "¿Quién lo corrige?",
+    "chooseName": "Escoge tu nombre",
+    "pinNotNeeded": "No hace falta el PIN: se puso en este teléfono hace pocos minutos.",
+    "confirmAdd": "Agregar esta carga",
+    "adding": "Agregando…",
+    "added": "Carga agregada. Ya cuenta en los totales.",
+    "noShift": "Ahora no hay un turno de lavandería que puedas corregir. Avísale a quien es dueño.",
+    "listTitle": "Cargas recientes (la más nueva primero)",
+    "none": "No hay cargas que puedas corregir ahora.",
+    "startedTime": "Empezó {{time}}",
+    "rewashTag": "Relavar",
+    "addedTag": "Agregada a mano",
+    "removedTag": "Quitada",
+    "undoneReason": "Se deshizo en la lavadora",
+    "fixUntil": "Se puede corregir hasta las {{time}}",
+    "cantChange": "Esta carga ya no se puede cambiar.",
+    "remove": "Quitar esta carga",
+    "whyRemove": "¿Por qué la quitas?",
+    "reasons": {
+      "mistake": "Se tocó por error",
+      "wrongWasher": "Lavadora equivocada",
+      "wrongGroup": "Grupo de lavado equivocado",
+      "other": "Otra cosa"
+    },
+    "otherLabel": "¿Qué pasó?",
+    "confirmRemove": "Quitarla",
+    "removing": "Quitando…",
+    "removed": "Carga quitada. Ya no cuenta. Si era la lavadora o el grupo equivocado, agrega la correcta.",
+    "backToBoard": "Volver a las lavadoras",
+    "errors": {
+      "reason": "Escoge por qué la quitas.",
+      "otherText": "Escribe qué pasó (de 1 a {{max}} caracteres).",
+      "who": "Escoge quién lo corrige.",
+      "pin": "Pon tu PIN de 4 números.",
+      "washer": "Escoge la lavadora.",
+      "group": "Escoge el grupo de lavado.",
+      "time": "Escoge cuándo empezó.",
+      "ownerTime": "Escoge una hora de los últimos 30 días, no en el futuro.",
+      "outOfRange": "Esa hora está fuera de los turnos que puedes corregir. Avísale a quien es dueño.",
+      "notAuthorized": "Esta carga ya no se puede cambiar. Avísale a quien es dueño.",
+      "validation": "No funcionó: puede que la lavadora o el grupo de lavado estén apagados. Revísalos y prueba otra vez."
     }
   }
 }

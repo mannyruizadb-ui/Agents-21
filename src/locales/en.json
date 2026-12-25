@@ -133,7 +133,7 @@
     "validation": "The server didn't accept that. Check the values and try again.",
     "queueChanged": "Someone changed the queue. It was refreshed. Check it and try again.",
     "statusChanged": "That item already changed status. The list was refreshed.",
-    "tooLate": "Too late to undo here. Tell the owner which washer and the time so it can be fixed.",
+    "tooLate": "Too late to undo here. A manager can remove it in Fix a washer load.",
     "rateLimited": "Too many changes at once. Wait a few seconds and try again.",
     "network": "Couldn't reach the server. Check the Wi-Fi and try again.",
     "machineDown": "That washer is marked down. Choose another washer, or mark it back up first.",
@@ -219,7 +219,7 @@
     "rejected": "The start from {{time}} was not recorded.",
     "dismiss": "OK, dismiss",
     "noStorage": "This device can't save starts if the page is closed. Keep this page open until the connection is back.",
-    "rejectTooLate": "It reached the server more than 30 minutes late, so it can't be counted here. Tell the owner which washer and the time so it can be fixed.",
+    "rejectTooLate": "It reached the server more than 30 minutes late, so it wasn't counted. A manager can add it in Fix a washer load.",
     "rejectDown": "The washer was marked down at that time. If it really ran, tell the manager.",
     "downNoStart": "START is off while this washer is down. Mark it back up when it's fixed.",
     "undoCountdown": "UNDO · {{count}} s"
@@ -489,13 +489,15 @@
     "bannerHowFix": "How to fix"
   },
   "tapAlarm": {
-    "title": "Tap not recorded: tell the owner",
+    "title": "Tap not recorded",
     "aWasher": "A washer",
     "tappedAt": "tapped at {{time}}",
     "late": "It reached the server more than 30 minutes late, so the load wasn't counted.",
     "stuck_one": "Not sent for {{count}} minute. Check the Wi-Fi: after 30 minutes it can't be counted.",
     "stuck_other": "Not sent for {{count}} minutes. Check the Wi-Fi: after 30 minutes it can't be counted.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "fixIt": "Add it in Fix a washer load",
+    "tellManager": "Tell a manager: they can add it in Fix a washer load."
   },
   "setup": {
     "ownerOnly": "Only an owner can change the setup.",
@@ -999,6 +1001,64 @@
       "over": "{{name}} is at place {{n}}.",
       "end": "{{name}} dropped at place {{n}}.",
       "cancel": "Moving {{name}} was cancelled."
+    }
+  },
+  "washerFix": {
+    "title": "Fix a washer load",
+    "intro": "Remove a load that was tapped by mistake, or add one that wasn't tapped. You can fix loads of this shift and of a shift that ended in the last 5 hours.",
+    "introOwner": "Remove a load that was tapped by mistake, or add one that wasn't tapped. You can fix the last 30 days.",
+    "staffOnly": "Only the owner and managers can fix washer loads. Tell a manager.",
+    "showFor": "Show loads for",
+    "allWashers": "All washers",
+    "addButton": "Add a missed load",
+    "addTitle": "Add a missed load",
+    "washer": "Washer",
+    "group": "Wash group",
+    "chooseGroup": "Choose a wash group",
+    "startedAt": "When did it start?",
+    "timeHint": "You can pick a time from {{from}} until now.",
+    "rewash": "It was a rewash",
+    "who": "Who is fixing it?",
+    "chooseName": "Choose your name",
+    "pinNotNeeded": "PIN not needed: it was entered on this phone a few minutes ago.",
+    "confirmAdd": "Add this load",
+    "adding": "Adding…",
+    "added": "Load added. It counts in the totals now.",
+    "noShift": "There is no washroom shift you can fix right now. Tell the owner.",
+    "listTitle": "Recent loads (newest first)",
+    "none": "No loads you can fix right now.",
+    "startedTime": "Started {{time}}",
+    "rewashTag": "Rewash",
+    "addedTag": "Added by hand",
+    "removedTag": "Removed",
+    "undoneReason": "Undone on the washer",
+    "fixUntil": "Can fix until {{time}}",
+    "cantChange": "This load can't be changed anymore.",
+    "remove": "Remove this load",
+    "whyRemove": "Why remove it?",
+    "reasons": {
+      "mistake": "Tapped by mistake",
+      "wrongWasher": "Wrong washer",
+      "wrongGroup": "Wrong wash group",
+      "other": "Something else"
+    },
+    "otherLabel": "What happened?",
+    "confirmRemove": "Remove it",
+    "removing": "Removing…",
+    "removed": "Load removed. It no longer counts. If it was the wrong washer or group, add the right one.",
+    "backToBoard": "Back to the washers",
+    "errors": {
+      "reason": "Choose why it is removed.",
+      "otherText": "Write what happened (1 to {{max}} characters).",
+      "who": "Choose who is fixing it.",
+      "pin": "Enter your 4-digit PIN.",
+      "washer": "Choose the washer.",
+      "group": "Choose the wash group.",
+      "time": "Choose when it started.",
+      "ownerTime": "Choose a time in the last 30 days, not in the future.",
+      "outOfRange": "That time is outside the shifts you can fix. Tell the owner.",
+      "notAuthorized": "This load can't be changed anymore. Tell the owner.",
+      "validation": "That didn't work: the washer or wash group may be switched off. Check them and try again."
     }
   }
 }

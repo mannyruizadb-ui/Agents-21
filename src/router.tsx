@@ -42,6 +42,13 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        // Fix a washer load (owner 2026-12-25): owner and managers remove or add washer loads.
+        path: 'washers/fix',
+        lazy: async () => ({
+          Component: (await import('./features/washroom/WasherFixPage')).WasherFixPage,
+        }),
+      },
+      {
         // Soil estimates (B1): owner and managers, one name + PIN per batch (owner 2026-11-04).
         path: 'estimates',
         lazy: async () => ({

@@ -5,7 +5,16 @@ import { useLocalNames } from '../../lib/seededNames';
 import { useLiveRefetch } from '../../lib/useLiveRefetch';
 import { useNow } from '../../lib/useNow';
 import { DataAge } from './DataAge';
-import { IconIdle, IconMachineDown, IconReady, IconRunning, IconRush, IconWarning } from './Icons';
+import {
+  IconEdit,
+  IconIdle,
+  IconMachineDown,
+  IconReady,
+  IconRunning,
+  IconRush,
+  IconWarning,
+} from './Icons';
+import { useLayoutRole } from '../home/layoutData';
 import { QueueBadges } from './QueueBadges';
 import { useQtyText } from './useQtyText';
 import { GroupChip } from './GroupChip';
@@ -241,6 +250,9 @@ export function WasherBoardPage() {
   const machines = useMachineStatus(area?.plant_id);
   useLiveRefetch(machines.refetch, !!area);
   const labeler = useReasonLabeler();
+  const who = useLayoutRole();
+  // Owner and managers can fix washer loads (owner 2026-12-25).
+  const canFix = who.isOwner || who.isManager;
   const boardIds = new Set((board.data ?? []).map((r) => r.machine_id));
   const otherDown = (machines.data ?? []).filter(
     (m) => m.status === 'down' && !boardIds.has(m.machine_id),
@@ -347,7 +359,12 @@ export function WasherBoardPage() {
           </ul>
         </section>
       )}
-      <p>
+      <p className="wb-links">
+        {canFix && (
+          <Link className="button-link secondary" to="/control/washers/fix">
+            <IconEdit /> {t('washerFix.title')}
+          </Link>
+        )}
         <Link className="button-link secondary" to="/control/machines">
           <IconMachineDown /> {t('machines.linkLabel')}
         </Link>
