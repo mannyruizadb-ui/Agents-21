@@ -6,6 +6,7 @@
 //    server refuses) can never be picked.
 // No PIN: the signed-in account is the attribution (entry PINs were dropped 2026-11-07).
 
+/** Must match app.correction_window() in supabase/migrations/20261225193051_add_washer_load_corrections.sql. */
 export const CORRECTION_HOURS = 5;
 export const OWNER_DAYS = 30;
 const MIN = 60_000;

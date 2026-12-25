@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import type { Database } from '../../types/database';
 import { unwrap } from './rpcError';
 import { CORRECTION_HOURS, type ShiftSpan } from './washerFix';
 
@@ -11,26 +12,23 @@ export const fixKeys = {
   shifts: (areaId: string) => ['fix-shifts', areaId] as const,
 };
 
+type RecentLoadRow = Database['public']['Functions']['get_recent_washer_loads']['Returns'][number];
+
 /**
- * One row of get_recent_washer_loads. The generated types mark every column non-null; voided_at,
- * void_reason, fixable_until and queue_item_id are null for most rows, so they are nullable here.
+ * One row of get_recent_washer_loads, derived from the generated types so a column change shows up
+ * at typecheck. The generated types mark every column non-null; voided_at, void_reason,
+ * fixable_until and queue_item_id are null for most rows, so they are widened here.
  * No who-entered columns exist (L7).
  */
-export interface RecentLoad {
-  id: string;
-  area_id: string;
-  machine_id: string;
-  machine_name: string;
-  wash_group_id: string;
-  wash_group_name: string;
-  started_at: string;
-  is_rewash: boolean;
-  source: string;
+export type RecentLoad = Omit<
+  RecentLoadRow,
+  'voided_at' | 'void_reason' | 'fixable_until' | 'queue_item_id'
+> & {
   queue_item_id: string | null;
   voided_at: string | null;
   void_reason: string | null;
   fixable_until: string | null;
-}
+};
 
 /** The loads the caller may correct, newest first, one washer or all. */
 export function useRecentWasherLoads(plantId: string | undefined, machineId: string) {
