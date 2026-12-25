@@ -59,8 +59,11 @@ export function AppNav() {
   const areas = useAreas();
   const washroom = pickArea(areas.data, 'washroom');
   const plantId = washroom?.plant_id ?? areas.data?.[0]?.plant_id;
-  const roles = useMyRoles(session.user.id).rolesFor(plantId);
+  const myRoles = useMyRoles(session.user.id);
+  const roles = myRoles.rolesFor(plantId);
   const isManager = !roles.has('owner') && roles.has('manager');
+  // The middle tab depends on the role: wait for the roles, so it never shows Queue then swaps.
+  const rolesKnown = myRoles.isSuccess && !!plantId;
 
   const queue = useQueue(washroom?.id);
   const board = useLoadOutBoard(plantId);
@@ -77,17 +80,20 @@ export function AppNav() {
       )
     : 0;
 
-  const items: NavItem[] = [
-    { to: '/control', icon: <IconHome size="26" />, label: t('nav.home') },
-    { to: '/control/washers', icon: <IconWasher size="26" />, label: t('nav.washers') },
-    isManager
+  const roleTab: NavItem | null = !rolesKnown
+    ? null
+    : isManager
       ? { to: '/control/estimates', icon: <IconBins size="26" />, label: t('nav.estimates') }
       : {
           to: '/control/queue',
           icon: <IconQueue size="26" />,
           label: t('nav.queue'),
           badge: queueCount,
-        },
+        };
+  const items: NavItem[] = [
+    { to: '/control', icon: <IconHome size="26" />, label: t('nav.home') },
+    { to: '/control/washers', icon: <IconWasher size="26" />, label: t('nav.washers') },
+    ...(roleTab ? [roleTab] : []),
     {
       to: '/control/load-out',
       icon: <IconTruck size="26" />,
