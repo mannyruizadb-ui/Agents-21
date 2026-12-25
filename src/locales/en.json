@@ -876,7 +876,10 @@
     "noneToReview": "Nothing to review.",
     "reviewed": "Reviewed",
     "doneBy": "Done by {{name}}",
-    "sentBy": "Sent by {{name}}"
+    "sentBy": "Sent by {{name}}",
+    "confirmDone": "Mark this task done?",
+    "yesDone": "Yes, done",
+    "notYet": "No"
   },
   "nav": {
     "label": "Main",

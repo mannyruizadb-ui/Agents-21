@@ -141,3 +141,8 @@
 .task-pinned a {
   font-size: 1.125rem;
 }
+
+/* Done needs a second tap ("Mark this task done? Yes, done / No"). */
+.task-confirm p {
+  margin: 0 0 var(--sp-sm);
+}

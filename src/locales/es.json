@@ -879,7 +879,10 @@
     "noneToReview": "Nada por revisar.",
     "reviewed": "Revisada",
     "doneBy": "Terminada por {{name}}",
-    "sentBy": "Enviada por {{name}}"
+    "sentBy": "Enviada por {{name}}",
+    "confirmDone": "¿Marcar esta tarea como terminada?",
+    "yesDone": "Sí, terminada",
+    "notYet": "No"
   },
   "nav": {
     "label": "Principal",
