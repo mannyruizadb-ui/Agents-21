@@ -97,9 +97,10 @@ insert into public.queue_items (id, org_id, plant_id, area_id, wash_group_id, qt
 update public.queue_items set status = 'in_progress' where id = 'e0000000-0000-0000-0000-0000000000a3';
 update public.queue_items set status = 'done' where id = 'e0000000-0000-0000-0000-0000000000a3';
 select set_config('app.queue_undo', 'on', true);
--- The version is read as postgres: a done item is visible to a manager only inside its current shift.
+-- The version is read as postgres. Run as the owner: since 2026-12-25 (F) a manager gets NOT_AUTHORIZED
+-- for a done item outside the running shift (212), before the status transition is tried.
 select set_config('test.v3', (select version::text from public.queue_items where id = 'e0000000-0000-0000-0000-0000000000a3'), true);
-select is(pg_temp.run_as('manager', $$select public.set_queue_item_status('e0000000-0000-0000-0000-0000000000a3', 'in_progress',
+select is(pg_temp.run_as('owner', $$select public.set_queue_item_status('e0000000-0000-0000-0000-0000000000a3', 'in_progress',
             current_setting('test.v3')::int)$$),
   'INVALID_STATUS_TRANSITION', 'L2: setting app.queue_undo no longer reopens a done item');
 select is(pg_temp.as_service($$update public.queue_items set status = 'queued' where id = 'e0000000-0000-0000-0000-0000000000a3'$$),
