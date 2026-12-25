@@ -78,10 +78,10 @@ Deno.test('target actions need plant_id and user_id', () => {
   assert(!parseRequest('create').ok);
 });
 
-Deno.test('change_own_password: 10 chars min, 72 bytes max, reasons reported', () => {
-  assert(parseRequest({ action: 'change_own_password', new_password: 'a'.repeat(10) }).ok);
+Deno.test('change_own_password: 6 chars min, 72 bytes max, reasons reported', () => {
+  assert(parseRequest({ action: 'change_own_password', new_password: 'a'.repeat(6) }).ok);
   assert(parseRequest({ action: 'change_own_password', new_password: 'a'.repeat(72) }).ok);
-  const short = parseRequest({ action: 'change_own_password', new_password: 'a'.repeat(9) });
+  const short = parseRequest({ action: 'change_own_password', new_password: 'a'.repeat(5) });
   assert(!short.ok && short.reason === 'password_too_short');
   const long = parseRequest({ action: 'change_own_password', new_password: 'a'.repeat(73) });
   assert(!long.ok && long.reason === 'password_too_long');
@@ -91,9 +91,9 @@ Deno.test('change_own_password: 10 chars min, 72 bytes max, reasons reported', (
 });
 
 Deno.test('validation errors never echo values', () => {
-  const r = parseRequest({ action: 'change_own_password', new_password: 'secret' });
+  const r = parseRequest({ action: 'change_own_password', new_password: 'sec1' });
   assert(!r.ok);
-  assert(!JSON.stringify(r).includes('secret'));
+  assert(!JSON.stringify(r).includes('sec1'));
 });
 
 Deno.test('temp password: 19 chars, 4 groups of 4, unambiguous alphabet, random', () => {

@@ -6,7 +6,8 @@ import { USERNAME_PATTERN } from '../_shared/loginId.ts';
 export const ASSIGNABLE_ROLES = ['owner', 'manager', 'lead', 'viewer'] as const;
 
 /** Supabase Auth (bcrypt) only uses the first 72 bytes of a password. */
-export const PASSWORD_MIN_CHARS = 10;
+/** Owner decision 2026-12-25: 6, the same as the cloud Auth minimum_password_length. */
+export const PASSWORD_MIN_CHARS = 6;
 export const PASSWORD_MAX_BYTES = 72;
 
 // No control characters; profiles.full_name CHECK is ≤ 120 chars, trimmed, no control chars.
