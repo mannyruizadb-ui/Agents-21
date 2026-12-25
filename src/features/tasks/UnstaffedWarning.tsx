@@ -12,6 +12,8 @@ import './tasks.css';
 // to you. [Set in People]". Compact: one box, one line per shift, nothing at all when every shift of
 // the next 24 h has a manager. A failed read shows nothing (the Home's freshness line covers it).
 
+const MAX_LINES = 3;
+
 export function UnstaffedWarning({ plantId }: { plantId: string }) {
   const { t, i18n } = useTranslation();
   const names = useLocalNames();
@@ -24,6 +26,9 @@ export function UnstaffedWarning({ plantId }: { plantId: string }) {
   });
   const lines = unstaffedLines(q.data ?? []);
   if (lines.length === 0) return null;
+  // Compact: three lines at most (a plant with nobody set yet would list every shift).
+  const shown = lines.slice(0, MAX_LINES);
+  const more = lines.length - shown.length;
   const time = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, {
       weekday: 'short',
@@ -36,7 +41,7 @@ export function UnstaffedWarning({ plantId }: { plantId: string }) {
         <IconWarning /> <strong>{t('tasks.unstaffed.title', { count: lines.length })}</strong>
       </p>
       <ul>
-        {lines.map((l) => (
+        {shown.map((l) => (
           <li key={l.key}>
             {t(l.runningNow ? 'tasks.unstaffed.lineNow' : 'tasks.unstaffed.lineLater', {
               shift: l.shiftName,
@@ -45,6 +50,7 @@ export function UnstaffedWarning({ plantId }: { plantId: string }) {
             })}
           </li>
         ))}
+        {more > 0 && <li>{t('tasks.unstaffed.more', { count: more })}</li>}
       </ul>
       <p className="unstaffed-foot">
         <span>{t('tasks.unstaffed.comesToYou', { count: lines.length })}</span>{' '}

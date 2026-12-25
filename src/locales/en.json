@@ -898,7 +898,9 @@
       "lineLater": "{{shift}} shift ({{area}}), {{time}}",
       "comesToYou_one": "Tasks for it come to you.",
       "comesToYou_other": "Tasks for them come to you.",
-      "setInPeople": "Set in People"
+      "setInPeople": "Set in People",
+      "more_one": "and {{count}} more shift",
+      "more_other": "and {{count}} more shifts"
     }
   },
   "nav": {

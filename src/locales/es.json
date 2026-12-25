@@ -901,7 +901,9 @@
       "lineLater": "Turno {{shift}} ({{area}}), {{time}}",
       "comesToYou_one": "Las tareas de ese turno te llegan a ti.",
       "comesToYou_other": "Las tareas de esos turnos te llegan a ti.",
-      "setInPeople": "Ponerlo en Personas"
+      "setInPeople": "Ponerlo en Personas",
+      "more_one": "y {{count}} turno más",
+      "more_other": "y {{count}} turnos más"
     }
   },
   "nav": {
