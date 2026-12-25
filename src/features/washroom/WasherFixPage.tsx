@@ -64,8 +64,10 @@ function useClock() {
   return (iso: string | number, nowMs: number) => {
     const d = new Date(iso);
     const sameDay = new Date(nowMs).toDateString() === d.toDateString();
+    // Within a week the weekday is clear; further away (the owner's 30 days) it needs the date.
+    const withinWeek = Math.abs(d.getTime() - nowMs) < 6 * 24 * 3_600_000;
     return new Intl.DateTimeFormat(i18n.language, {
-      ...(sameDay ? {} : { weekday: 'short' }),
+      ...(sameDay ? {} : withinWeek ? { weekday: 'short' } : { month: 'short', day: 'numeric' }),
       hour: 'numeric',
       minute: '2-digit',
     }).format(d);
