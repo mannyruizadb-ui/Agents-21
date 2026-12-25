@@ -82,7 +82,9 @@
 .form-page textarea:focus {
   border-color: var(--c-info);
 }
-.form-page input[type='date']:focus-within {
+.form-page input[type='date']:focus-within,
+.form-page input[type='datetime-local']:focus-within,
+.form-page input[type='time']:focus-within {
   /* the focus sits on the day/month/year parts inside, so :focus-visible never matches the box */
   outline: 3px solid var(--c-focus);
   outline-offset: 2px;

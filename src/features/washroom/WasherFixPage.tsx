@@ -228,7 +228,7 @@ function RemoveForm({
               checked={reason === r}
               onChange={() => setReason(r)}
             />
-            {t(`washerFix.reasons.${r}`)}
+            <span>{t(`washerFix.reasons.${r}`)}</span>
           </label>
         ))}
       </fieldset>

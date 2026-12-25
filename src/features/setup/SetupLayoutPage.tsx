@@ -144,6 +144,15 @@ function TileRow({
           </span>
           {name}
         </span>
+        <button
+          type="button"
+          className="secondary lay-remove"
+          disabled={count === 1}
+          onClick={() => onChange('remove')}
+        >
+          {t('layout.remove')}
+          <span className="visually-hidden"> {name}</span>
+        </button>
       </div>
       <div className="lay-tile-ctl">
         <div className="lay-size" role="group" aria-label={t('layout.sizeOf', { name })}>
@@ -186,15 +195,6 @@ function TileRow({
             <IconDown />
           </button>
         </span>
-        <button
-          type="button"
-          className="secondary lay-remove"
-          disabled={count === 1}
-          onClick={() => onChange('remove')}
-        >
-          {t('layout.remove')}
-          <span className="visually-hidden"> {name}</span>
-        </button>
       </div>
     </li>
   );

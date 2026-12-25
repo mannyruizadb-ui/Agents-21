@@ -15,6 +15,8 @@
   margin-top: 0;
 }
 .wf-form fieldset {
+  /* A fieldset is min-content wide by default: at large text that pushes the page sideways. */
+  min-width: 0;
   border: 0;
   margin: 0 0 var(--sp-sm);
   padding: 0;
@@ -29,6 +31,11 @@
   gap: var(--sp-sm);
   min-height: var(--target);
   margin: 0;
+}
+.wf-radio span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .wf-radio input {
   width: 1.5rem;

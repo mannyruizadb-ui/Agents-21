@@ -217,6 +217,27 @@ export async function seedFixture(): Promise<void> {
     );
   }
 
+  // Fix a washer load: a load added by hand on Washer 3 and then removed (shown struck through).
+  const added = must(
+    await owner.rpc('add_missed_washer_load', {
+      p_staff_session_id: sessionId,
+      p_machine_id: machine('Washer 3'),
+      p_wash_group_id: group('Colored mats'),
+      p_started_at: new Date(Date.now() - 40 * 60_000).toISOString(),
+      p_is_rewash: false,
+      p_client_id: uuid(501),
+    }),
+    'missed load',
+  );
+  must(
+    await owner.rpc('void_washer_load', {
+      p_staff_session_id: sessionId,
+      p_cycle_id: found(added.cycle_id, 'missed load id'),
+      p_reason: 'Wrong washer',
+    }),
+    'void missed load',
+  );
+
   // Tasks to the manager: one open, one done.
   for (const [n, body] of [
     [1, 'Check all parked trucks'],

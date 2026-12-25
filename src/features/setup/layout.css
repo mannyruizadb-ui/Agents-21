@@ -14,6 +14,7 @@
   gap: var(--sp-sm);
 }
 .lay-tile {
+  min-width: 0;
   border: 1px solid var(--c-seam);
   border-radius: var(--radius-lg);
   background: var(--c-surface);
@@ -59,13 +60,12 @@
 .lay-name-icon {
   display: inline-flex;
 }
-.lay-size {
-  display: flex;
-  gap: 4px;
-}
+.lay-size,
 .lay-move {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+  min-width: 0;
 }
 .form-page .lay-move button {
   width: var(--target);

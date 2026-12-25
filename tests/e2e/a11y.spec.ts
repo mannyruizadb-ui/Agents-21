@@ -52,7 +52,6 @@ const SCREENS: Screen[] = [
   },
   { name: 'change password', path: '/control', roles: ['newbie'] },
   { name: 'home', path: '/control', roles: ['owner', 'manager'] },
-  { name: 'home customize', path: '/control?customize=1', roles: ['owner', 'manager'] },
   { name: 'more', path: '/control/more', roles: ['owner', 'manager'] },
   { name: 'alerts', path: '/control/alerts', roles: ['owner', 'manager'] },
   { name: 'people', path: '/control/people', roles: ['owner', 'manager'] },
@@ -74,6 +73,27 @@ const SCREENS: Screen[] = [
     open: (p) => button(p, /^Deactivate/).click(),
   },
   { name: 'washers', path: '/control/washers', roles: ['owner', 'manager'] },
+  { name: 'washer fix', path: '/control/washers/fix', roles: ['owner', 'manager'] },
+  {
+    name: 'washer fix add',
+    path: '/control/washers/fix',
+    roles: ['owner', 'manager'],
+    open: async (p) => {
+      await p.locator('.wf-add-button').click();
+      // A manager with no washroom shift in the last 5 h (e.g. a closed day) gets the notice.
+      await expect(p.locator('#wf-group, .wf-form .notice').first()).toBeVisible();
+    },
+  },
+  {
+    // The owner can fix the last 30 days, so the fixture's loads are always removable.
+    name: 'washer fix remove',
+    path: '/control/washers/fix',
+    roles: ['owner'],
+    open: async (p) => {
+      await button(p, 'Remove this load').click();
+      await p.locator('.wf-radio', { hasText: 'Something else' }).click();
+    },
+  },
   { name: 'queue', path: '/control/queue', roles: ['owner', 'manager'] },
   {
     name: 'queue add form',
@@ -185,6 +205,22 @@ const SCREENS: Screen[] = [
     roles: ['owner'],
     open: (p) => button(p, /^Edit/).click(),
   },
+  { name: 'setup layout', path: '/control/setup/layout', roles: ['owner', 'manager'] },
+  {
+    name: 'setup layout lead',
+    path: '/control/setup/layout',
+    roles: ['owner'],
+    open: (p) => button(p, 'Lead').click(),
+  },
+  {
+    name: 'setup layout not saved',
+    path: '/control/setup/layout',
+    roles: ['owner'],
+    open: async (p) => {
+      await button(p, 'Wide').click();
+      await expect(p.locator('.lay-unsaved')).toBeVisible();
+    },
+  },
   { name: 'setup reasons', path: '/control/setup/reasons', roles: ['owner', 'manager'] },
   {
     name: 'setup reasons edit',
@@ -269,6 +305,7 @@ async function mockPeople(get: (query: string) => Promise<string>) {
     memberships: [{ role: r.role, org_wide: r.self, can_manage_staff: false }],
     is_self: r.self,
     manageable: !r.self,
+    language: r.self ? 'en' : 'es',
   }));
 }
 
@@ -286,6 +323,17 @@ async function mockManageUsers(page: Page) {
         ? { people }
         : { user_id: 'x', username: 'a11y.manager', temp_password: 'sample-temp-4821' };
     return route.fulfill({ json: body, headers });
+  });
+}
+
+async function mockProfileLanguage(page: Page, lang: string) {
+  await page.route('**/rest/v1/profiles?*', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    const body = (await response.json()) as unknown;
+    const swap = (row: unknown) =>
+      row && typeof row === 'object' && 'language' in row ? { ...row, language: lang } : row;
+    return route.fulfill({ response, json: Array.isArray(body) ? body.map(swap) : swap(body) });
   });
 }
 
@@ -419,6 +467,9 @@ for (const { lang, role } of RUNS) {
         });
         const page = await context.newPage();
         await mockManageUsers(page);
+        // The app applies the person's profile language at start (owner 2026-12-25); the fixture
+        // profiles say English, so the Spanish runs answer the profile read with Spanish.
+        if (lang !== 'en') await mockProfileLanguage(page, lang);
         // The same key the language switch writes (src/lib/languagePrefs.ts).
         await page.addInitScript(
           (code) => window.localStorage.setItem('plantboard.language', code),
