@@ -1,6 +1,6 @@
 # Owner answers (dated)
 
-Owner answers and decisions for 2026-11-01 to 2026-11-09. The 2026-11-01 to 2026-11-06 blocks were moved here verbatim from `.claude/CLAUDE.md` "Current state" on 2026-11-09 (that file was over the 200-line limit). Nothing was reworded. Where answers conflict, the later answer supersedes the earlier one, as the original blocks say. Build status is in `research/build-history.md`.
+Owner answers and decisions for 2026-11-01 to 2026-12-25. The 2026-11-01 to 2026-11-06 blocks were moved here verbatim from `.claude/CLAUDE.md` "Current state" on 2026-11-09 (that file was over the 200-line limit). Nothing was reworded. Where answers conflict, the later answer supersedes the earlier one, as the original blocks say. Build status is in `research/build-history.md`.
 
 ## 2026-11-01
 
@@ -167,3 +167,39 @@ Recorded from the owner's answers, as relayed to the docs keeper (not verbatim).
 - Inventory counts on Wednesdays and Saturdays. LinenTrack integration later.
 - Washroom rules: tablecloths estimated and queued by colour; washmen split sizes themselves (52s + 62s together; 72s + 90s + rounds together); colours always washed separately. Mats likewise by basket; size counted at finishing. The roller counts total cubby inventory nightly after rolling; mats leave by invoice (not the load-out list).
 - Open: where the roller's nightly count is recorded (LinenTrack or paper), which means a LinenTrack read vs. a nightly cubby-count screen; whether Fulcrum can export invoices; finishing-goods entry screen (linens) not built; access templates + per-person layouts (owner approved, next); "what don't you like about the overall setup" still unanswered.
+
+## 2026-12-25
+
+Relayed by meta to the docs keeper. Quotes are verbatim; the numbering follows meta's question list as relayed, and where the relay gave no question text it is left out. Build status is in `research/build-history.md`.
+
+- **Owner answers 2026-12-25 (decisions):**
+  - **Tasks when nobody is on duty:** "1, I get ticked". The owner receives on-duty tasks when no manager is on duty.
+  - **Layouts:** "2 yup, it should be customizable for me to change the layout in app instead of through here. Like how you can move and resize widgets". Layout editing moves into the app. Owner-approved; not built.
+  - **Big-number thresholds:** "3 depends, let's talk more". Open.
+  - **Language per person:** "4 add that ability in app for admin". An admin can set each person's language in the app.
+  - **Password:** "6 leave at six". The sign-in stays 6 digits, and the 11-07 rule is kept.
+  - **Washer load corrections:** "5 managers and me". Managers and the owner fix washer loads. Visibility, option A (owner): a manager sees running-shift loads from any author, plus their own loads from a shift that ended 5 hours or less ago. The owner's window is 30 days.
+  - **Queue count:** "2 yes allow adding/removing". Built on this branch (queue count sync).
+  - **Own finished-goods entries:** "Yes but only for 5 hours". Not built. Superseded on 2026-12-26 (managers: own shift only, locks at shift end).
+  - **Bottom navigation:** "Make it fit on screen… Everything has to be dummy proofed".
+  - **Process:** "yes rebuild on main, this session owns it now".
+- **Still open after 2026-12-25:**
+  - layouts per role, or role plus per-person override;
+  - manager bar: Washers vs a Finished goods tab;
+  - manager finished-goods void window;
+  - whether an admin-set language overrides the device after sign-in, including the shared iPad;
+  - tú vs usted (the live app mixes them, about 56/56);
+  - "Botar" / "Anotar otra vez" wording;
+  - big-number maximums.
+- **Approval needed:** deploying this branch (migrations and manage-users) and merging its frontend. Nothing is deployed without the owner's OK.
+
+## 2026-12-26
+
+Answers typed in chat (some by voice dictation; wording kept as typed). None of this is built yet; it comes after PR #26.
+
+- **Layouts:** "Layouts should be set per role, and then optional overrides should be controlled by me, the one who's in charge of the whole app." The owner sets each role's layout, and only the owner overrides it for one person.
+- **Manager bar:** "it depends... I've got one manager whose job is to be on top of the laundry. Then I got the other managers who are actually like shift production managers." The bar is part of the per-person layout the owner sets. Not confirmed: whether managers may change their own bar (meta's reading is no, owner-controlled).
+- **Finished goods, manager fixes:** "They should only be able to fix their own shift, not touch anybody else's." Then: "Lock it at shift end". A manager fixes finished-goods entries only in the shift they are set to in People, and only while it runs. Entries from another shift, or after the shift ends, go to the owner. This replaces main's current/next-shift rule and the 5-hour own-entries window.
+- **Language:** "I should set the language when I create their account." Then: "the Spanish should be on whatever manager is a Spanish speaker". The language is chosen at account creation and applies at every sign-in, including the plant iPad. Meta recommended a one-sign-in switch, which goes back to the owner's choice next time (not confirmed).
+- **Sign-in:** "everybody should be required to log into their plant board tablet when they get into their shift". This already works on the plant iPad: name plus own password, signed out after 10 minutes idle. Sign-in records who entered the data. It is never attendance or hours (2013 DOL finding).
+- **Still open:** tú vs usted; "Botar" / "Anotar otra vez"; big-number maximums; whether there will be more than one shared tablet (only one plant iPad is supported today); whether washer-load fixes should also lock at shift end, to match finished goods.

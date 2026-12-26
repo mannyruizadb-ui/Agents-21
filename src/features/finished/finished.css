@@ -450,3 +450,29 @@
   margin: 0;
   font-weight: 700;
 }
+
+/* Refused lines (review 2026-12-25, #3): the count, then Enter it again / Throw away per line. */
+.fg-rejected-box {
+  margin: var(--sp-sm) 0;
+}
+.fg-rejected-box h2 {
+  font-size: var(--fs-md);
+  margin: 0 0 var(--sp-sm);
+}
+.fg-rejected li {
+  border-left: 4px solid var(--c-danger, currentColor);
+  padding-left: var(--sp-sm);
+}
+.fg-rejected li > p {
+  margin: 0;
+  flex-basis: 100%;
+}
+.fg-reenter {
+  display: grid;
+  gap: var(--sp-sm);
+  flex-basis: 100%;
+}
+.fg-reenter label {
+  display: grid;
+  gap: var(--sp-xs, 4px);
+}

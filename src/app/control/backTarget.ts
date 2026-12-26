@@ -21,7 +21,7 @@ export function backTarget(pathname: string): string | null {
   if (!path.startsWith('/control') || path === '/control') return null;
   if (TABS.has(path)) return '/control';
   if (path.startsWith('/control/load-out/')) return '/control/load-out';
-  if (path === '/control/machines') return '/control/washers';
+  if (path === '/control/machines' || path === '/control/washers/fix') return '/control/washers';
   if (path === '/control/alerts' || path === '/control/tasks' || path === '/control/finished')
     return '/control';
   return '/control/more';

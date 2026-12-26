@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useRequiredSession } from '../../app/auth/sessionContext';
+import { userStore } from '../../lib/scopedStore';
 import { useNow, useOnline } from '../../lib/useNow';
 import { useLiveRefetch } from '../../lib/useLiveRefetch';
 import { IconOffline, IconReady, IconWarning } from '../washroom/Icons';
@@ -29,6 +30,8 @@ import { CategoryChips } from './CategoryChips';
 import { useCustomers } from '../deliveries/deliveriesData';
 import { AaDropOffView } from '../deliveries/AaDropOffView';
 import { useEstimateOutbox } from './useEstimateOutbox';
+import { readDrafts, writeDrafts } from './estimateDrafts';
+import { draftFromRefused, refusedClearedBySave } from './refusedEstimates';
 import '../../lib/forms.css';
 import '../washroom/washroom.css';
 import './estimates.css';
@@ -100,8 +103,19 @@ function EstimatesScreen({
   const outbox = useEstimateOutbox(userId);
   const [params, setParams] = useSearchParams();
 
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  // Unsaved rows are kept on the phone (this account, this plant, up to 12 h): leaving the screen,
+  // the AA Linen view, a phone call or a reload loses nothing. Cleared once the batch is stored.
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
+    readDrafts(userStore(userId), plantId),
+  );
+  const firstDrafts = useRef(drafts);
+  useEffect(() => {
+    if (drafts === firstDrafts.current) return; // nothing typed yet: don't refresh the 12 h clock
+    writeDrafts(userStore(userId), plantId, drafts);
+  }, [drafts, userId, plantId]);
   const [openId, setOpenId] = useState<string | null>(null);
+  // Refused estimates being entered again, per group: cleared once that group saves (#3).
+  const [reentering, setReentering] = useState<Record<string, string[]>>({});
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'warn' | 'bad'; text: string } | null>(
@@ -197,8 +211,23 @@ function EstimatesScreen({
         lastError: null,
       };
       const r = await outbox.submit(batch);
-      setDrafts({});
-      setReviewing(false);
+      const cleared = refusedClearedBySave(
+        reentering,
+        valid.map((c) => c.group.id),
+        r.stored,
+      );
+      for (const id of cleared) outbox.dismiss(id);
+      if (cleared.length > 0) {
+        const savedIds = new Set(valid.map((c) => c.group.id));
+        setReentering((prev) =>
+          Object.fromEntries(Object.entries(prev).filter(([g]) => !savedIds.has(g))),
+        );
+      }
+      // Cleared only once the batch is safe on the phone (or saved): otherwise keep what was typed.
+      if (r.stored) {
+        setDrafts({});
+        setReviewing(false);
+      }
       setMessage(
         r.saved === batch.entries.length
           ? { kind: 'ok', text: t('estimates.saved', { count: r.saved }) }
@@ -242,10 +271,16 @@ function EstimatesScreen({
           <IconOffline /> {t('estimates.offline')}
         </p>
       )}
+      {outbox.rejected.length > 0 && (
+        <p className="notice notice-bad" role="alert">
+          <IconWarning /> {t('estimates.refusedCount', { count: outbox.rejected.length })}
+        </p>
+      )}
       {outbox.rejected.map((r) => {
         const g = groups.data?.find((x) => x.id === r.washGroupId);
+        const again = reentering[r.washGroupId]?.includes(r.clientId) ?? false;
         return (
-          <div key={r.clientId} className="notice notice-bad" role="alert">
+          <div key={r.clientId} className="notice notice-bad">
             <p>
               <IconWarning />{' '}
               {t('estimates.rejected', {
@@ -256,9 +291,38 @@ function EstimatesScreen({
                 ? t('estimates.errors.tooOld')
                 : t(errorMessageKey({ message: r.errorCode }))}
             </p>
-            <button type="button" className="secondary" onClick={() => outbox.dismiss(r.clientId)}>
-              {t('station.dismiss')}
-            </button>
+            {again && <p className="hint">{t('estimates.reentering')}</p>}
+            <div className="actions">
+              {g && !again && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('ours');
+                    setDraft(g.id, draftFromRefused(r));
+                    setOpenId(g.id);
+                    setReentering((prev) => ({
+                      ...prev,
+                      [g.id]: [...(prev[g.id] ?? []), r.clientId],
+                    }));
+                  }}
+                >
+                  {t('estimates.enterAgain')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  outbox.dismiss(r.clientId);
+                  setReentering((prev) => ({
+                    ...prev,
+                    [r.washGroupId]: (prev[r.washGroupId] ?? []).filter((x) => x !== r.clientId),
+                  }));
+                }}
+              >
+                {t('estimates.throwAway')}
+              </button>
+            </div>
           </div>
         );
       })}

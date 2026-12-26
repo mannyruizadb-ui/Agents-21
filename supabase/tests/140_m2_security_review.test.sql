@@ -95,6 +95,9 @@ select is(array[pg_temp.run_as('display', $$select * from public.get_queue(pg_te
   '{NOT_AUTHORIZED,NOT_AUTHORIZED}', 'a revoked device is denied');
 
 -- ── L2: reopen moves are tied to a lower loads_started, not to a session setting ──
+-- A finishing shift runs now: since 20261225192510 (F) a manager acts only on items they can see (done in
+-- the running shift), so the trigger below is reached rather than the NOT_AUTHORIZED visibility check.
+select pg_temp.current_shift(pg_temp.id('fin')) is not null as current_finishing_shift;
 insert into public.queue_items (id, org_id, plant_id, area_id, wash_group_id, qty, unit, position, created_by, client_id) values
   ('e0000000-0000-0000-0000-0000000000a3', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('fin'), pg_temp.id('gTowel'), 1, 'load', 1, pg_temp.id('owner'), gen_random_uuid());
 update public.queue_items set status = 'in_progress' where id = 'e0000000-0000-0000-0000-0000000000a3';

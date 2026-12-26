@@ -335,3 +335,49 @@ body:has(.form-page) {
     padding-right: var(--sp-lg);
   }
 }
+
+/* Text for screen readers and voice control only (shared; also in washroom.css). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Not-hideable warning on Home (alerts off on this phone): compact, one look. */
+.form-page .home-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-xs) var(--sp-sm);
+  margin: 0 0 var(--sp-sm);
+  padding: var(--sp-xs) 0.75rem;
+  border-left: 4px solid var(--c-warn);
+  border-radius: var(--radius);
+  background: var(--c-surface-low);
+}
+.form-page .home-banner p {
+  margin: 0;
+  flex: 1 1 14rem;
+}
+.form-page .home-banner p:empty {
+  display: none;
+}
+.form-page .home-banner-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--sp-md);
+  margin-left: auto;
+  border: 2px solid var(--c-text);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}

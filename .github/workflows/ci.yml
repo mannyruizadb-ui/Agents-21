@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -66,3 +69,46 @@ jobs:
         run: npx supabase db reset --local
       - name: Run pgTAP tests (RLS guard, role matrix)
         run: npx supabase test db
+
+  e2e:
+    name: E2E and accessibility (Playwright, local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FN_ENV: ${{ github.workspace }}/supabase/.temp/e2e-functions.env
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local Supabase (migrations and seed)
+        run: npx supabase start -x studio,imgproxy,vector,logflare,storage-api,mailpit,postgres-meta,supavisor
+      - name: Serve the Edge Functions (made-up local pepper)
+        run: |
+          mkdir -p supabase/.temp
+          printf '%s\n' \
+            'SIGN_IN_PEPPER=ci-only-made-up-pepper-0123456789abcdef' \
+            'ALLOWED_ORIGINS=http://localhost:5179' > "$FN_ENV"
+          nohup npx supabase functions serve --env-file "$FN_ENV" > supabase/.temp/functions.log 2>&1 &
+          # Ready when sign-in answers 401 to an unknown user (its first boot downloads packages).
+          key=$(npx supabase status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')
+          for _ in $(seq 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 60 -X POST \
+              http://127.0.0.1:54321/functions/v1/sign-in -H "apikey: $key" \
+              -H 'Content-Type: application/json' -d '{"username":"nobody","password":"000000"}')
+            [ "$code" = 401 ] && exit 0
+            sleep 3
+          done
+          cat supabase/.temp/functions.log
+          exit 1
+      - name: Pilot specs (fresh database)
+        run: npm run test:e2e
+      - name: Accessibility checks
+        run: npm run test:a11y
+      - name: Edge Function log
+        if: failure()
+        run: cat supabase/.temp/functions.log

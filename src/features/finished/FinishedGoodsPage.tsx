@@ -39,6 +39,8 @@ import { ItemLog } from './ItemLog';
 import { ItemPicker } from './ItemPicker';
 import { ItemSwatch } from './ItemSwatch';
 import { ShiftReview } from './ShiftReview';
+import { RefusedLines } from './RefusedLines';
+import { dropRefusedAfter } from './refusedFinished';
 import { useItemName } from './useItemName';
 import '../../lib/forms.css';
 import '../washroom/washroom.css';
@@ -170,7 +172,11 @@ function FinishedScreen({
     toast !== null &&
     (toast.state === 'error' || toast.state === 'sending' || now - toast.at < UNDO_MS);
 
-  async function save(item: FinishItem, amount: Amount, sheetsDone?: number) {
+  async function save(
+    item: FinishItem,
+    amount: Amount,
+    sheetsDone?: number,
+  ): Promise<'saved' | 'waiting' | 'rejected' | 'notStored'> {
     const pieces = previewPieces(amount);
     const before = itemTotal(lines, item.id);
     // client_id generated BEFORE the first attempt (frontend rules): a retry can never double it.
@@ -212,6 +218,7 @@ function FinishedScreen({
                 : { ...cur, state: 'error', error: t('finished.notStored'), at }
           : cur,
       );
+      return r.kind;
     } finally {
       setBusy(false);
     }
@@ -302,27 +309,20 @@ function FinishedScreen({
           </p>
         )}
       </div>
-      {outbox.rejected.length > 0 && (
-        <ul className="fg-rejected" aria-label={t('finished.rejectedTitle')}>
-          {outbox.rejected.map((r) => (
-            <li key={r.clientId} className="error">
-              <IconWarning />{' '}
-              {t('finished.rejectedLine', {
-                pieces: num.format(r.packs * (r.packSizeUsed ?? 0) + r.loose),
-                name: nameOf(byId.get(r.itemTypeId)) || t('finished.unknownItem'),
-                why: t(errorMessageKey({ message: r.errorCode })),
-              })}{' '}
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => outbox.dismiss(r.clientId)}
-              >
-                {t('finished.dismiss')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <RefusedLines
+        rejected={outbox.rejected}
+        byId={byId}
+        busy={busy}
+        onReenter={async (r, item, amount) => {
+          // Show the item it belongs to, then send it as a NEW line (new client_id). The refused
+          // line goes only once the new one is stored (refusedFinished.dropRefusedAfter).
+          setWorking(addWorking(prefs, item.id));
+          const kind = await save(item, amount);
+          if (dropRefusedAfter(kind)) outbox.dismiss(r.clientId);
+          return kind;
+        }}
+        onThrowAway={(clientId) => outbox.dismiss(clientId)}
+      />
 
       {review ? (
         <ShiftReview

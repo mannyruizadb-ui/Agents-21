@@ -2,6 +2,35 @@
 
 Build status bullets from `.claude/CLAUDE.md` "Current state" as they stood before the 2026-11-09 trim, copied verbatim (ranges 25–289 minus the owner-answer blocks now in `research/owner-answers.md`). Superseded items are kept here for the record. Current state is in CLAUDE.md. Git history has the commits and migration IDs.
 
+## 2026-12-25: branch `claude/rebuild-on-main-179822494623452` (not merged, not deployed)
+
+- **Main, PRs #17–#25 (merged 2026-11-09…10):**
+  - #17 record the 2026-11-07…09 owner decisions in project notes.
+  - #18 one "Dirty work out there" summary; AA loads unknown fix; Home tidy; Alfombras.
+  - #19 Back button on every screen except Home.
+  - #20 owner-only setup editing, queue drag, AA Linen views, update banner.
+  - #21 shared plant iPad sign-in; load-out shows piece counts.
+  - #22 app audit fixes, one loads-left rule, new manager Home.
+  - #23 finished-goods entry for finishing; Setup → Items.
+  - #24 owner-only items and stock; two-colour mixed groups; old-sheets count.
+  - #25 owner's password kept on new accounts; never freezes after a password change.
+  - Cloud migrations head `20261110153115` (meta-reported). The last deploy-db run recorded in these notes is 10 (2026-11-06).
+- **This branch: 21 commits ahead of main (`3eb0e47`…`e1b4a62`).**
+  - Migrations:
+    - `20261225192510_hide_attribution_in_rpc_results`: who-entered hidden from non-owners in write and replay results; non-owner queue visibility in update, set_status and create replays; `import_batches` accuflow source check (this branch's review note L3).
+    - `20261225193051_add_washer_load_corrections`: `add_missed_washer_load`, `void_washer_load`, `get_recent_washer_loads`, no PINs; owner 30 days; manager as in CLAUDE.md; queue count sync; plant and time index.
+    - `20261225193650_add_owner_fallback_when_nobody_on_duty`: tasks go to plant owners when nobody is on duty (`sent_to_owner_fallback`); `get_unstaffed_shifts`.
+    - `20261225194013_add_user_language_admin`: `set_user_language`; manage-users list returns language.
+  - Frontend:
+    - washer fix screen `/control/washers/fix`, linked from the washer board and the late-tap banner;
+    - "Nobody is on duty, so it went to you", and the owner Home no-manager warning (capped at three shifts, `26f5d7a`);
+    - People language per person, not applied at sign-in (flag `APPLY_PROFILE_LANGUAGE_AT_SIGN_IN` in `src/lib/profileLanguage.ts`);
+    - 12 small fixes: sign-out keeps unsent entries on personal phones; refused entries can be re-entered or thrown away; estimate drafts kept 12 h; Alerts-off banner; task Done confirm; rpcError mapping; sign-in hints; nav flicker; washer undo timed from the real tap; Estimates title; a rewash retry the server already has counts as sent (`7b30461`).
+  - Tests: **2161 pgTAP, 454 Vitest.** pgTAP clock-proofed (`bd5f55f`): main's tests had failed by date (pinned to Nov 2026). Playwright not re-run.
+  - Security review: PASS WITH NOTES. Its L1 is fixed (`1dfe9ea` applied the review notes to replays, recent loads and scope tests).
+  - Carry-forward: `record_finished_goods` and `start_washer_load` replays reveal a past shift's `voided_at` to managers (low); `void_reason` free text could contain a name (consider presets only).
+  - `origin/claude/amazing-planck-k88ki3` is a stale backup on the Nov 6 base. Never merge it.
+
 ## Current state (update this section as work progresses)
 
 - **PR #9 open (2026-11-06, https://github.com/mannyruizadb-ui/Agents-21/pull/9). NOT deployed; deploy-db needs the owner's OK.** App and migrations ship together (`load_out_lines` now uses column grants; the client select is fixed in the PR).
@@ -153,3 +182,27 @@ Build status bullets from `.claude/CLAUDE.md` "Current state" as they stood befo
   - Supabase and Netlify prices in tech-stack.md came partly from third-party write-ups. Re-verify before buying.
   - The Accu-Flow CSV format is unknown. **Do not build the parser (F3) without a real sample file.**
 
+
+## Archived: CLAUDE.md "Current state" as it stood before 2026-12-25 (verbatim)
+
+- **2026-11-07…09 (live in the cloud unless noted):** PR #9 and #10 merged and deployed (task review, alert clearing, owner-only names, 6-digit sign-in with pepper and lockout, AA Linen customers and alert levels, entry PINs removed, back button). PR #11/#12 owner logo. PR #13 owner dashboard and off-queue start reasons. PR #15 (replaces #14, whose merge got stuck): phone/tablet/desktop layout, estimate categories, AA Linen switch, mats by basket. PR #16 estimates fill the washroom queue. Tests: **1713 pgTAP, 270 Vitest, 9 Playwright** (pilot specs, made-up local owner). Owner answers: `research/owner-answers.md` § 2026-11-07 to 2026-11-09.
+  - Owner asked meta to merge PRs itself when ready. Branch protection on `main` is set (PR required, 0 approvals).
+  - Rollout (owner): week 1 owner + Denise on the shared iPad; week 2 Denise on her phone; then Yasmary; then other managers one at a time. TVs and washer tablets last.
+  - Sign-in: the owner signed in after deploy (`pw_v`=2). One manager account from 11-03 is still legacy (`pw_v` none): convert it on its next sign-in or reset, then set `SIGN_IN_LEGACY_UPGRADE=off`. Still owed: `SIGN_IN_TRUSTED_IP_HEADER` diagnostic, raise the Auth per-IP sign-in rate limit, run the advisors.
+- **Built and live:** Sprint Zero, M1 part 1 (database), wash groups and formulas, M2 server and screens, pilot (PR #5), PR #6–#8 (alerts, load-out, tasks, People shifts, redesign). Last recorded deploy-db run: 10 (2026-11-06). Dated build log: `research/build-history.md`.
+- **Owner answers by date (verbatim):** `research/owner-answers.md`: 2026-11-01, 11-02, 11-03 (sign-in, launch scope), 11-04, 11-05, 11-06, 11-07 to 11-09.
+- **In progress / next:** access templates and per-person layouts (owner approved); finishing-goods entry screen (linens), not built; `Setup → Machines` rework (owner dislikes the layout); M1 part 2 items not confirmed built (pair-device/revoke-device, `suggested_pieces_per_load`, `shift_productivity`).
+- **Waiting on the owner (do not invent values):**
+  1. START on a running washer: confirm prompt (recommended) or hard block; cut the server undo window from 30 min to 2 min.
+  2. Diamond Chemical Accu-Flow: owner says yes; sample file still needed. Never scrape the portal; no parser (F3) without a sample.
+  3. Fulcrum load sheets: type or upload (dual option); sample export needed. Can Fulcrum export invoices?
+  4. Pieces per load (sheets, coats) and the remaining factors: fill-in sheet `research/plantboard-fill-in-sheet.xlsx`.
+  5. The roller's nightly cubby count: recorded in LinenTrack or on paper? (LinenTrack read vs. a nightly cubby-count screen.)
+  6. What the owner doesn't like about the overall setup (unanswered; Setup → Machines question from 11-06 also open).
+  7. Screen locations (Wi-Fi, heat); languages beyond EN/ES; voice-input test on real phones; baseline tally of phone calls per shift (#30).
+  8. Managers' usual shifts ticked in People (asked before Monday 11-09; not confirmed).
+- **Known debt and caveats:**
+  - PR #9 review notes: L1 `app.audit` should strip `reviewed_by`; L2 tasks RLS broader than `get_tasks`; L3 `memberships` anon grants; L6 `alert_dismissals` retention; L7 no names on station or washer board; M1 PRD note + HR/legal note. Fix status is not recorded here; verify before widening the pilot.
+  - Carry-forward: `revoke update` on `washer_cycles` (corrections are void + re-enter); Custom Access Token Hook must keep `app_metadata`; `net` schema grants (confirm the API exposes only `public` and `graphql_public`); duplicate-PIN errors reveal PINs (accepted). Full list in `research/build-history.md`.
+  - PRD owed: v1.6 rewrite (A2, B, C1/C4, D1/D2, F, G1–G3, §4.4–4.9, §5.3, §4.7 display read); PRD is v1.5 until then. Supabase/Netlify prices come from third-party write-ups; re-verify before buying.
+  - Process: the orchestrator can't wait on its children in this harness, so meta runs pipelines directly (db-engineer → security-reviewer → architect).

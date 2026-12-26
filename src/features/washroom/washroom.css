@@ -550,6 +550,20 @@ body:has(.station) {
   color: var(--c-danger-text);
   cursor: pointer;
 }
+.tap-alarm .tap-alarm-fix {
+  /* The fix link: the alarm's main action (filled), Dismiss stays the outlined one. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 16px;
+  margin: 4px 0;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 3px solid var(--c-danger);
+  background: var(--c-danger);
+  color: var(--c-text-inverse);
+  text-decoration: none;
+}
 .tap-alarm-dark {
   background: #4a0f0f;
   border-color: #ff8a8a;

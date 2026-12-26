@@ -112,6 +112,16 @@ export function SetupPlantIpadPage() {
   const list = devices.data ?? [];
   const now = useNow(60_000);
 
+  if (ownerPlants.isPending) return <p role="status">{t('common.loading')}</p>;
+  if (!plant) {
+    return (
+      <main className="form-page setup-page">
+        <h1>{t('sharedDevice.setupTitle')}</h1>
+        <p className="notice">{t('setup.ownerOnly')}</p>
+      </main>
+    );
+  }
+
   return (
     <main className="form-page setup-page">
       <h1>{t('sharedDevice.setupTitle')}</h1>

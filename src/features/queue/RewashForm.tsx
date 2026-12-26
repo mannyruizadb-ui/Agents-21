@@ -16,6 +16,7 @@ import {
 import { errorMessageKey, unwrap } from '../washroom/rpcError';
 import { useWashGroups, washroomKeys } from '../washroom/washroomData';
 import { parseLoads } from './queueOrder';
+import { isAlreadySentRetry } from './rewashRetry';
 import { MoreInfo } from '../../lib/MoreInfo';
 
 // "Add rewash" (owner 2026-11-04, manager exception 2): finishing sends goods back. A rewash item is
@@ -54,18 +55,20 @@ export function RewashForm({
 
   const create = useMutation({
     mutationFn: async (q: number) => {
+      const isRetry = clientId.current !== null;
       clientId.current ??= crypto.randomUUID();
-      return unwrap(
-        await supabase.rpc('create_queue_item', {
-          p_area_id: areaId,
-          p_qty: q,
-          p_unit: unit,
-          p_client_id: clientId.current,
-          p_wash_group_id: groupId,
-          p_is_rewash: true,
-          p_is_rush: false,
-        }),
-      );
+      const res = await supabase.rpc('create_queue_item', {
+        p_area_id: areaId,
+        p_qty: q,
+        p_unit: unit,
+        p_client_id: clientId.current,
+        p_wash_group_id: groupId,
+        p_is_rewash: true,
+        p_is_rush: false,
+      });
+      // The first try arrived and only its answer was lost: it is in the queue, so it counts as sent.
+      if (res.error && isAlreadySentRetry(res.error, isRetry)) return null;
+      return unwrap(res);
     },
     onSuccess: (_r, q) => {
       clientId.current = null;

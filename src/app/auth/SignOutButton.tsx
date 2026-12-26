@@ -16,6 +16,8 @@ export function SignOutButton({ canSend = true }: { canSend?: boolean }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState<{ userId: string; count: number } | null>(null);
   const [busy, setBusy] = useState(false);
+  /** After "Send now" on a personal phone: how many still couldn't be sent (we stayed signed in). */
+  const [unsent, setUnsent] = useState<number | null>(null);
 
   async function currentUserId(): Promise<string | null> {
     const { data } = await supabase.auth.getSession();
@@ -29,6 +31,7 @@ export function SignOutButton({ canSend = true }: { canSend?: boolean }) {
       await signOutDevice();
       return;
     }
+    setUnsent(null);
     setAsking({ userId, count });
   }
 
@@ -36,10 +39,21 @@ export function SignOutButton({ canSend = true }: { canSend?: boolean }) {
     if (!asking) return;
     setBusy(true);
     try {
-      await signOutWith(choice, sourcesFor(asking.userId), signOutDevice);
+      // The shared plant iPad keeps signing out (the next person needs it; what's left stays with
+      // this account and shows on the name screen). A personal phone stays signed in instead.
+      const r = await signOutWith(choice, sourcesFor(asking.userId), signOutDevice, {
+        stayIfUnsent: !isSharedDevice(),
+      });
+      if (!r.signedOut) {
+        setAsking({ userId: asking.userId, count: r.stillPending });
+        setUnsent(r.stillPending);
+        return;
+      }
+      setAsking(null);
+    } catch {
+      setAsking(null);
     } finally {
       setBusy(false);
-      setAsking(null);
     }
   }
 
@@ -56,6 +70,11 @@ export function SignOutButton({ canSend = true }: { canSend?: boolean }) {
         <strong>{t('signOut.pending', { count: asking.count })}</strong>
       </p>
       {!canSend && <p className="hint">{t('signOut.cantSendYet')}</p>}
+      {unsent !== null && (
+        <p className="error" role="alert">
+          {t('signOut.stillUnsent', { count: unsent })}
+        </p>
+      )}
       <div className="actions">
         {canSend && (
           <button type="button" disabled={busy} onClick={() => void choose('send')}>
@@ -70,7 +89,15 @@ export function SignOutButton({ canSend = true }: { canSend?: boolean }) {
         >
           {t('signOut.keep')}
         </button>
-        <button type="button" className="secondary" disabled={busy} onClick={() => setAsking(null)}>
+        <button
+          type="button"
+          className="secondary"
+          disabled={busy}
+          onClick={() => {
+            setAsking(null);
+            setUnsent(null);
+          }}
+        >
           {t('common.cancel')}
         </button>
       </div>

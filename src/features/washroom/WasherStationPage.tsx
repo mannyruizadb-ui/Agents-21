@@ -68,6 +68,9 @@ function useWakeLock() {
   }, []);
 }
 
+/** The device clock at the moment of an action (event handlers only). */
+const clockNow = () => Date.now();
+
 export function WasherStationPage() {
   const names = useLocalNames();
   const { machineId } = useParams();
@@ -171,7 +174,8 @@ export function WasherStationPage() {
       confirmRunning,
       reason,
     );
-    setLastTap({ clientId, at: now, groupName: startGroupName });
+    // Date.now(), not the ticking `now` (up to 1 s old): the undo window starts at the real tap.
+    setLastTap({ clientId, at: clockNow(), groupName: startGroupName });
     setUndoState('idle');
     setUndoError(null);
     setOverride(null);

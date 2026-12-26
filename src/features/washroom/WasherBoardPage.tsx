@@ -5,7 +5,15 @@ import { useLocalNames } from '../../lib/seededNames';
 import { useLiveRefetch } from '../../lib/useLiveRefetch';
 import { useNow } from '../../lib/useNow';
 import { DataAge } from './DataAge';
-import { IconIdle, IconMachineDown, IconReady, IconRunning, IconRush, IconWarning } from './Icons';
+import {
+  IconEdit,
+  IconIdle,
+  IconMachineDown,
+  IconReady,
+  IconRunning,
+  IconRush,
+  IconWarning,
+} from './Icons';
 import { QueueBadges } from './QueueBadges';
 import { useQtyText } from './useQtyText';
 import { GroupChip } from './GroupChip';
@@ -28,6 +36,8 @@ import {
 import { nextUnassigned } from '../queue/queueOrder';
 import { boardLoadsLeft, queueLoadsLeft } from '../dirtyWork/dirtyWork';
 import { useTapSync } from './useTapSync';
+import { useMyRoles } from './useMyRoles';
+import { useRequiredSession } from '../../app/auth/sessionContext';
 import '../../lib/forms.css';
 import './washroom.css';
 import './board.css';
@@ -214,15 +224,12 @@ function NextInQueue({ items }: { items: QueueRow[] }) {
     <Link
       to="/control/queue"
       className={top?.is_rush ? 'wb-next-banner rush stripes-warn' : 'wb-next-banner'}
-      aria-labelledby="next-in-queue"
     >
       <span className="wb-next-icon" aria-hidden="true">
         <IconRush size="28" />
       </span>
       <span className="wb-next-body">
-        <span id="next-in-queue" className="head wb-next-title">
-          {t('washroom.nextInQueue')}
-        </span>
+        <span className="head wb-next-title">{t('washroom.nextInQueue')}</span>
         {top ? (
           <>
             <span className="wb-next-line">
@@ -277,6 +284,9 @@ export function WasherBoardPage() {
   const machines = useMachineStatus(area?.plant_id);
   useLiveRefetch(machines.refetch, !!area);
   const labeler = useReasonLabeler();
+  const myRoles = useMyRoles(useRequiredSession().user.id);
+  const roles = myRoles.rolesFor(area?.plant_id);
+  const canFix = roles.has('owner') || roles.has('manager');
   const boardIds = new Set((board.data ?? []).map((r) => r.machine_id));
   const otherDown = (machines.data ?? []).filter(
     (m) => m.status === 'down' && !boardIds.has(m.machine_id),
@@ -389,10 +399,15 @@ export function WasherBoardPage() {
           </ul>
         </section>
       )}
-      <p>
+      <p className="wb-links">
         <Link className="button-link secondary" to="/control/machines">
           <IconMachineDown /> {t('machines.linkLabel')}
         </Link>
+        {canFix && (
+          <Link className="button-link secondary" to="/control/washers/fix">
+            <IconEdit /> {t('washerFix.linkLabel')}
+          </Link>
+        )}
       </p>
     </main>
   );

@@ -1,6 +1,7 @@
 // Errors from the PlantBoard RPCs. Postgres `raise exception 'CODE' using detail = '...'` reaches the
 // client as a PostgREST error whose message is the PRD §5.1 code. Anything else (no network, 5xx,
-// an expired token) is treated as temporary.
+// an expired token) is treated as temporary. Only a request that never reached the server is called
+// a Wi-Fi problem; an expired sign-in says to sign in again; anything else says "not the Wi-Fi".
 
 export const APP_ERROR_CODES = [
   'NOT_AUTHORIZED',
@@ -14,6 +15,7 @@ export const APP_ERROR_CODES = [
   'STAFF_SESSION_REQUIRED',
   'WASHER_RUNNING',
   'OFF_QUEUE_REASON_REQUIRED',
+  'CONVERSION_MISSING',
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
@@ -67,6 +69,31 @@ export function isRetryable(e: unknown): boolean {
   return code === null || code === 'RATE_LIMITED';
 }
 
+function messageOf(e: unknown): string {
+  if (typeof e === 'string') return e;
+  const m = asErrorLike(e)?.message;
+  return typeof m === 'string' ? m : '';
+}
+
+/** The sign-in ran out (expired or refused token): signing in again fixes it, the Wi-Fi doesn't. */
+export function isAuthExpired(e: unknown): boolean {
+  const like = asErrorLike(e) as (ErrorLike & { code?: unknown; status?: unknown }) | null;
+  if (like?.status === 401) return true;
+  if (like?.code === 'PGRST301' || like?.code === 'PGRST302' || like?.code === 'PGRST303') {
+    return true;
+  }
+  return /\bJWT\b|jwt expired|invalid jwt|refresh token/i.test(messageOf(e));
+}
+
+/** The request never reached the server (no signal, Wi-Fi, a timeout). */
+export function isNetworkError(e: unknown): boolean {
+  const m = messageOf(e);
+  if (m.trim() === 'NETWORK') return true;
+  return /failed to fetch|fetch failed|load failed|networkerror|network request failed|network error|offline|timed? ?out|aborted|ERR_INTERNET|ERR_NETWORK|ECONNRE|ENOTFOUND/i.test(
+    m,
+  );
+}
+
 /** i18n key for a user-facing message: what went wrong and how to fix it. */
 export function errorMessageKey(e: unknown): string {
   switch (appErrorCode(e)) {
@@ -91,8 +118,12 @@ export function errorMessageKey(e: unknown): string {
       return 'errors.washerRunning';
     case 'OFF_QUEUE_REASON_REQUIRED':
       return 'errors.offQueueReason';
+    case 'CONVERSION_MISSING':
+      return 'errors.conversionMissing';
     default:
-      return 'errors.network';
+      if (isAuthExpired(e)) return 'errors.signInAgain';
+      if (isNetworkError(e)) return 'errors.network';
+      return 'errors.unknown';
   }
 }
 

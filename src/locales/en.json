@@ -25,7 +25,11 @@
     "locked_one": "Too many wrong tries. Try again in {{count}} minute, or ask the owner to unlock you.",
     "locked_other": "Too many wrong tries. Try again in {{count}} minutes, or ask the owner to unlock you.",
     "rateLimited": "Too many sign-ins right now. Wait a minute and try again.",
-    "switchPerson": "Switch person"
+    "switchPerson": "Switch person",
+    "typeBoth": "Type your username and your password.",
+    "badUsername": "Usernames have no spaces, for example denise.l",
+    "forgotPassword": "Forgot your password? Ask the owner to reset it.",
+    "typePassword": "Type your password."
   },
   "changePassword": {
     "title": "Choose a new password",
@@ -135,7 +139,10 @@
     "unlock": "Unlock",
     "unlocked": "{{name}} can sign in again.",
     "alertsTitle": "Alerts",
-    "buzzHint": "Buzz: a notification on their phones. Off: no notification."
+    "buzzHint": "Buzz: a notification on their phones. Off: no notification.",
+    "languageLabel": "Language",
+    "languageNotSet": "Not set",
+    "languageSaved": "Language for {{name}}: {{language}}."
   },
   "control": {
     "placeholder": "Choose a screen.",
@@ -168,7 +175,10 @@
     "machineDown": "That washer is marked down. Choose another washer, or mark it back up first.",
     "pinAgain": "This entry was not saved. Enter it again.",
     "washerRunning": "This washer is still running. Confirm to start another load.",
-    "offQueueReason": "This start is not the queue's next. Pick a reason and try again."
+    "offQueueReason": "This start is not the queue's next. Pick a reason and try again.",
+    "conversionMissing": "This item has no pack size set, so it can't be saved. Count it as loose pieces, or ask the owner to set the pack size.",
+    "signInAgain": "Your sign-in ran out. Sign out, then sign in again.",
+    "unknown": "Something went wrong (not the Wi-Fi). Try again. If it keeps happening, tell the owner."
   },
   "units": {
     "load_one": "{{n}} load",
@@ -423,7 +433,7 @@
     "open": "+ Add rewash"
   },
   "estimates": {
-    "title": "Dirty work",
+    "title": "Estimates",
     "intro": "For each wash group, say how much dirty work is waiting. Review, then save them all at once.",
     "notAllowed": "Only the owner and managers enter estimates.",
     "summaryTitle": "Waiting now",
@@ -497,7 +507,12 @@
     "allEstimated": "Every wash group has an estimate.",
     "ourWork": "Our work",
     "viewLabel": "Show work for",
-    "customersTab": "Customers"
+    "customersTab": "Customers",
+    "refusedCount_one": "{{count}} estimate was not saved. Enter it again, or throw it away.",
+    "refusedCount_other": "{{count}} estimates were not saved. Enter them again, or throw them away.",
+    "enterAgain": "Enter it again",
+    "throwAway": "Throw away",
+    "reentering": "Back in the list to check and save again."
   },
   "signOut": {
     "pending_one": "{{count}} entry or washer start hasn't been sent yet.",
@@ -505,11 +520,13 @@
     "sendNow": "Send now",
     "sending": "Sending…",
     "keep": "Keep for next time",
-    "cantSendYet": "Change your password first to send them. They stay on this device for your account."
+    "cantSendYet": "Change your password first to send them. They stay on this device for your account.",
+    "stillUnsent_one": "{{count}} couldn't be sent (no signal). Stay signed in until it sends, or choose Keep for next time.",
+    "stillUnsent_other": "{{count}} couldn't be sent (no signal). Stay signed in until they send, or choose Keep for next time."
   },
   "notifications": {
     "title": "Notifications",
-    "what": "Machine down alerts: this phone shows an alert when someone marks a machine down (for example \"Washer 4 is down: Water pump\").",
+    "what": "Alerts on this phone: tasks sent to you, a machine marked down, and a washer standing idle while work waits. Owners also get trucks loaded, AA Linen deliveries, new estimates, rewash added and locked accounts. A late washer start shows on the screen, not as an alert.",
     "notSetUp": "Notifications aren't set up yet.",
     "iosInstallTitle": "Add PlantBoard to your Home Screen first",
     "iosStep1": "In Safari, tap the Share button (the square with an arrow).",
@@ -530,16 +547,22 @@
     "dismissed": "Notifications weren't allowed. Tap Turn on and choose Allow.",
     "saveFailed": "Couldn't turn on notifications. Check the connection and try again.",
     "offFailed": "Couldn't turn off notifications. Check the connection and try again.",
-    "subscribeFailed": "This phone couldn't reach its notification service. Check the Wi-Fi or data and try again."
+    "subscribeFailed": "This phone couldn't reach its notification service. Check the Wi-Fi or data and try again.",
+    "bannerOff": "Alerts are off on this phone.",
+    "bannerBlocked": "Alerts are blocked on this phone.",
+    "bannerHowOn": "How to turn on",
+    "bannerHowFix": "How to fix"
   },
   "tapAlarm": {
-    "title": "Tap not recorded: tell the owner",
+    "title": "Tap not recorded: tell the manager",
     "aWasher": "A washer",
     "tappedAt": "tapped at {{time}}",
     "late": "It reached the server more than 30 minutes late, so the load wasn't counted.",
     "stuck_one": "Not sent for {{count}} minute. Check the Wi-Fi: after 30 minutes it can't be counted.",
     "stuck_other": "Not sent for {{count}} minutes. Check the Wi-Fi: after 30 minutes it can't be counted.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "titleFix": "Tap not recorded",
+    "addMissed": "Add the missed load"
   },
   "setup": {
     "ownerOnly": "Only an owner can change the setup.",
@@ -862,7 +885,23 @@
     "noneToReview": "Nothing to review.",
     "reviewed": "Reviewed",
     "doneBy": "Done by {{name}}",
-    "sentBy": "Sent by {{name}}"
+    "sentBy": "Sent by {{name}}",
+    "confirmDone": "Mark this task done?",
+    "yesDone": "Yes, done",
+    "notYet": "No",
+    "sentToOwnerFallback": "Nobody is on duty, so it went to you.",
+    "toOwnersFallback": "Nobody was on duty, so it came to the owners. Mark it done when it's done.",
+    "unstaffed": {
+      "title_one": "No manager set for a shift",
+      "title_other": "No manager set for {{count}} shifts",
+      "lineNow": "{{shift}} shift ({{area}}), running now",
+      "lineLater": "{{shift}} shift ({{area}}), {{time}}",
+      "comesToYou_one": "Tasks for it come to you.",
+      "comesToYou_other": "Tasks for them come to you.",
+      "setInPeople": "Set in People",
+      "more_one": "and {{count}} more shift",
+      "more_other": "and {{count}} more shifts"
+    }
   },
   "nav": {
     "label": "Main",
@@ -1356,6 +1395,79 @@
     "pace": "Pace",
     "perHour": "{{n}} / hour",
     "paceNone": "too early",
-    "overStock": "More than the plant owns: check the count."
+    "overStock": "More than the plant owns: check the count.",
+    "refusedCount_one": "{{count}} line was not saved. Enter it again, or throw it away.",
+    "refusedCount_other": "{{count}} lines were not saved. Enter them again, or throw them away.",
+    "enterAgain": "Enter it again",
+    "saveAgain": "Save it again",
+    "throwAway": "Throw away"
+  },
+  "washerFix": {
+    "title": "Fix a washer load",
+    "linkLabel": "Fix a washer load",
+    "intro": "Remove a load that was tapped by mistake, or add one that was never tapped. You can fix this shift, and your own loads up to 5 hours after a shift ends.",
+    "introOwner": "Remove a load that was tapped by mistake, or add one that was never tapped. You can fix the last 30 days.",
+    "staffOnly": "Only the owner and managers can fix washer loads.",
+    "addButton": "Add a missed load",
+    "addTitle": "Add a missed load",
+    "washer": "Washer",
+    "chooseWasher": "Choose a washer…",
+    "group": "Wash group",
+    "chooseGroup": "Choose a wash group…",
+    "startedAt": "Started at",
+    "shiftRunning": "This shift (since {{from}})",
+    "shiftEnded": "Shift {{from}}–{{to}}",
+    "timeHint": "Only times you can still fix are listed.",
+    "ownerTimeHint": "Any time in the last 30 days.",
+    "queueItem": "Counts for queue item",
+    "queueNone": "None (don't change the queue)",
+    "queueOption": "#{{position}} {{name}}",
+    "queueHint": "Pick the queue item this load was for, so the queue counts it.",
+    "rewash": "Rewash",
+    "rewashTag": "Rewash",
+    "rewashFromQueueYes": "Counted as rewash (from the queue item).",
+    "rewashFromQueueNo": "Not rewash (from the queue item).",
+    "confirmAdd": "Add load",
+    "adding": "Adding…",
+    "added": "Load added.",
+    "addedAlready": "That load was already added.",
+    "noShift": "No washroom shift is running, and none ended in the last 5 hours. Tell the owner, who can add it.",
+    "listTitle": "Recent loads",
+    "showFor": "Show loads for",
+    "allWashers": "All washers",
+    "none": "No loads to fix right now.",
+    "noneForWasher": "No loads to fix for this washer right now.",
+    "othersHidden": "Loads other people entered last shift aren't shown here. To fix one, tell the owner.",
+    "startedTime": "started {{time}}",
+    "addedTag": "Added by hand",
+    "removedTag": "REMOVED",
+    "undoneReason": "Undone on the washer screen",
+    "fixUntil": "Can fix until {{time}}",
+    "remove": "Remove this load",
+    "cantChange": "Can't be changed here anymore. Tell the owner.",
+    "whyRemove": "Why remove it?",
+    "reasons": {
+      "mistake": "Tapped by mistake",
+      "wrongWasher": "Wrong washer",
+      "wrongGroup": "Wrong wash group",
+      "other": "Something else"
+    },
+    "otherLabel": "What happened?",
+    "confirmRemove": "Remove load",
+    "removing": "Removing…",
+    "removed": "Load removed.",
+    "errors": {
+      "reason": "Choose why you are removing it.",
+      "otherText": "Write what happened (up to {{max}} characters).",
+      "washer": "Choose the washer.",
+      "group": "Choose the wash group.",
+      "time": "Choose when it started.",
+      "ownerTime": "Pick a time in the last 30 days, not in the future.",
+      "ownerTooOld": "This load is more than 30 days old, so it can't be changed.",
+      "outOfRange": "That time is outside the shifts you can fix. Tell the owner.",
+      "notAuthorized": "This load can't be changed anymore. Tell the owner.",
+      "queueItemDone": "That queue item is already finished. Save without it, or pick another.",
+      "queueItemGroup": "That queue item is a different wash group. Pick another, or none."
+    }
   }
 }

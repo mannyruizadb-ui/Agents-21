@@ -205,6 +205,7 @@ select is(array[pg_temp.run_as('manager', $$select public.start_staff_session('b
   '{42501,42501,42501}', 'signed-in and anonymous callers get permission denied');
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname ~ '(staff|pin)'
+              and p.proname <> 'get_unstaffed_shifts'   -- owner read of shifts with no manager (2026-12-25), not entry staff
               and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))),
   0, 'no public staff / PIN function is client-executable');
 

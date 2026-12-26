@@ -26,7 +26,11 @@
     "locked_many": "Demasiados intentos. Intente en {{count}} minutos, o pida al dueño que lo desbloquee.",
     "locked_other": "Demasiados intentos. Intente en {{count}} minutos, o pida al dueño que lo desbloquee.",
     "rateLimited": "Demasiados inicios de sesión ahora. Espere un minuto e intente de nuevo.",
-    "switchPerson": "Cambiar de persona"
+    "switchPerson": "Cambiar de persona",
+    "typeBoth": "Escribe tu usuario y tu contraseña.",
+    "badUsername": "Los usuarios no tienen espacios, por ejemplo denise.l",
+    "forgotPassword": "¿Olvidaste la contraseña? Pídele al dueño que la cambie.",
+    "typePassword": "Escribe tu contraseña."
   },
   "changePassword": {
     "title": "Elija una contraseña nueva",
@@ -136,7 +140,10 @@
     "unlock": "Desbloquear",
     "unlocked": "{{name}} ya puede entrar otra vez.",
     "alertsTitle": "Alertas",
-    "buzzHint": "Sonar: una notificación en sus teléfonos. Apagado: sin notificación."
+    "buzzHint": "Sonar: una notificación en sus teléfonos. Apagado: sin notificación.",
+    "languageLabel": "Idioma",
+    "languageNotSet": "Sin elegir",
+    "languageSaved": "Idioma de {{name}}: {{language}}."
   },
   "control": {
     "placeholder": "Elige una pantalla.",
@@ -169,7 +176,10 @@
     "machineDown": "Esa lavadora está fuera de servicio. Elige otra, o márcala como arreglada primero.",
     "pinAgain": "Esta entrada no se guardó. Escríbala otra vez.",
     "washerRunning": "Esta lavadora todavía está trabajando. Confirma para empezar otra carga.",
-    "offQueueReason": "Este arranque no es lo próximo de la cola. Elige un motivo e inténtalo otra vez."
+    "offQueueReason": "Este arranque no es lo próximo de la cola. Elige un motivo e inténtalo otra vez.",
+    "conversionMissing": "Este artículo no tiene tamaño de paquete, así que no se puede guardar. Cuéntalo como piezas sueltas, o pídele al dueño que ponga el tamaño del paquete.",
+    "signInAgain": "Tu sesión se venció. Sal y vuelve a entrar.",
+    "unknown": "Algo salió mal (no es el Wi-Fi). Intenta otra vez. Si sigue pasando, avísale al dueño."
   },
   "units": {
     "load_one": "{{n}} carga",
@@ -424,7 +434,7 @@
     "open": "+ Agregar relavado"
   },
   "estimates": {
-    "title": "Ropa sucia",
+    "title": "Estimados",
     "intro": "Para cada grupo de lavado, diga cuánto trabajo sucio está esperando. Revise y guárdelos todos juntos.",
     "notAllowed": "Solo el dueño y los gerentes ponen estimados.",
     "summaryTitle": "Esperando ahora",
@@ -498,7 +508,13 @@
     "allEstimated": "Todos los grupos de lavado tienen estimado.",
     "ourWork": "Nuestro trabajo",
     "viewLabel": "Mostrar trabajo de",
-    "customersTab": "Clientes"
+    "customersTab": "Clientes",
+    "refusedCount_one": "{{count}} estimado no se guardó. Anótalo otra vez, o bótalo.",
+    "refusedCount_other": "{{count}} estimados no se guardaron. Anótalos otra vez, o bótalos.",
+    "enterAgain": "Anotar otra vez",
+    "throwAway": "Botar",
+    "reentering": "Está otra vez en la lista para revisarlo y guardarlo.",
+    "refusedCount_many": "{{count}} estimados no se guardaron. Anótalos otra vez, o bótalos."
   },
   "signOut": {
     "pending_one": "{{count}} dato o arranque de lavadora no se ha enviado todavía.",
@@ -506,11 +522,14 @@
     "sendNow": "Enviar ahora",
     "sending": "Enviando…",
     "keep": "Guardar para la próxima vez",
-    "cantSendYet": "Cambia tu contraseña primero para enviarlos. Se quedan en este equipo para tu cuenta."
+    "cantSendYet": "Cambia tu contraseña primero para enviarlos. Se quedan en este equipo para tu cuenta.",
+    "stillUnsent_one": "{{count}} no se pudo enviar (no hay señal). No cierres la sesión hasta que se envíe, o elige Guardar para la próxima vez.",
+    "stillUnsent_other": "{{count}} no se pudieron enviar (no hay señal). No cierres la sesión hasta que se envíen, o elige Guardar para la próxima vez.",
+    "stillUnsent_many": "{{count}} no se pudieron enviar (no hay señal). No cierres la sesión hasta que se envíen, o elige Guardar para la próxima vez."
   },
   "notifications": {
     "title": "Notificaciones",
-    "what": "Alertas de máquina fuera de servicio: este teléfono muestra un aviso cuando alguien marca una máquina fuera de servicio (por ejemplo \"Washer 4 fuera de servicio: Bomba de agua\").",
+    "what": "Alertas en este teléfono: tareas para ti, una máquina fuera de servicio y una lavadora parada mientras hay trabajo esperando. Los dueños también reciben camiones cargados, entregas de AA Linen, estimados nuevos, relavados agregados y cuentas bloqueadas. Un arranque tarde de lavadora se ve en la pantalla, no como alerta.",
     "notSetUp": "Las notificaciones todavía no están configuradas.",
     "iosInstallTitle": "Primero agrega PlantBoard a tu pantalla de inicio",
     "iosStep1": "En Safari, toca el botón Compartir (el cuadro con una flecha).",
@@ -531,16 +550,22 @@
     "dismissed": "No se permitieron las notificaciones. Toca Activar y elige Permitir.",
     "saveFailed": "No se pudieron activar las notificaciones. Revisa la conexión e intenta otra vez.",
     "offFailed": "No se pudieron desactivar las notificaciones. Revisa la conexión e intenta otra vez.",
-    "subscribeFailed": "Este teléfono no pudo conectarse a su servicio de notificaciones. Revisa el Wi-Fi o los datos e intenta otra vez."
+    "subscribeFailed": "Este teléfono no pudo conectarse a su servicio de notificaciones. Revisa el Wi-Fi o los datos e intenta otra vez.",
+    "bannerOff": "Las alertas están apagadas en este teléfono.",
+    "bannerBlocked": "Las alertas están bloqueadas en este teléfono.",
+    "bannerHowOn": "Cómo encenderlas",
+    "bannerHowFix": "Cómo arreglarlo"
   },
   "tapAlarm": {
-    "title": "Carga no registrada: avísale al dueño",
+    "title": "Carga no registrada: avísale al gerente",
     "aWasher": "Una lavadora",
     "tappedAt": "empezada a las {{time}}",
     "late": "Llegó al servidor más de 30 minutos tarde, así que la carga no se contó.",
     "stuck_one": "Sin enviar hace {{count}} minuto. Revisa el Wi-Fi: después de 30 minutos ya no se puede contar.",
     "stuck_other": "Sin enviar hace {{count}} minutos. Revisa el Wi-Fi: después de 30 minutos ya no se puede contar.",
-    "dismiss": "Quitar aviso"
+    "dismiss": "Quitar aviso",
+    "titleFix": "Carga no registrada",
+    "addMissed": "Agregar la carga que faltó"
   },
   "setup": {
     "ownerOnly": "Solo un dueño puede cambiar la configuración.",
@@ -863,7 +888,23 @@
     "noneToReview": "Nada por revisar.",
     "reviewed": "Revisada",
     "doneBy": "Terminada por {{name}}",
-    "sentBy": "Enviada por {{name}}"
+    "sentBy": "Enviada por {{name}}",
+    "confirmDone": "¿Marcar esta tarea como terminada?",
+    "yesDone": "Sí, terminada",
+    "notYet": "No",
+    "sentToOwnerFallback": "No hay nadie de turno, así que te llegó a ti.",
+    "toOwnersFallback": "No había nadie de turno, así que llegó a los dueños. Márcala como hecha cuando esté hecha.",
+    "unstaffed": {
+      "title_one": "Un turno sin gerente",
+      "title_other": "{{count}} turnos sin gerente",
+      "lineNow": "Turno {{shift}} ({{area}}), ahora",
+      "lineLater": "Turno {{shift}} ({{area}}), {{time}}",
+      "comesToYou_one": "Las tareas de ese turno te llegan a ti.",
+      "comesToYou_other": "Las tareas de esos turnos te llegan a ti.",
+      "setInPeople": "Ponerlo en Personas",
+      "more_one": "y {{count}} turno más",
+      "more_other": "y {{count}} turnos más"
+    }
   },
   "nav": {
     "label": "Principal",
@@ -1359,6 +1400,80 @@
     "pace": "Ritmo",
     "perHour": "{{n}} / hora",
     "paceNone": "muy pronto",
-    "overStock": "Más de lo que tiene la planta: revise el conteo."
+    "overStock": "Más de lo que tiene la planta: revise el conteo.",
+    "refusedCount_one": "{{count}} línea no se guardó. Anótala otra vez, o bótala.",
+    "refusedCount_other": "{{count}} líneas no se guardaron. Anótalas otra vez, o bótalas.",
+    "enterAgain": "Anotar otra vez",
+    "saveAgain": "Guardar otra vez",
+    "throwAway": "Botar",
+    "refusedCount_many": "{{count}} líneas no se guardaron. Anótalas otra vez, o bótalas."
+  },
+  "washerFix": {
+    "title": "Corregir una carga",
+    "linkLabel": "Corregir una carga",
+    "intro": "Quita una carga marcada por error, o agrega una que no se marcó. Puedes corregir este turno, y tus propias cargas hasta 5 horas después de que termina un turno.",
+    "introOwner": "Quita una carga marcada por error, o agrega una que no se marcó. Puedes corregir los últimos 30 días.",
+    "staffOnly": "Solo el dueño y los gerentes pueden corregir cargas.",
+    "addButton": "Agregar una carga que faltó",
+    "addTitle": "Agregar una carga que faltó",
+    "washer": "Lavadora",
+    "chooseWasher": "Elige una lavadora…",
+    "group": "Grupo de lavado",
+    "chooseGroup": "Elige un grupo de lavado…",
+    "startedAt": "Empezó a las",
+    "shiftRunning": "Este turno (desde las {{from}})",
+    "shiftEnded": "Turno {{from}}–{{to}}",
+    "timeHint": "Solo salen las horas que todavía puedes corregir.",
+    "ownerTimeHint": "Cualquier hora de los últimos 30 días.",
+    "queueItem": "Cuenta para el pedido de la cola",
+    "queueNone": "Ninguno (no cambiar la cola)",
+    "queueOption": "#{{position}} {{name}}",
+    "queueHint": "Elige el pedido de la cola de esta carga, para que la cola la cuente.",
+    "rewash": "Relavar",
+    "rewashTag": "Relavar",
+    "rewashFromQueueYes": "Cuenta como relavado (según el pedido de la cola).",
+    "rewashFromQueueNo": "No es relavado (según el pedido de la cola).",
+    "confirmAdd": "Agregar carga",
+    "adding": "Agregando…",
+    "added": "Carga agregada.",
+    "addedAlready": "Esa carga ya estaba agregada.",
+    "noShift": "No hay un turno de lavandería ahora, y ninguno terminó en las últimas 5 horas. Avísale al dueño, que puede agregarla.",
+    "listTitle": "Cargas recientes",
+    "showFor": "Ver cargas de",
+    "allWashers": "Todas las lavadoras",
+    "none": "No hay cargas para corregir ahora.",
+    "noneForWasher": "No hay cargas de esta lavadora para corregir ahora.",
+    "othersHidden": "Aquí no salen las cargas que otras personas entraron el turno pasado. Para corregir una, avísale al dueño.",
+    "startedTime": "empezó {{time}}",
+    "addedTag": "Agregada a mano",
+    "removedTag": "QUITADA",
+    "undoneReason": "Deshecha en la pantalla de la lavadora",
+    "fixUntil": "Se puede corregir hasta las {{time}}",
+    "remove": "Quitar esta carga",
+    "cantChange": "Ya no se puede cambiar aquí. Avísale al dueño.",
+    "whyRemove": "¿Por qué la quitas?",
+    "reasons": {
+      "mistake": "Marcada por error",
+      "wrongWasher": "Lavadora equivocada",
+      "wrongGroup": "Grupo de lavado equivocado",
+      "other": "Otra cosa"
+    },
+    "otherLabel": "¿Qué pasó?",
+    "confirmRemove": "Quitar carga",
+    "removing": "Quitando…",
+    "removed": "Carga quitada.",
+    "errors": {
+      "reason": "Elige por qué la quitas.",
+      "otherText": "Escribe qué pasó (hasta {{max}} letras).",
+      "washer": "Elige la lavadora.",
+      "group": "Elige el grupo de lavado.",
+      "time": "Elige cuándo empezó.",
+      "ownerTime": "Elige una hora de los últimos 30 días, no en el futuro.",
+      "ownerTooOld": "Esta carga tiene más de 30 días, así que no se puede cambiar.",
+      "outOfRange": "Esa hora está fuera de los turnos que puedes corregir. Avísale al dueño.",
+      "notAuthorized": "Esta carga ya no se puede cambiar. Avísale al dueño.",
+      "queueItemDone": "Ese pedido de la cola ya está terminado. Guarda sin él, o elige otro.",
+      "queueItemGroup": "Ese pedido de la cola es de otro grupo de lavado. Elige otro, o ninguno."
+    }
   }
 }

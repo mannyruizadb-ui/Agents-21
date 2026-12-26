@@ -16,6 +16,8 @@ type Status =
   | { kind: 'idle' }
   | { kind: 'signing-in' }
   | { kind: 'wrong' }
+  | { kind: 'empty' }
+  | { kind: 'badUsername' }
   | { kind: 'locked'; minutes: number }
   | { kind: 'rate_limited' }
   | { kind: 'failed' };
@@ -42,9 +44,14 @@ export function SignInPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    // A value that can't be a username gets the same message as a wrong password.
-    if (!toLoginEmail(username) || password.length === 0) {
-      setStatus({ kind: 'wrong' });
+    if (username.trim() === '' || password.length === 0) {
+      setStatus({ kind: 'empty' });
+      return;
+    }
+    // A value that can't be a username (a space, for example): say what a username looks like.
+    // This is checked on the phone only, so it says nothing about whether an account exists.
+    if (!toLoginEmail(username)) {
+      setStatus({ kind: 'badUsername' });
       return;
     }
     setStatus({ kind: 'signing-in' });
@@ -74,13 +81,17 @@ export function SignInPage() {
   const message =
     status.kind === 'wrong'
       ? t('auth.wrongCredentials')
-      : status.kind === 'locked'
-        ? t('auth.locked', { count: status.minutes })
-        : status.kind === 'rate_limited'
-          ? t('auth.rateLimited')
-          : status.kind === 'failed'
-            ? t('auth.signInFailed')
-            : null;
+      : status.kind === 'empty'
+        ? t('auth.typeBoth')
+        : status.kind === 'badUsername'
+          ? t('auth.badUsername')
+          : status.kind === 'locked'
+            ? t('auth.locked', { count: status.minutes })
+            : status.kind === 'rate_limited'
+              ? t('auth.rateLimited')
+              : status.kind === 'failed'
+                ? t('auth.signInFailed')
+                : null;
 
   const numberPad = usesNumberPad(username, letters);
   useEffect(() => {
@@ -172,6 +183,7 @@ export function SignInPage() {
             )}
             {message}
           </p>
+          <p className="hint">{t('auth.forgotPassword')}</p>
           {device && (
             <button
               type="button"

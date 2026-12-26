@@ -9,6 +9,7 @@ import { useNow } from '../../lib/useNow';
 import { usePageAge } from '../../lib/usePageAge';
 import { DataAge } from '../../features/washroom/DataAge';
 import { useOwnerPlants } from '../../features/admin/useOwnerPlants';
+import { AlertsOffBanner } from '../../features/notifications/AlertsOffBanner';
 import { useMyAlertCount } from '../../features/alerts/alertsData';
 import { HomeTile } from '../../features/home/HomeTiles';
 import { useTileLabel } from '../../features/home/useTileLabel';
@@ -27,6 +28,7 @@ import { TapAlarmBanner } from '../../features/washroom/TapAlarmBanner';
 import { useMyRoles } from '../../features/washroom/useMyRoles';
 import { pickArea, useAreas } from '../../features/washroom/washroomData';
 import { OwnerDashboard } from '../../features/dashboard/OwnerDashboard';
+import { UnstaffedWarning } from '../../features/tasks/UnstaffedWarning';
 import { QuickActions, WasherStrip } from '../../features/home/ManagerHome';
 import '../../lib/forms.css';
 import './home.css';
@@ -168,15 +170,11 @@ export function HomePage() {
         </div>
         <div className="home-header-actions">
           {(isOwner || isManager) && (
-            <Link
-              to="/control/alerts"
-              className="home-icon-button"
-              aria-label={
-                alertCount > 0 ? t('home.bellLabel', { count: alertCount }) : t('nav.alerts')
-              }
-              title={t('nav.alerts')}
-            >
+            <Link to="/control/alerts" className="home-icon-button" title={t('nav.alerts')}>
               <IconBell size="1.6em" />
+              <span className="visually-hidden">
+                {alertCount > 0 ? t('home.bellLabel', { count: alertCount }) : t('nav.alerts')}
+              </span>
               {alertCount > 0 && (
                 <span className="nav-badge" aria-hidden="true">
                   {alertCount > 99 ? '99+' : alertCount}
@@ -197,6 +195,8 @@ export function HomePage() {
         </div>
       </div>
       <TapAlarmBanner />
+      {plantId && rolesKnown && (isOwner || isManager) && <AlertsOffBanner plantId={plantId} />}
+      {plantId && rolesKnown && isOwner && <UnstaffedWarning plantId={plantId} />}
       {customizing && rolesKnown && (
         <Customize
           prefs={prefs}

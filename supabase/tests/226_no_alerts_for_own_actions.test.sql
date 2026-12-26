@@ -64,8 +64,14 @@ select is(pg_temp.run_as('owner', $$select public.create_task(pg_temp.id('plantA
   'the owner writes a task to the manager (tasks go to managers only)');
 select is(array[pg_temp.to('task_assigned'), coalesce((app.alert_actor(pg_temp.alert('task_assigned')) = pg_temp.id('owner'))::text, 'none')], '{manager,true}',
   'task_assigned: its actor is the writer (excluded if they were ever an assignee); the manager is told');
-update public.alert_events set sent_at = now() - interval '11 minutes' where kind = 'task_assigned';
-select is(app.generate_task_reminders(), 1, 'a reminder (written by the system) …');
+update public.alert_events set sent_at = now() - interval '11 minutes'
+ where kind = 'task_assigned' and subject_id = (select id from public.tasks where client_id = 'c0000000-0000-0000-0000-000000000001');
+-- The generator runs across every plant and returns a global count: assert on this test's task only.
+select app.generate_task_reminders() >= 1 as reminders_written;
+select is((select count(*)::int from public.alert_events
+            where kind = 'task_assigned' and plant_id = pg_temp.id('plantA')
+              and subject_id = (select id from public.tasks where client_id = 'c0000000-0000-0000-0000-000000000001')),
+  2, 'a reminder (written by the system) …');
 select is(array[pg_temp.to('task_assigned'), coalesce(app.alert_actor(pg_temp.alert('task_assigned'))::text, 'none')], '{manager,none}',
   '… has no actor, so it reaches every assignee');
 select is(pg_temp.run_as('owner', $$select public.complete_task((select id from public.tasks where client_id = 'c0000000-0000-0000-0000-000000000001'), null)$$), '1',
