@@ -24,27 +24,30 @@ Full context lives in these docs. Read the relevant one before non-trivial work;
 
 ## Current state (update this section as work progresses)
 
-- **2026-11-07…09 (live in the cloud unless noted):** PR #9 and #10 merged and deployed (task review, alert clearing, owner-only names, 6-digit sign-in with pepper and lockout, AA Linen customers and alert levels, entry PINs removed, back button). PR #11/#12 owner logo. PR #13 owner dashboard and off-queue start reasons. PR #15 (replaces #14, whose merge got stuck): phone/tablet/desktop layout, estimate categories, AA Linen switch, mats by basket. PR #16 estimates fill the washroom queue. Tests: **1713 pgTAP, 270 Vitest, 9 Playwright** (pilot specs, made-up local owner). Owner answers: `research/owner-answers.md` § 2026-11-07 to 2026-11-09.
-  - Owner asked meta to merge PRs itself when ready. Branch protection on `main` is set (PR required, 0 approvals).
+- **Main (to PR #25, 2026-11-10):** PRs #17–#25 merged after #16: decisions log, "Dirty work out there" summary, back button everywhere, owner-only setup and queue drag, shared plant iPad sign-in, audit fixes and manager Home, finished-goods entry for finishing (PR #23), owner-only items and stock, password kept on new accounts. Cloud migrations head `20261110153115`. Detail: `research/build-history.md`.
+- **This branch `claude/rebuild-on-main-179822494623452`: NOT merged, NOT deployed.** Owner: "rebuild on main, this session owns it now". 21 commits ahead of main; 4 migrations `20261225192510…194013`: who-entered hidden from non-owners; washer load fix/void/recent loads (owner 30 days; manager: running shift, any author, plus own loads from a shift that ended ≤ 5 h ago); tasks fall back to plant owners when nobody is on duty; `set_user_language`. Frontend: washer fix screen `/control/washers/fix`, "Nobody is on duty" and no-manager warning, per-person language in People (not applied at sign-in). Tests: **2161 pgTAP, 454 Vitest** (Playwright not re-run). Security review PASS WITH NOTES; its L1 fixed.
+  - Deploy order (owner approval needed): (1) read-only cloud check `select source, count(*) from public.import_batches group by 1`; (2) deploy-db with `deploy_functions=true` (manage-users); (3) merge frontend; (4) advisors and check no anon EXECUTE on the 5 new RPCs.
+- **Built and live:** Sprint Zero through PR #16 (pilot, alerts, load-out, tasks, People shifts, redesign, 6-digit sign-in with pepper and lockout, owner logo and dashboard, estimates fill the washroom queue). Last deploy-db run in these notes: 10 (2026-11-06); later runs are not recorded here.
   - Rollout (owner): week 1 owner + Denise on the shared iPad; week 2 Denise on her phone; then Yasmary; then other managers one at a time. TVs and washer tablets last.
-  - Sign-in: the owner signed in after deploy (`pw_v`=2). One manager account from 11-03 is still legacy (`pw_v` none): convert it on its next sign-in or reset, then set `SIGN_IN_LEGACY_UPGRADE=off`. Still owed: `SIGN_IN_TRUSTED_IP_HEADER` diagnostic, raise the Auth per-IP sign-in rate limit, run the advisors.
-- **Built and live:** Sprint Zero, M1 part 1 (database), wash groups and formulas, M2 server and screens, pilot (PR #5), PR #6–#8 (alerts, load-out, tasks, People shifts, redesign). Last recorded deploy-db run: 10 (2026-11-06). Dated build log: `research/build-history.md`.
-- **Owner answers by date (verbatim):** `research/owner-answers.md`: 2026-11-01, 11-02, 11-03 (sign-in, launch scope), 11-04, 11-05, 11-06, 11-07 to 11-09.
-- **In progress / next:** access templates and per-person layouts (owner approved); finishing-goods entry screen (linens), not built; `Setup → Machines` rework (owner dislikes the layout); M1 part 2 items not confirmed built (pair-device/revoke-device, `suggested_pieces_per_load`, `shift_productivity`).
+  - Sign-in: owner on `pw_v`=2. One 11-03 manager account is still legacy: convert on next sign-in or reset, then `SIGN_IN_LEGACY_UPGRADE=off`. Owed: `SIGN_IN_TRUSTED_IP_HEADER` diagnostic, Auth per-IP rate limit, advisors.
+- **In progress / next:** access templates and per-person layouts (owner approved; owner wants in-app move/resize of widgets); owner's own finished-goods entry (5-hour window, not built); bottom nav must fit on screen; `Setup → Machines` rework; M1 part 2 not confirmed built (pair/revoke-device, `suggested_pieces_per_load`, `shift_productivity`).
 - **Waiting on the owner (do not invent values):**
-  1. START on a running washer: confirm prompt (recommended) or hard block; cut the server undo window from 30 min to 2 min.
-  2. Diamond Chemical Accu-Flow: owner says yes; sample file still needed. Never scrape the portal; no parser (F3) without a sample.
-  3. Fulcrum load sheets: type or upload (dual option); sample export needed. Can Fulcrum export invoices?
-  4. Pieces per load (sheets, coats) and the remaining factors: fill-in sheet `research/plantboard-fill-in-sheet.xlsx`.
-  5. The roller's nightly cubby count: recorded in LinenTrack or on paper? (LinenTrack read vs. a nightly cubby-count screen.)
-  6. What the owner doesn't like about the overall setup (unanswered; Setup → Machines question from 11-06 also open).
-  7. Screen locations (Wi-Fi, heat); languages beyond EN/ES; voice-input test on real phones; baseline tally of phone calls per shift (#30).
-  8. Managers' usual shifts ticked in People (asked before Monday 11-09; not confirmed).
+  1. START on a running washer: confirm prompt (recommended) or hard block; undo window 30 → 2 min.
+  2. Diamond Accu-Flow: owner says yes; sample file needed. Never scrape; no F3 parser without a sample.
+  3. Fulcrum load sheets: type or upload; sample export needed; can Fulcrum export invoices?
+  4. Pieces per load and other factors: `research/plantboard-fill-in-sheet.xlsx`.
+  5. Roller's nightly cubby count: LinenTrack or paper?
+  6. What the owner dislikes about the overall setup (open since 11-06).
+  7. Screen locations (Wi-Fi, heat); languages beyond EN/ES; voice test on phones; phone-call baseline tally (#30).
+  8. Managers' usual shifts ticked in People (not confirmed).
+  9. Layouts per role, or role + person override? Manager bar: Washers vs Finished goods tab? Manager FG void window?
+  10. Admin-set language: does it override the device after sign-in, incl. the shared iPad? tú vs usted (app mixes ~56/56); "Botar" / "Anotar otra vez"; big-number maximums.
+  11. Approval to deploy this branch (see above).
 - **Known debt and caveats:**
-  - PR #9 review notes: L1 `app.audit` should strip `reviewed_by`; L2 tasks RLS broader than `get_tasks`; L3 `memberships` anon grants; L6 `alert_dismissals` retention; L7 no names on station or washer board; M1 PRD note + HR/legal note. Fix status is not recorded here; verify before widening the pilot.
-  - Carry-forward: `revoke update` on `washer_cycles` (corrections are void + re-enter); Custom Access Token Hook must keep `app_metadata`; `net` schema grants (confirm the API exposes only `public` and `graphql_public`); duplicate-PIN errors reveal PINs (accepted). Full list in `research/build-history.md`.
-  - PRD owed: v1.6 rewrite (A2, B, C1/C4, D1/D2, F, G1–G3, §4.4–4.9, §5.3, §4.7 display read); PRD is v1.5 until then. Supabase/Netlify prices come from third-party write-ups; re-verify before buying.
-  - Process: the orchestrator can't wait on its children in this harness, so meta runs pipelines directly (db-engineer → security-reviewer → architect).
+  - PR #9 review: L1 `app.audit` strip `reviewed_by`; L2 tasks RLS broader than `get_tasks`; L3 `memberships` anon grants; L6 `alert_dismissals` retention; L7 no names on station/washer board; M1 PRD + HR/legal note. Fix status unverified. This branch's review reuses L-labels: check which review a note belongs to.
+  - `origin/claude/amazing-planck-k88ki3` is a stale backup on the Nov 6 base. Never merge it.
+  - Carry-forward: `revoke update` on `washer_cycles`; Custom Access Token Hook keeps `app_metadata`; `net` grants; replays show a past shift's `voided_at` to managers (low); `void_reason` free text may hold a name (presets only?). Full list: `research/build-history.md`.
+  - PRD is v1.5; v1.6 rewrite owed (A2, B, C1/C4, D1/D2, F, G1–G3, §4.4–4.9, §5.3, §4.7). 2026-12-25 decisions are not in the PRD yet. Supabase/Netlify prices unverified.
 
 ## Tech stack (decided; see tech-stack.md for rationale)
 
