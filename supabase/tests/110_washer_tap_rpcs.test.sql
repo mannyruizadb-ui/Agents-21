@@ -4,7 +4,7 @@
 -- Matrix arrays: [owner, manager, lead, viewer, display, display-without-device, owner of B, anon].
 begin;
 \ir _fixtures.psql
-select plan(41);
+select plan(42);
 
 -- Napkins wash on the fixture formula (30 min); Mats have no formula (cycle time unknown).
 update public.wash_formulas set cycle_minutes = 30 where id = pg_temp.id('formula');
@@ -127,12 +127,16 @@ select is(pg_temp.qstate(1), array['in_progress', '1'], 'item A: one load left a
 select is((select array[(voided_at is not null)::text, voided_by::text, void_reason] from public.washer_cycles where id = pg_temp.cyc(102)),
   array['true', pg_temp.id('lead')::text, 'wrong washer'], 'the cycle is voided (never deleted) with who and why');
 select is(pg_temp.val_as('lead', $$select (public.undo_washer_load(pg_temp.cyc(102))).duplicate$$), 'true', 'undo again: idempotent');
-select is(pg_temp.val_as('manager', $$select (public.undo_washer_load(pg_temp.cyc(105))).queue_status$$),
+-- Security review 2026-12-31 (20261231173104): only the tap's own account, or the owner, undoes it.
+select is(array[pg_temp.run_as('manager', $$select public.undo_washer_load(pg_temp.cyc(105))$$),
+                pg_temp.run_as('lead', $$select public.undo_washer_load(pg_temp.cyc(103))$$)],
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED}', 'within 5 minutes, another account''s tap: NOT_AUTHORIZED (the manager on the owner''s, the lead on the manager''s)');
+select is(pg_temp.val_as('owner', $$select (public.undo_washer_load(pg_temp.cyc(105))).queue_status$$),
   'queued', 'undo of the only load of the rewash item puts it back in the queue');
 select is((select array[status::text, loads_started::text, coalesce(started_at::text, 'null')] from public.queue_items where id = pg_temp.q(3)),
   array['queued', '0', 'null'], 'rewash item: queued, 0 loads, started_at cleared');
 update public.washer_cycles set started_at = now() - interval '6 minutes', created_at = now() - interval '6 minutes' where id = pg_temp.cyc(103);
-select is(pg_temp.run_as('lead', $$select public.undo_washer_load(pg_temp.cyc(103))$$), 'OUT_OF_RANGE_TIMESTAMP', 'no undo 6 minutes after the tap was recorded (created_at; window 5 minutes)');
+select is(pg_temp.run_as('manager', $$select public.undo_washer_load(pg_temp.cyc(103))$$), 'OUT_OF_RANGE_TIMESTAMP', 'no undo 6 minutes after the tap was recorded (created_at; window 5 minutes), even by its author');
 select is((select coalesce(sum(loads_run), 0)::int from public.washroom_by_shift where plant_id = pg_temp.id('plantA')),
   (select count(*)::int from public.washer_cycles where plant_id = pg_temp.id('plantA') and voided_at is null),
   'voided loads leave every report');

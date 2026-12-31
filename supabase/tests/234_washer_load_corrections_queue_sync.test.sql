@@ -88,8 +88,7 @@ select is(pg_temp.val_as('owner', $$select count(*)::text from public.get_recent
 select is(pg_temp.val_as('manager', $$select fixable_until::text from public.get_recent_washer_loads(pg_temp.id('plantA')) where id = pg_temp.c(4)$$),
   (select ends_at from public.shift_instances where id = '91000000-0000-0000-0000-0000000014a1')::text,
   'someone else''s running-shift cycle: fixable until the shift ends');
-select is(pg_temp.val_as('manager', $$select coalesce(fixable_until::text, 'not listed') from public.get_recent_washer_loads(pg_temp.id('plantA')) where id = pg_temp.c(1)
-                                       union all select 'not listed' limit 1$$),
+select is(pg_temp.val_as('manager', $$select coalesce((select fixable_until::text from public.get_recent_washer_loads(pg_temp.id('plantA')) where id = pg_temp.c(1)), 'not listed')$$),
   'not listed', 'their own ended-shift cycle: not listed (option A''s 5 h window is gone)');
 select is(pg_temp.m2($$select public.void_washer_load(pg_temp.c(4), 'x')::text$$), 'NOT_AUTHORIZED',
   'manager2 cannot void their own tap of the running shift: not assigned to it');

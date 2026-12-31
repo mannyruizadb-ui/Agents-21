@@ -8,7 +8,7 @@
 -- display-without-device, owner of B, anon].
 begin;
 \ir _fixtures.psql
-select plan(36);
+select plan(49);
 
 -- Users: manager2 (plant A manager, assigned to the NEXT shift only), managerA2 (plant A2 manager).
 insert into auth.users (id, email) values
@@ -227,6 +227,89 @@ select is((select array_agg(p.parameter_name::text order by p.ordinal_position) 
             join information_schema.routines r on r.specific_name = p.specific_name
            where r.routine_schema = 'public' and r.routine_name = 'get_my_fix_shifts' and p.parameter_mode = 'OUT'),
   '{id,shift_id,starts_at,ends_at}', 'no names in the result');
+
+-- ══ Security review 2026-12-31 follow-ups ══════════════════════════════
+-- Users: b1 org-wide manager; b2 plant A manager (assigned) + org-wide manager (unassigned), then the
+-- assigned membership is revoked; b3 plant A manager (assigned), then demoted to lead.
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-0000000237b1', 'orgwide@a.test'),
+  ('aaaaaaaa-0000-0000-0000-0000000237b2', 'revoked@a.test'),
+  ('aaaaaaaa-0000-0000-0000-0000000237b3', 'demoted@a.test');
+insert into public.memberships (id, user_id, org_id, plant_id, role) values
+  ('a2370000-0000-0000-0000-0000000000b1', 'aaaaaaaa-0000-0000-0000-0000000237b1', pg_temp.id('orgA'), null, 'manager'),
+  ('a2370000-0000-0000-0000-0000000000b2', 'aaaaaaaa-0000-0000-0000-0000000237b2', pg_temp.id('orgA'), pg_temp.id('plantA'), 'manager'),
+  ('a2370000-0000-0000-0000-0000000000b4', 'aaaaaaaa-0000-0000-0000-0000000237b2', pg_temp.id('orgA'), null, 'manager'),
+  ('a2370000-0000-0000-0000-0000000000b3', 'aaaaaaaa-0000-0000-0000-0000000237b3', pg_temp.id('orgA'), pg_temp.id('plantA'), 'manager');
+insert into public.manager_shift_assignments (org_id, plant_id, membership_id, shift_id)
+select pg_temp.id('orgA'), pg_temp.id('plantA'), m.id, '90000000-0000-0000-0000-000000237a11'::uuid
+  from (values ('a2370000-0000-0000-0000-0000000000b1'::uuid), ('a2370000-0000-0000-0000-0000000000b2'::uuid), ('a2370000-0000-0000-0000-0000000000b3'::uuid)) m(id);
+insert into public.washer_cycles (org_id, plant_id, area_id, machine_id, wash_group_id, started_at, source, entered_by, client_id)
+select pg_temp.id('orgA'), pg_temp.id('plantA'), '30000000-0000-0000-0000-000000237a01', '60000000-0000-0000-0000-000000237a01', pg_temp.id('gMat'),
+       now() - make_interval(mins => 15 - n), 'manual', pg_temp.id('lead'), pg_temp.c(n)
+  from generate_series(6, 9) n;
+-- (a) org-wide manager membership, assigned
+select is(array[pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b1', $$select ((public.void_washer_load(pg_temp.w(6), 'x')).voided_at is not null)::text$$),
+                pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b1', $$select string_agg(id::text, ',') from public.get_my_fix_shifts('30000000-0000-0000-0000-000000237a01')$$)],
+  array['true', pg_temp.i('a11')::text], '(a) an org-wide manager membership, assigned: fixes plant A''s running shift; get_my_fix_shifts returns it');
+-- (b) the assigned membership revoked, another active manager membership left
+update public.memberships set revoked_at = now() where id = 'a2370000-0000-0000-0000-0000000000b2';
+select is(array[pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b2', $$select public.void_washer_load(pg_temp.w(7), 'x')::text$$),
+                pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b2', $$select count(*)::text from public.get_my_fix_shifts('30000000-0000-0000-0000-000000237a01')$$)],
+  '{NOT_AUTHORIZED,0}', '(b) assignment''s membership revoked (an unassigned org-wide manager membership remains): NOT_AUTHORIZED, nothing to fix');
+-- (c) demoted to lead, assignment still active
+update public.memberships set role = 'lead' where id = 'a2370000-0000-0000-0000-0000000000b3';
+select is(array[pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b3', $$select public.void_washer_load(pg_temp.w(7), 'x')::text$$),
+                pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b3', $$select count(*)::text from public.get_my_fix_shifts('30000000-0000-0000-0000-000000237a01')$$),
+                (select active::text from public.manager_shift_assignments where membership_id = 'a2370000-0000-0000-0000-0000000000b3')],
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED,true}', '(c) membership demoted to lead with its assignment still active: NOT_AUTHORIZED');
+-- The helper is internal (no client EXECUTE): call it as postgres with the demoted user's claims.
+select set_config('request.jwt.claims', '{"sub": "aaaaaaaa-0000-0000-0000-0000000237b3", "role": "authenticated"}', true);
+select is(app.manager_fix_until(pg_temp.i('a11'), '30000000-0000-0000-0000-000000237a01'), null,
+  '(c) ... and the helper itself ignores the non-manager membership');
+select set_config('request.jwt.claims', '', true);
+-- (d) skipped instance during its hours
+insert into public.areas (id, org_id, plant_id, name, kind) values
+  ('30000000-0000-0000-0000-000000237f04', pg_temp.id('orgA'), pg_temp.id('plantA'), 'Finishing 4', 'finishing');
+insert into public.shifts (id, org_id, plant_id, area_id, name, start_local, end_local, days_of_week, active) values
+  ('90000000-0000-0000-0000-000000237f41', pg_temp.id('orgA'), pg_temp.id('plantA'), '30000000-0000-0000-0000-000000237f04', 'Run', '00:00', '01:00', '{0}', false);
+delete from public.shift_instances where area_id = '30000000-0000-0000-0000-000000237f04';
+insert into public.shift_instances (id, org_id, plant_id, area_id, shift_id, business_date, starts_at, ends_at) values
+  (pg_temp.i('f41'), pg_temp.id('orgA'), pg_temp.id('plantA'), '30000000-0000-0000-0000-000000237f04', '90000000-0000-0000-0000-000000237f41', '2000-01-01',
+   now() - interval '2 hours', now() + interval '6 hours');
+select pg_temp.assign(pg_temp.i('f41'));
+insert into fx values ('skip', pg_temp.fg('owner', '30000000-0000-0000-0000-000000237f04', '30 minutes'));
+select is((select shift_instance_id from public.finished_goods_entries where id = (select id from fx where k = 'skip')), pg_temp.i('f41'),
+  '(d) fixture: an entry of the F4 running instance');
+update public.shift_instances set skipped_at = now() where id = pg_temp.i('f41');
+select is(array[pg_temp.vfg('manager', 'skip'),
+                pg_temp.val_as('manager', $$select count(*)::text from public.get_my_fix_shifts('30000000-0000-0000-0000-000000237f04')$$),
+                pg_temp.val_as('owner', $$select count(*)::text from public.get_my_fix_shifts('30000000-0000-0000-0000-000000237f04')$$)],
+  '{NOT_AUTHORIZED,0,0}', '(d) instance skipped during its hours: not fixable by the assigned manager, not in get_my_fix_shifts');
+-- (e) only the exact reason 'undo' is the Undo
+insert into fx values ('next_mgr3', pg_temp.fg('manager', '30000000-0000-0000-0000-000000237f02', '0', 'next'));
+select is(array[pg_temp.vfg('manager', 'next_mgr3', 'UNDO'), pg_temp.vfg('manager', 'next_mgr3', ' undo'), pg_temp.vfg('manager', 'next_mgr3', 'undo ')],
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED}', '(e) ''UNDO'', '' undo'' and ''undo '' are not the Undo: NOT_AUTHORIZED for a next-shift entry');
+select is(pg_temp.vfg('manager', 'next_mgr3', 'undo'), '1', '(e) ... the exact ''undo'' is');
+-- (f) assigned to a shift of another area of the same plant
+select pg_temp.as_service($$insert into public.manager_shift_assignments (org_id, plant_id, membership_id, shift_id)
+                            select pg_temp.id('orgA'), pg_temp.id('plantA'), m.id, '90000000-0000-0000-0000-000000237f11'
+                              from public.memberships m where m.user_id = 'aaaaaaaa-0000-0000-0000-0000000237a2'$$);
+select is(array[pg_temp.m2($$select public.void_washer_load(pg_temp.w(8), 'x')::text$$),
+                pg_temp.m2($$select count(*)::text from public.get_my_fix_shifts('30000000-0000-0000-0000-000000237a01')$$),
+                pg_temp.m2($$select (public.void_finished_goods((select id from fx where k = 'run_mgr2'), 'typo')).voided_at is not null$$)],
+  '{NOT_AUTHORIZED,0,true}', '(f) manager2 assigned to finishing''s running shift: NOT_AUTHORIZED on the washroom''s (same plant, same hours); fixes finishing');
+-- (g) washers have no 'undo' exception; undo_washer_load is the tap author's (or the owner's)
+select is(pg_temp.m2($$select public.void_washer_load(pg_temp.w(3), 'undo')::text$$), 'NOT_AUTHORIZED',
+  '(g) void_washer_load with ''undo'' by the tap''s author while unassigned: NOT_AUTHORIZED');
+select is(array[pg_temp.run_as('manager', $$select public.undo_washer_load(pg_temp.w(3))$$),
+                pg_temp.run_as('lead', $$select public.undo_washer_load(pg_temp.w(3))$$),
+                pg_temp.v('aaaaaaaa-0000-0000-0000-0000000237b1', $$select public.undo_washer_load(pg_temp.w(3))::text$$)],
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED}', '(g) undo_washer_load of manager2''s tap (recorded just now) by any other account: NOT_AUTHORIZED, assigned or not');
+select is(array[pg_temp.m2($$select ((public.undo_washer_load(pg_temp.w(3))).voided_at is not null)::text$$),
+                pg_temp.run_as('manager', $$select public.undo_washer_load(pg_temp.w(3))$$)],
+  '{true,NOT_AUTHORIZED}', '(g) its author undoes it within 5 minutes; afterwards another account still gets NOT_AUTHORIZED, not "already voided"');
+select is(pg_temp.val_as('owner', $$select (public.undo_washer_load(pg_temp.w(9))).voided_at is not null$$), 'true',
+  '(g) the owner undoes the lead''s tap within 5 minutes');
 
 -- ══ Helpers ═════════════════════════════════════════════════════════════
 select ok(not has_function_privilege('authenticated', 'app.caller_assigned_to_shift(uuid, uuid)', 'execute')
