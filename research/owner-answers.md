@@ -208,3 +208,4 @@ Answers typed in chat (some by voice dictation; wording kept as typed). None of 
 
 - **Washer-load fixes:** "Lock washers too". Same rule as finished goods: a manager fixes only the shift they're on, while it's running. This replaces option A's 5 hours after the shift.
 - **Managers with no shift ticked in People:** "Block until set". A manager can fix only the running shift of a shift they're assigned to in People. With no assignment they can't fix anything, and those fixes go to the owner. On 12-31 only 1 of 3 managers had a shift ticked, so the owner needs to tick the other managers' shifts before this goes live.
+- **Finished-goods Undo:** "Keep Undo". A person can still Undo their own entry within 2 minutes of saving it, even outside their shift. Every other fix is locked to their own running shift.
