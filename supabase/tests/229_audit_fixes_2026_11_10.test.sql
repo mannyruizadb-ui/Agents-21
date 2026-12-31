@@ -1,7 +1,8 @@
 -- Audit fixes 2026-11-10 + owner decisions of the same day:
 --   1. a late offline estimate no longer double-counts loads (app.sync_estimate_queue_item, 20261110104601)
 --   2. whole loads = ceil(round(loads, 2)), as the app (app.queue_loads_needed, 20261110104559)
---   3. managers enter / void finished goods only in the current or next shift (20261110104603)
+--   3. managers enter finished goods only in the current or next shift (20261110104603); voids since
+--      2026-12-26 only in the running shift they are assigned to (20261231171408)
 --   4. the entry-PIN RPCs are service_role only (20261110104605)
 --   5. load-out comments say pieces (20261110104608)
 --   7. one "loads left" rule: current_soil_estimates.loads_left; get_wash_group_pace counts starts (20261110105124)
@@ -178,10 +179,13 @@ select set_config('test.cur', (select id::text from public.finished_goods_entrie
 select set_config('test.nxt', (select id::text from public.finished_goods_entries where shift_instance_id = '91000000-0000-0000-0000-0000000f0003' limit 1), true);
 select set_config('test.gap', (select id::text from public.finished_goods_entries where area_id = '30000000-0000-0000-0000-0000000000f3' limit 1), true);
 select set_config('test.old', (select id::text from public.finished_goods_entries where client_id = 'fb000000-0000-0000-0000-000000000001'), true);
+-- Owner 2026-12-26 (20261231171408): voids only in the running shift the manager is assigned to; the
+-- next shift and the off-shift gap are entry-only for managers now (fixes: 237_manager_fix_own_shift).
+select pg_temp.assign('91000000-0000-0000-0000-0000000f0002');
 select is(array[pg_temp.run_as('manager', $$select public.void_finished_goods(current_setting('test.cur')::uuid, 'typo')$$),
                 pg_temp.run_as('manager', $$select public.void_finished_goods(current_setting('test.nxt')::uuid, 'typo')$$),
                 pg_temp.run_as('manager', $$select public.void_finished_goods(current_setting('test.gap')::uuid, 'typo')$$)],
-  '{1,1,1}', 'manager voids entries of the current shift, the next shift and the current off-shift gap');
+  '{1,NOT_AUTHORIZED,NOT_AUTHORIZED}', 'manager (assigned to the running shift) voids its entries; next-shift and off-shift-gap entries are owner-only (2026-12-26)');
 select is(pg_temp.run_as('manager', $$select public.void_finished_goods(current_setting('test.old')::uuid, 'typo')$$),
   'NOT_AUTHORIZED', 'manager cannot void an entry of a past shift');
 select is(array[pg_temp.run_as('owner', $$select public.void_finished_goods(current_setting('test.old')::uuid, 'typo')$$),

@@ -307,3 +307,28 @@ create function pg_temp.far_monday() returns date language sql stable as $$
   select (date_trunc('week', now() at time zone 'America/New_York'))::date + 7 * 208;
 $$;
 grant execute on function pg_temp.recent_monday(), pg_temp.rd(int, text), pg_temp.far_monday() to authenticated, anon;
+
+-- pg_temp.assign(shift instance, user = 'manager'): assigns that user's manager membership in the
+-- instance's plant (or org-wide) to the instance's shift (manager_shift_assignments, active). Owner
+-- 2026-12-26: a manager fixes finished goods and washer loads only in a RUNNING shift they are assigned
+-- to. Idempotent (re-activates). Returns the assignment id.
+create function pg_temp.assign(p_si uuid, p_user text default 'manager') returns uuid language plpgsql as $$
+declare
+  v_id uuid;
+begin
+  insert into public.manager_shift_assignments (org_id, plant_id, membership_id, shift_id, active)
+  select si.org_id, si.plant_id, m.id, si.shift_id, true
+    from public.shift_instances si
+    join public.memberships m on m.user_id = pg_temp.id(p_user) and m.role = 'manager' and m.revoked_at is null
+                              and m.org_id = si.org_id and (m.plant_id is null or m.plant_id = si.plant_id)
+   where si.id = p_si
+   order by m.created_at
+   limit 1
+  on conflict (membership_id, shift_id) do update set active = true
+  returning id into v_id;
+  if v_id is null then
+    raise exception 'fixture assign: no manager membership of % for shift instance %', p_user, p_si;
+  end if;
+  return v_id;
+end;
+$$;
