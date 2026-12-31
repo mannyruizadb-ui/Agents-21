@@ -8,7 +8,8 @@ import type { AlertMembership } from './alertRecipients';
 // Owner-only manager settings on the People screen (owner 2026-11-06):
 //  - "Can enter load-out" (memberships.can_enter_load_out; owner-only memberships UPDATE);
 //  - which shifts this manager usually works (manager_shift_assignments; owner-only writes). The
-//    "manager on duty" for tasks, route loading and alarms follows this schedule.
+//    "manager on duty" for tasks, route loading and alarms follows this schedule, and a manager may
+//    fix washer loads and finished goods only on a running shift ticked here (2026-12-31).
 // Schedule data only: nothing here counts or reports anything per person.
 
 import type { Assignment, ShiftOption } from './useManagerSchedule';
@@ -160,6 +161,11 @@ export function ManagerSettings({
               <strong>{t('people.shiftsLabel')}</strong>
             </legend>
             <MoreInfo>{t('people.shiftsHint')}</MoreInfo>
+            {/* Owner 2026-12-26/31: a manager fixes entries only on a shift ticked here. */}
+            {!assignments.some(
+              (x) =>
+                x.membership_id === m.id && x.active && shifts.some((s) => s.id === x.shift_id),
+            ) && <p className="notice">{t('people.noShiftSet')}</p>}
             {groupShifts(shifts).map((g) => {
               const state = groupState(
                 assignments,

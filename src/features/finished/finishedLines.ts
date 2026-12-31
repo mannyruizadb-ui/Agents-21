@@ -71,3 +71,18 @@ export function mergeLines(
   }
   return lines.sort((a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt));
 }
+
+/**
+ * May the caller take saved lines of the shown shift off with a reason? The owner always; a manager
+ * only when the shown shift is running and is one of theirs (get_my_fix_shifts, owner 2026-12-26/31:
+ * "only fix their own shift", locked at shift end). The server re-checks every void.
+ */
+export function canVoidShownShift(
+  isOwner: boolean,
+  data: Pick<FgShiftData, 'is_current' | 'shift'> | null | undefined,
+  fixShiftIds: readonly { id: string }[] | undefined,
+): boolean {
+  if (isOwner) return true;
+  const id = data?.is_current ? data.shift?.id : undefined;
+  return !!id && (fixShiftIds ?? []).some((f) => f.id === id);
+}

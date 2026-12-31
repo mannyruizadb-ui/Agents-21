@@ -18,6 +18,7 @@ import {
   canRemove,
   defaultChoice,
   fixErrorKey,
+  inAnyShift,
   managerTimeChoices,
   ownerTimeOk,
   ownerWindowStart,
@@ -46,10 +47,11 @@ import './washerfix.css';
 
 // Fix a washer load (owner 2026-12-25; owner + managers): remove a load tapped by mistake, or add
 // one that was never tapped. No PIN: the signed-in account (shared plant iPad included) is the
-// attribution, and no name is ever shown (L7). Managers: loads of the running washroom shift, plus
-// their own of a shift that ended in the last 5 hours; the owner: the last 30 days. The server
-// decides; this screen only offers what it would accept. Online only: a correction is never stored
-// on the phone.
+// attribution, and no name is ever shown (L7). Managers (owner 2026-12-26/31, "Lock washers too"):
+// only loads of a washroom shift that is running now and that they are set to in People
+// (get_my_fix_shifts), whoever tapped them; locked at shift end. A manager with no such shift is
+// told the owner fixes it. The owner: the last 30 days. The server decides; this screen only offers
+// what it would accept. Online only: a correction is never stored on the phone.
 //
 // Links in: ?washer=<machine id> filters the list; ?add=1 opens "Add a missed load"; with it,
 // &at=<ISO time> preselects the start time and &tap=<client id> hides that tap's alarm once added.
@@ -232,11 +234,14 @@ function AddForm({
       </div>
     );
   }
-  if (!isOwner && allChoices.length === 0) {
+  // A manager with no running shift of their own, or a missed tap from outside it: the owner's.
+  const tapOutside = !isOwner && initialAt !== null && !inAnyShift(shifts.data ?? [], initialAt);
+  if (!isOwner && (allChoices.length === 0 || tapOutside)) {
     return (
       <div className="wf-form">
         <p className="notice">
-          <IconWarning /> {t('washerFix.noShift')}
+          <IconWarning />{' '}
+          {allChoices.length === 0 ? t('washerFix.notOnShift') : t('washerFix.tapNotInShift')}
         </p>
         <button type="button" className="secondary" onClick={onCancel}>
           {t('common.cancel')}
@@ -346,24 +351,18 @@ function AddForm({
             onChange={(e) => setTime(Number(e.target.value))}
             aria-describedby="wf-time-hint"
           >
-            {perShift.map(({ shift, times }) => {
-              const running = Date.parse(shift.ends_at) > openedAt;
-              const label = running
-                ? t('washerFix.shiftRunning', { from: clock(shift.starts_at, openedAt) })
-                : t('washerFix.shiftEnded', {
-                    from: clock(shift.starts_at, openedAt),
-                    to: clock(shift.ends_at, openedAt),
-                  });
-              return (
-                <optgroup key={shift.id} label={label}>
-                  {times.map((c) => (
-                    <option key={c} value={c}>
-                      {clock(c, openedAt)}
-                    </option>
-                  ))}
-                </optgroup>
-              );
-            })}
+            {perShift.map(({ shift, times }) => (
+              <optgroup
+                key={shift.id}
+                label={t('washerFix.shiftRunning', { from: clock(shift.starts_at, openedAt) })}
+              >
+                {times.map((c) => (
+                  <option key={c} value={c}>
+                    {clock(c, openedAt)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         )}
         <p id="wf-time-hint" className="hint">
@@ -524,6 +523,9 @@ export function WasherFixPage() {
   const atParam = Date.parse(params.get('at') ?? '');
   const tapId = params.get('tap');
   const loads = useRecentWasherLoads(canFix ? plantId : undefined, machineId);
+  // Same query (and cache) as the add form's: is this manager on a running shift of their own?
+  const fixShifts = useFixShifts(canFix && !isOwner ? washroom?.id : undefined);
+  const managerLocked = !isOwner && fixShifts.isSuccess && fixShifts.data.length === 0;
   const [adding, setAdding] = useState(params.get('add') === '1');
   const [removing, setRemoving] = useState<string | null>(null);
   const [msg, setMsg] = useState<Msg>(null);
@@ -574,7 +576,12 @@ export function WasherFixPage() {
       <div role="status" aria-live="polite">
         {msg && <p className={msg.ok ? 'notice' : 'error'}>{msg.text}</p>}
       </div>
-      {!adding && (
+      {managerLocked && (
+        <p className="notice">
+          <IconWarning /> {t('washerFix.notOnShift')}
+        </p>
+      )}
+      {!adding && !managerLocked && (
         <button
           type="button"
           className="wf-add-button"
@@ -587,7 +594,7 @@ export function WasherFixPage() {
           + {t('washerFix.addButton')}
         </button>
       )}
-      {adding && plantId && (
+      {adding && !managerLocked && plantId && (
         <AddForm
           plantId={plantId}
           areaId={washroom.id}
@@ -658,7 +665,6 @@ export function WasherFixPage() {
           ))}
         </ul>
       )}
-      {!isOwner && <p className="hint">{t('washerFix.othersHidden')}</p>}
     </main>
   );
 }

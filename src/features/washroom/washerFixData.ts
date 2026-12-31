@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import type { Database } from '../../types/database';
 import { unwrap } from './rpcError';
-import { CORRECTION_HOURS, type ShiftSpan } from './washerFix';
+import type { ShiftSpan } from './washerFix';
 
 // Data for "Fix a washer load" (owner 2026-12-25). Server state only in TanStack Query.
 
@@ -50,28 +50,17 @@ export function useRecentWasherLoads(plantId: string | undefined, machineId: str
 }
 
 /**
- * Washroom shift instances running now or ended in the last 5 h: where a manager may add a load.
- * The server re-checks (app.manager_fix_until).
+ * The shift instances of this area the caller may fix right now (get_my_fix_shifts, 2026-12-31):
+ * for a manager, the running instance(s) whose shift they are set to in People; for the owner, every
+ * running one. Empty = this manager fixes nothing here now (the owner does). Area-agnostic: the
+ * washer fix screen and finished goods both use it. The server re-checks on every save.
  */
 export function useFixShifts(areaId: string | undefined) {
   return useQuery({
     queryKey: fixKeys.shifts(areaId ?? ''),
     enabled: !!areaId,
-    queryFn: async (): Promise<ShiftSpan[]> => {
-      const now = Date.now();
-      const rows: ShiftSpan[] =
-        unwrap(
-          await supabase
-            .from('shift_instances')
-            .select('id, starts_at, ends_at')
-            .eq('area_id', areaId ?? '')
-            .is('skipped_at', null)
-            .lte('starts_at', new Date(now).toISOString())
-            .gt('ends_at', new Date(now - CORRECTION_HOURS * 3_600_000).toISOString())
-            .order('starts_at', { ascending: false }),
-        ) ?? [];
-      return rows;
-    },
+    queryFn: async (): Promise<ShiftSpan[]> =>
+      unwrap(await supabase.rpc('get_my_fix_shifts', { p_area_id: areaId ?? '' })) ?? [],
     refetchInterval: 60_000,
   });
 }

@@ -4,6 +4,7 @@ import {
   defaultChoice,
   fixableShifts,
   fixErrorKey,
+  inAnyShift,
   managerTimeChoices,
   ownerTimeOk,
   pickedQueueItem,
@@ -23,44 +24,52 @@ const shift = (id: string, startMs: number, endMs: number): ShiftSpan => ({
   ends_at: iso(endMs),
 });
 
-describe('manager time window', () => {
+describe('manager time window (own running shift only, 2026-12-31)', () => {
   const running = shift('run', NOW - 2 * H, NOW + 6 * H);
   const endedRecently = shift('prev', NOW - 10 * H, NOW - 2 * H);
   const endedLongAgo = shift('old', NOW - 20 * H, NOW - 6 * H);
   const future = shift('next', NOW + 6 * H, NOW + 14 * H);
 
-  it('keeps the running shift and shifts that ended in the last 5 hours, newest first', () => {
+  it('keeps only a running shift: an ended one is locked, even minutes after its end', () => {
     const ids = fixableShifts([endedLongAgo, endedRecently, future, running], NOW).map((s) => s.id);
-    expect(ids).toEqual(['run', 'prev']);
+    expect(ids).toEqual(['run']);
+    const justEnded = shift('just', NOW - 8 * H, NOW - M);
+    expect(fixableShifts([justEnded], NOW)).toEqual([]);
   });
 
-  it('drops a shift whose 5 hours are nearly up (a minute of margin)', () => {
-    const edge = shift('edge', NOW - 13 * H, NOW - 5 * H + 30_000);
+  it('drops a running shift in its last minute (a minute of margin)', () => {
+    const edge = shift('edge', NOW - 8 * H, NOW + 30_000);
     expect(fixableShifts([edge], NOW)).toEqual([]);
   });
 
-  it('offers nothing when no shift qualifies', () => {
-    expect(managerTimeChoices([endedLongAgo, future], NOW)).toEqual([]);
+  it('offers nothing when no shift is running (no assignment = empty list from the server)', () => {
+    expect(managerTimeChoices([endedRecently, endedLongAgo, future], NOW)).toEqual([]);
+    expect(managerTimeChoices([], NOW)).toEqual([]);
   });
 
-  it('starts the running shift at now and steps back every 5 minutes inside the shift', () => {
+  it('runs from now back to the shift start, every 5 minutes', () => {
     const times = managerTimeChoices([running], NOW)[0]?.times ?? [];
     expect(times.slice(0, 3)).toEqual([
       Date.parse('2026-12-25T12:02:00Z'),
       Date.parse('2026-12-25T12:00:00Z'),
       Date.parse('2026-12-25T11:55:00Z'),
     ]);
-    expect(Math.min(...times)).toBeGreaterThan(Date.parse(running.starts_at));
+    const start = Date.parse(running.starts_at);
+    expect(Math.min(...times)).toBeGreaterThan(start);
+    expect(Math.min(...times)).toBeLessThanOrEqual(start + 5 * M);
     expect(times.every((t) => t <= NOW)).toBe(true);
   });
 
-  it('keeps an ended shift strictly inside its start and end (no gap, no end minute)', () => {
-    const choices = managerTimeChoices([running, endedRecently], NOW);
-    const prev = choices.find((c) => c.shift.id === 'prev')?.times ?? [];
-    expect(prev.length).toBeGreaterThan(0);
-    const start = Date.parse(endedRecently.starts_at);
-    const end = Date.parse(endedRecently.ends_at);
-    expect(prev.every((t) => t > start && t < end)).toBe(true);
+  it('offers nothing in the first minute of a shift (the margin)', () => {
+    const fresh = shift('fresh', NOW - 30_000, NOW + 8 * H);
+    expect(managerTimeChoices([fresh], NOW)).toEqual([]);
+  });
+
+  it('tells whether a missed tap falls inside the shifts', () => {
+    expect(inAnyShift([running], NOW - H)).toBe(true);
+    expect(inAnyShift([running], NOW - 3 * H)).toBe(false);
+    expect(inAnyShift([running], Date.parse(running.ends_at))).toBe(false);
+    expect(inAnyShift([], NOW)).toBe(false);
   });
 
   it('defaults to about 10 minutes ago, or to the missed tap', () => {
@@ -83,12 +92,19 @@ describe('owner time window', () => {
 });
 
 describe('fixErrorKey', () => {
-  it('maps a manager refusal to "tell the owner"', () => {
-    expect(fixErrorKey('add', 'OUT_OF_RANGE_TIMESTAMP', 'started_at: …', false)).toBe(
-      'washerFix.errors.outOfRange',
+  it('maps a manager refusal outside their own running shift to "tell the owner"', () => {
+    // 2026-12-31: add and remove both refuse with NOT_AUTHORIZED.
+    expect(fixErrorKey('add', 'NOT_AUTHORIZED', null, false)).toBe(
+      'washerFix.errors.notAuthorized',
     );
     expect(fixErrorKey('remove', 'NOT_AUTHORIZED', null, false)).toBe(
       'washerFix.errors.notAuthorized',
+    );
+  });
+
+  it('maps a future or too-old time for a manager to "pick another time"', () => {
+    expect(fixErrorKey('add', 'OUT_OF_RANGE_TIMESTAMP', 'started_at: …', false)).toBe(
+      'washerFix.errors.outOfRange',
     );
   });
 
