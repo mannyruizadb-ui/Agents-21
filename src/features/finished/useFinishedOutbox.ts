@@ -33,6 +33,12 @@ import { enteredAtParam } from '../deliveries/deliveryMath';
 /** Undo / void reasons sent to void_finished_goods (stable words, never shown raw). */
 export type VoidReason = 'undo' | 'wrong_item' | 'wrong_number' | 'duplicate';
 
+/**
+ * How a void ended. 'notAuthorized': the server refused (2026-12-31: a manager fixes only their own
+ * running shift, as set in People; anything else is the owner's), so trying again won't help.
+ */
+export type VoidOutcome = 'ok' | 'failed' | 'notAuthorized';
+
 function apiFor(userId: string): FinishedApi {
   return {
     shouldContinue: () => isSignedInAs(userId),
@@ -187,14 +193,15 @@ export function useFinishedOutbox(userId: string) {
 
   /** Voids a saved line (server) with a reason; marks it voided on this device. */
   const voidLine = useCallback(
-    async (id: string, reason: VoidReason): Promise<boolean> => {
+    async (id: string, reason: VoidReason): Promise<VoidOutcome> => {
       try {
         const res = await supabase.rpc('void_finished_goods', { p_id: id, p_reason: reason });
-        if (res.error) return false;
+        if (res.error)
+          return appErrorCode(res.error) === 'NOT_AUTHORIZED' ? 'notAuthorized' : 'failed';
         markSavedVoided(userStore(userId), id, res.data?.voided_at ?? new Date().toISOString());
-        return true;
+        return 'ok';
       } catch {
-        return false; // network: the line stays; the person can try again
+        return 'failed'; // network: the line stays; the person can try again
       } finally {
         refresh(userId);
         void qc.invalidateQueries({ queryKey: finishedKeys.all });
@@ -220,7 +227,7 @@ export function useFinishedOutbox(userId: string) {
       const saved = readSavedFinished(store).find((x) => x.clientId === clientId);
       if (!saved) return 'failed';
       if (saved.voidedAt) return 'voided';
-      return (await voidLine(saved.id, 'undo')) ? 'voided' : 'failed';
+      return (await voidLine(saved.id, 'undo')) === 'ok' ? 'voided' : 'failed';
     },
     [userId, voidLine],
   );

@@ -1,8 +1,9 @@
 -- Owner 2026-12-25 (D), 20261225193051_add_washer_load_corrections: washer tap corrections by managers
 -- and the owner, WITHOUT name + PIN (entry PINs removed 2026-11-07): the signed-in account is the
 -- attribution. add_missed_washer_load (source manual_correction), void_washer_load (void + re-enter) and
--- the list get_recent_washer_loads. Owner: 30 days. Manager: the running shift, or their own loads of a
--- shift that ended within 5 h (option A; more in 234). Voided loads leave every total. No oracle, no
+-- the list get_recent_washer_loads. Owner: 30 days. Manager (owner 2026-12-26, "Lock washers too";
+-- 20261231171408): only the running shift they are assigned to, whoever tapped; locked at shift end
+-- (more in 234 and 237). Voided loads leave every total. No oracle, no
 -- names. L2: queue fields in correction / undo / replay results are hidden from non-owners unless visible.
 -- Matrix arrays: [owner, manager, lead, viewer, display, display-without-device, owner of B, anon].
 begin;
@@ -33,6 +34,8 @@ create function pg_temp.w(n int) returns uuid language sql stable security defin
   select id from public.washer_cycles where client_id = pg_temp.cid(n);
 $$;
 grant execute on function pg_temp.si(text), pg_temp.cid(int), pg_temp.w(int) to authenticated, anon;
+-- The manager is assigned to the running and the recent shift (2026-12-26: assigned + running only).
+select pg_temp.assign(pg_temp.si('cur')), pg_temp.assign(pg_temp.si('recent'));
 insert into public.machines (id, org_id, plant_id, area_id, name, kind) values
   ('60000000-0000-0000-0000-0000000011d1', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), 'Dryer 1', 'dryer'),
   ('60000000-0000-0000-0000-0000000011b1', pg_temp.id('orgB'), pg_temp.id('plantB'), pg_temp.id('washB'), 'Washer B', 'washer');
@@ -57,16 +60,20 @@ select is(pg_temp.val_as('owner', $$select (public.add_missed_washer_load(pg_tem
   'true', 'idempotent on client_id');
 select is(pg_temp.run_as('manager', $$select public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gNapkin'), now() - interval '30 minutes', true, pg_temp.cid(1))$$),
   'VALIDATION_FAILED', 'someone else''s client_id is not replayed to a manager');
-select is(pg_temp.val_as('manager', $$select (public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '3 hours', false, pg_temp.cid(2))).shift_instance_id::text$$),
-  pg_temp.si('recent')::text, 'a manager adds a load to the shift that ended 1 hour ago');
+select is(pg_temp.run_as('manager', $$select public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '3 hours', false, pg_temp.cid(2))$$),
+  'NOT_AUTHORIZED', 'a manager assigned to the shift that ended 1 hour ago can no longer add to it (locked at shift end)');
+-- Their own load of that shift, as option A (20261225193051) allowed them to add it.
+select pg_temp.as_service($$insert into public.washer_cycles (org_id, plant_id, area_id, machine_id, wash_group_id, started_at, source, entered_by, client_id)
+  values (pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '3 hours',
+          'manual_correction', pg_temp.id('manager'), pg_temp.cid(2))$$);
 select is(pg_temp.val_as('manager', $$select (public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '20 minutes', false, pg_temp.cid(3))).shift_instance_id::text$$),
   pg_temp.si('cur')::text, 'a manager adds a load to the running shift');
 select is(array[
   pg_temp.run_as('manager', $$select public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '12 hours', false, gen_random_uuid())$$),
   pg_temp.run_as('manager', $$select public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '9 hours 30 minutes', false, gen_random_uuid())$$),
   pg_temp.run_as('manager', $$select public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '3 days', false, gen_random_uuid())$$)],
-  '{OUT_OF_RANGE_TIMESTAMP,OUT_OF_RANGE_TIMESTAMP,OUT_OF_RANGE_TIMESTAMP}',
-  'a manager cannot add to a shift that ended over 5 hours ago, off-shift, or days back');
+  '{NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED}',
+  'a manager cannot add to an ended shift, off-shift, or days back: NOT_AUTHORIZED (owner-only)');
 select is(pg_temp.val_as('owner', $$select (public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '12 hours', false, pg_temp.cid(4))).shift_instance_id::text$$),
   pg_temp.si('old')::text, 'the owner adds to an older shift');
 select is(pg_temp.val_as('owner', $$select coalesce((public.add_missed_washer_load(pg_temp.id('machine'), pg_temp.id('gMat'), now() - interval '9 hours 30 minutes', false, pg_temp.cid(5))).shift_instance_id::text, 'off-shift')$$),
@@ -105,7 +112,7 @@ select is(array[
   pg_temp.run_as('manager', $$select public.void_washer_load(gen_random_uuid(), 'x')$$),
   pg_temp.run_as('ownerB', $$select public.void_washer_load(pg_temp.w(6), 'x')$$)],
   '{NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED}',
-  'a manager: a shift that ended over 5 hours ago, off-shift, a missing id and another tenant are one error');
+  'a manager: an ended shift, off-shift, a missing id and another tenant are one error');
 select is(array[
   pg_temp.run_as('manager', $$select public.void_washer_load(pg_temp.w(6), '   ')$$),
   pg_temp.run_as('owner', $$select public.void_washer_load(pg_temp.w(7), 'import')$$)],
@@ -117,8 +124,9 @@ select is((select row(void_reason, voided_by)::text from public.washer_cycles wh
   (select row('wrong washer', pg_temp.id('manager'))::text), 'reason and the account stored');
 select is(pg_temp.val_as('manager', $$select (public.void_washer_load(pg_temp.w(6), 'again')).duplicate::text$$),
   'true', 'already voided: duplicate (no second update)');
-select is(pg_temp.val_as('manager', $$select ((r).voided_at is not null)::text from (select public.void_washer_load(pg_temp.w(2), 'not run') r) x$$),
-  'true', 'a manager voids their own added load of the shift that ended 1 hour ago');
+select is(array[pg_temp.run_as('manager', $$select public.void_washer_load(pg_temp.w(2), 'not run')$$),
+                pg_temp.val_as('owner', $$select ((r).voided_at is not null)::text from (select public.void_washer_load(pg_temp.w(2), 'not run') r) x$$)],
+  '{NOT_AUTHORIZED,true}', 'their own load of the shift that ended 1 hour ago: NOT_AUTHORIZED for the manager (no 5 h window); the owner voids it');
 select is(pg_temp.val_as('owner', $$select ((r).voided_at is not null)::text from (select public.void_washer_load(pg_temp.w(4), 'dup') r) x$$),
   'true', 'the owner voids a load of an older shift');
 select is(pg_temp.run_as('manager', $$select public.void_washer_load(pg_temp.w(4), 'x')$$), 'NOT_AUTHORIZED',
@@ -136,15 +144,15 @@ select is(pg_temp.as_service($$update public.washer_cycles set voided_at = now()
 
 -- ══ get_recent_washer_loads ═════════════════════════════════════════════
 select is(pg_temp.reads($$select * from public.get_recent_washer_loads(pg_temp.id('plantA'))$$),
-  '{7,5,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,42501}',
-  'matrix: the owner sees 30 days; a manager the running shift and their own loads of the one that ended within 5 h; others NOT_AUTHORIZED');
+  '{7,4,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,NOT_AUTHORIZED,42501}',
+  'matrix: the owner sees 30 days; a manager only the running shift they are assigned to (not their own load of the ended one); others NOT_AUTHORIZED');
 select is(pg_temp.val_as('manager', $$select string_agg(source::text || ':' || (fixable_until is not null)::text, ',' order by started_at)
                                         from public.get_recent_washer_loads(pg_temp.id('plantA'))$$),
-  'manual_correction:false,manual_correction:true,manual_correction:true,accuflow_csv:false,manual:false',
-  'manager list: their recent-shift load and the running shift''s loads; fixable_until null once voided or for an import');
+  'manual_correction:true,manual_correction:true,accuflow_csv:false,manual:false',
+  'manager list: the running shift''s loads only; fixable_until null once voided or for an import');
 select is(pg_temp.val_as('manager', $$select fixable_until::text from public.get_recent_washer_loads(pg_temp.id('plantA')) where id = pg_temp.w(3)$$),
-  ((select ends_at from public.shift_instances where id = pg_temp.si('cur')) + interval '5 hours')::text,
-  'a manager''s own load: fixable_until = shift end + 5 hours');
+  (select ends_at from public.shift_instances where id = pg_temp.si('cur'))::text,
+  'a manager''s own load: fixable_until = the running shift''s end (no + 5 h)');
 select is(pg_temp.val_as('owner', $$select row(fixable_until, machine_name, wash_group_name)::text from public.get_recent_washer_loads(pg_temp.id('plantA')) where id = pg_temp.w(5)$$),
   (select row(started_at + interval '30 days', 'Washer 1', 'Mats')::text from public.washer_cycles where id = pg_temp.w(5)),
   'the owner''s fixable_until = started + 30 days; machine and group names (no person names)');
@@ -188,20 +196,21 @@ select is(array[
 select is((select voided_at is null from public.washer_cycles where id = pg_temp.w(3)), true, '... and the load is untouched');
 
 -- ══ L2: queue fields hidden from non-owners unless the item is visible ═══
--- A queue item done 2 h ago (in the shift that ended: hidden from non-owners), with taps on it.
+-- A queue item done 2 h ago (in the shift that ended: hidden from non-owners), with taps on it. The
+-- manager's tap (001) is in the running shift (the only one a manager may fix since 2026-12-26).
 insert into public.queue_items (id, org_id, plant_id, area_id, wash_group_id, qty, unit, position, created_by, client_id, status, started_at, completed_at, loads_started) values
   ('e2130000-0000-0000-0000-000000000001', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('gMat'), 3, 'load', 50,
    pg_temp.id('owner'), gen_random_uuid(), 'done', now() - interval '5 hours', now() - interval '2 hours', 3);
 insert into public.washer_cycles (id, org_id, plant_id, area_id, machine_id, wash_group_id, started_at, source, entered_by, client_id, queue_item_id) values
   ('e2131000-0000-0000-0000-000000000001', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'),
-   now() - interval '4 hours', 'manual', pg_temp.id('manager'), 'c2130000-0000-0000-0000-000000000001', 'e2130000-0000-0000-0000-000000000001'),
+   now() - interval '40 minutes', 'manual', pg_temp.id('manager'), 'c2130000-0000-0000-0000-000000000001', 'e2130000-0000-0000-0000-000000000001'),
   ('e2131000-0000-0000-0000-000000000002', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'),
    now() - interval '3 hours', 'manual', pg_temp.id('owner'), gen_random_uuid(), 'e2130000-0000-0000-0000-000000000001'),
   ('e2131000-0000-0000-0000-000000000003', pg_temp.id('orgA'), pg_temp.id('plantA'), pg_temp.id('wash'), pg_temp.id('machine'), pg_temp.id('gMat'),
    now() - interval '2 hours 10 minutes', 'manual', pg_temp.id('lead'), gen_random_uuid(), 'e2130000-0000-0000-0000-000000000001');
 select is(pg_temp.val_as('manager', $$select row((r).queue_item_id is not null, (r).queue_status, (r).queue_version, (r).loads_started, (r).loads_needed, (r).voided_at is not null)::text
             from (select public.void_washer_load('e2131000-0000-0000-0000-000000000001', 'wrong washer') r) x$$),
-  '(t,,,,,t)', 'L2: a manager voiding their own previous-shift tap does not see the done item''s status, version or loads');
+  '(t,,,,,t)', 'L2: a manager voiding a running-shift tap linked to an item done in the ended shift does not see its status, version or loads');
 select is(pg_temp.val_as('manager', $$select row((r).queue_status, (r).queue_version, (r).duplicate)::text
             from (select public.void_washer_load('e2131000-0000-0000-0000-000000000001', 'again') r) x$$),
   '(,,t)', 'L2: the already-voided replay hides them too');

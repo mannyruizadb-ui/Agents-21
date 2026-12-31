@@ -9,10 +9,11 @@ import { DataAge } from '../washroom/DataAge';
 import { IconOffline, IconReady, IconWarning } from '../washroom/Icons';
 import { errorMessageKey } from '../washroom/rpcError';
 import { useMyRoles } from '../washroom/useMyRoles';
+import { useFixShifts } from '../washroom/washerFixData';
 import { pickArea, useAreas } from '../washroom/washroomData';
 import { usePlant } from '../loadout/loadOutData';
 import { useFinishedShift, usePlantItems } from './finishedData';
-import { mergeLines } from './finishedLines';
+import { canVoidShownShift, mergeLines } from './finishedLines';
 import {
   addWorking,
   bigNumberWarnings,
@@ -132,6 +133,9 @@ function FinishedScreen({
   const shift = useFinishedShift(areaId);
   useLiveRefetch(shift.refetch);
   const outbox = useFinishedOutbox(userId);
+  // Managers fix only their own running shift (as set in People; owner 2026-12-26/31). The log lists
+  // the current shift's lines, so one check covers them; the server re-checks every void.
+  const fixShifts = useFixShifts(isOwner ? undefined : areaId);
   const store = useMemo(() => userStore(userId), [userId]);
   const num = useMemo(() => new Intl.NumberFormat(i18n.language), [i18n.language]);
   const timeFmt = useMemo(
@@ -152,6 +156,7 @@ function FinishedScreen({
   const selected = prefs.selected ? byId.get(prefs.selected) : undefined;
 
   const data = shift.data;
+  const canVoidSaved = canVoidShownShift(isOwner, data, fixShifts.data);
   const lines = useMemo(
     () => mergeLines(data, outbox.saved, outbox.pending, areaId),
     [data, outbox.saved, outbox.pending, areaId],
@@ -495,8 +500,9 @@ function FinishedScreen({
                   itemName={nameOf(selected)}
                   timeFmt={timeFmt}
                   onVoid={(l, reason: VoidReason) =>
-                    l.id ? outbox.voidLine(l.id, reason) : Promise.resolve(false)
+                    l.id ? outbox.voidLine(l.id, reason) : Promise.resolve('failed' as const)
                   }
+                  canVoidSaved={canVoidSaved}
                   onRemovePending={async (l) => (await outbox.undo(l.clientId)) !== 'failed'}
                 />
               )}

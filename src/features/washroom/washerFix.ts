@@ -1,13 +1,12 @@
-// Fix a washer load (owner 2026-12-25): pure helpers. The server is the judge (void_washer_load,
-// add_missed_washer_load); these only keep the screen from offering what it would refuse.
+// Fix a washer load (owner 2026-12-25; manager rule 2026-12-26/31 "Lock washers too"): pure helpers.
+// The server is the judge (void_washer_load, add_missed_washer_load); these only keep the screen from
+// offering what it would refuse.
 //  - Owner: any time in the last 30 days.
-//  - Manager: a start time inside the washroom's running shift, or a shift that ended in the last
-//    5 hours (app.correction_window). Times are offered per shift, so a gap between shifts (which the
-//    server refuses) can never be picked.
+//  - Manager: only a washroom shift instance that is running now AND whose shift they are set to in
+//    People (get_my_fix_shifts). A start time from that shift's start to now. Locked at shift end:
+//    an ended shift, or a shift they are not set to, is the owner's.
 // No PIN: the signed-in account is the attribution (entry PINs were dropped 2026-11-07).
 
-/** Must match app.correction_window() in supabase/migrations/20261225193051_add_washer_load_corrections.sql. */
-export const CORRECTION_HOURS = 5;
 export const OWNER_DAYS = 30;
 const MIN = 60_000;
 /** Keeps the edge choices inside the window when the save reaches the server a little later. */
@@ -26,8 +25,8 @@ export interface ShiftChoices {
 }
 
 /**
- * Shifts a manager may still add a load into: started, and ending more than 5 h ago is too late.
- * Newest shift first.
+ * Shifts a manager may add a load into: running now (started, not yet ended). Newest first.
+ * get_my_fix_shifts already returns only running ones; this re-checks against the screen's clock.
  */
 export function fixableShifts(shifts: readonly ShiftSpan[], nowMs: number): ShiftSpan[] {
   return shifts
@@ -35,16 +34,15 @@ export function fixableShifts(shifts: readonly ShiftSpan[], nowMs: number): Shif
       const start = Date.parse(s.starts_at);
       const end = Date.parse(s.ends_at);
       if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return false;
-      return start <= nowMs && end + CORRECTION_HOURS * 60 * MIN > nowMs + MARGIN;
+      return start <= nowMs && end > nowMs + MARGIN;
     })
     .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
 }
 
 /**
- * The manager's start-time choices, per shift, every `stepMin` minutes, newest first. A running
- * shift starts at "now" (rounded down to the minute); an ended shift at its last step before the end.
- * The shift's first minute is excluded by the margin, its end is excluded (the server's shift
- * lookup is starts_at <= t < ends_at).
+ * The manager's start-time choices, per running shift, every `stepMin` minutes, newest first: from
+ * "now" (rounded down to the minute) back to the shift's start. The shift's first minute is excluded
+ * by the margin (the server's shift lookup is starts_at <= t < ends_at).
  */
 export function managerTimeChoices(
   shifts: readonly ShiftSpan[],
@@ -55,8 +53,7 @@ export function managerTimeChoices(
   const out: ShiftChoices[] = [];
   for (const shift of fixableShifts(shifts, nowMs)) {
     const start = Date.parse(shift.starts_at) + MARGIN;
-    const end = Date.parse(shift.ends_at) - MARGIN;
-    const top = Math.min(Math.floor(nowMs / MIN) * MIN, end);
+    const top = Math.floor(nowMs / MIN) * MIN;
     if (top < start) continue;
     const times = [top];
     for (let t = Math.floor(top / step) * step; t >= start; t -= step) {
@@ -65,6 +62,11 @@ export function managerTimeChoices(
     out.push({ shift, times });
   }
   return out;
+}
+
+/** Is `ms` inside one of these shifts (starts_at <= ms < ends_at)? For a missed tap's time. */
+export function inAnyShift(shifts: readonly ShiftSpan[], ms: number): boolean {
+  return shifts.some((s) => Date.parse(s.starts_at) <= ms && ms < Date.parse(s.ends_at));
 }
 
 /** The earliest time the owner may pick (30 days back, with a minute of margin). */
@@ -146,6 +148,8 @@ export type FixAction = 'add' | 'remove';
 /**
  * Message key for a refused correction: plain words and what to do next. The manager wording points
  * at the owner (the owner can fix 30 days back); the owner's own wording doesn't.
+ * Since 2026-12-31 a manager's add or remove outside their own running shift is NOT_AUTHORIZED;
+ * OUT_OF_RANGE_TIMESTAMP means a time in the future or more than 30 days back (anyone).
  */
 export function fixErrorKey(
   action: FixAction,

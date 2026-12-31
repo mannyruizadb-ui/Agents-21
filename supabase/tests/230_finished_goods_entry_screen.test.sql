@@ -116,6 +116,7 @@ insert into fx values
   ('next_towel',       pg_temp.fg('manager', '30000000-0000-0000-0000-0000000000f2', 'towel', 0, 1, '0', 'next')::uuid),     -- next shift
   ('late_mat',         pg_temp.fg('owner',   '30000000-0000-0000-0000-0000000000f3', 'mat', 0, 4, '5 hours')::uuid),         -- f3 last ended
   ('old_mat',          pg_temp.fg('owner',   '30000000-0000-0000-0000-0000000000f3', 'mat', 0, 9, '30 hours')::uuid);        -- f3 older
+select pg_temp.assign('91000000-0000-0000-0000-0000000f0002');   -- 2026-12-26: managers void only in their assigned running shift
 select is(pg_temp.run_as('manager', format($$select public.void_finished_goods(%L, 'typo')$$, (select id from fx where k = 'cur_mat_voided'))), '1',
   'fixture: one current-shift entry voided');
 

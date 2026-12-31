@@ -203,3 +203,9 @@ Answers typed in chat (some by voice dictation; wording kept as typed). None of 
 - **Language:** "I should set the language when I create their account." Then: "the Spanish should be on whatever manager is a Spanish speaker". The language is chosen at account creation and applies at every sign-in, including the plant iPad. Meta recommended a one-sign-in switch, which goes back to the owner's choice next time (not confirmed).
 - **Sign-in:** "everybody should be required to log into their plant board tablet when they get into their shift". This already works on the plant iPad: name plus own password, signed out after 10 minutes idle. Sign-in records who entered the data. It is never attendance or hours (2013 DOL finding).
 - **Still open:** tú vs usted; "Botar" / "Anotar otra vez"; big-number maximums; whether there will be more than one shared tablet (only one plant iPad is supported today); whether washer-load fixes should also lock at shift end, to match finished goods.
+
+## 2026-12-31
+
+- **Washer-load fixes:** "Lock washers too". Same rule as finished goods: a manager fixes only the shift they're on, while it's running. This replaces option A's 5 hours after the shift.
+- **Managers with no shift ticked in People:** "Block until set". A manager can fix only the running shift of a shift they're assigned to in People. With no assignment they can't fix anything, and those fixes go to the owner. On 12-31 only 1 of 3 managers had a shift ticked, so the owner needs to tick the other managers' shifts before this goes live.
+- **Finished-goods Undo:** "Keep Undo". A person can still Undo their own entry within 2 minutes of saving it, even outside their shift. Every other fix is locked to their own running shift.

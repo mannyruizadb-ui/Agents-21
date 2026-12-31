@@ -1627,6 +1627,11 @@ isOneToOne: false
               "alert_id": string,"can_clear": boolean,"created_at": string,"kind": string,"payload": Json,"still_current": boolean
             }[]
                            },
+"get_my_fix_shifts":
+{ Args: { "p_area_id": string }; Returns: {
+              "ends_at": string,"id": string,"shift_id": string,"starts_at": string
+            }[]
+                           },
 "get_off_queue_starts":
 { Args: { "p_plant_id": string,"p_production_date"?: string }; Returns: {
               "by_wash_group": Json,"last_at": string,"loads": number,"reason": string,"starts": number

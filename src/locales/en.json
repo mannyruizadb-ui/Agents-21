@@ -142,7 +142,8 @@
     "buzzHint": "Buzz: a notification on their phones. Off: no notification.",
     "languageLabel": "Language",
     "languageNotSet": "Not set",
-    "languageSaved": "Language for {{name}}: {{language}}."
+    "languageSaved": "Language for {{name}}: {{language}}.",
+    "noShiftSet": "No shift set: can't fix entries until you set one."
   },
   "control": {
     "placeholder": "Choose a screen.",
@@ -1400,12 +1401,14 @@
     "refusedCount_other": "{{count}} lines were not saved. Enter them again, or throw them away.",
     "enterAgain": "Enter it again",
     "saveAgain": "Save it again",
-    "throwAway": "Throw away"
+    "throwAway": "Throw away",
+    "ownerFixesLine": "Only the owner can take this line off now. Tell the owner.",
+    "lineRemoveNotAuthorized": "You can only fix your own shift while it's running. Tell the owner."
   },
   "washerFix": {
     "title": "Fix a washer load",
     "linkLabel": "Fix a washer load",
-    "intro": "Remove a load that was tapped by mistake, or add one that was never tapped. You can fix this shift, and your own loads up to 5 hours after a shift ends.",
+    "intro": "Remove a load that was tapped by mistake, or add one that was never tapped. You can fix your own shift (as set in People) while it's running.",
     "introOwner": "Remove a load that was tapped by mistake, or add one that was never tapped. You can fix the last 30 days.",
     "staffOnly": "Only the owner and managers can fix washer loads.",
     "addButton": "Add a missed load",
@@ -1416,7 +1419,6 @@
     "chooseGroup": "Choose a wash group…",
     "startedAt": "Started at",
     "shiftRunning": "This shift (since {{from}})",
-    "shiftEnded": "Shift {{from}}–{{to}}",
     "timeHint": "Only times you can still fix are listed.",
     "ownerTimeHint": "Any time in the last 30 days.",
     "queueItem": "Counts for queue item",
@@ -1431,13 +1433,11 @@
     "adding": "Adding…",
     "added": "Load added.",
     "addedAlready": "That load was already added.",
-    "noShift": "No washroom shift is running, and none ended in the last 5 hours. Tell the owner, who can add it.",
     "listTitle": "Recent loads",
     "showFor": "Show loads for",
     "allWashers": "All washers",
     "none": "No loads to fix right now.",
     "noneForWasher": "No loads to fix for this washer right now.",
-    "othersHidden": "Loads other people entered last shift aren't shown here. To fix one, tell the owner.",
     "startedTime": "started {{time}}",
     "addedTag": "Added by hand",
     "removedTag": "REMOVED",
@@ -1464,10 +1464,12 @@
       "time": "Choose when it started.",
       "ownerTime": "Pick a time in the last 30 days, not in the future.",
       "ownerTooOld": "This load is more than 30 days old, so it can't be changed.",
-      "outOfRange": "That time is outside the shifts you can fix. Tell the owner.",
-      "notAuthorized": "This load can't be changed anymore. Tell the owner.",
+      "outOfRange": "That time is in the future or more than 30 days ago. Pick another time.",
+      "notAuthorized": "You can only fix your own shift while it's running. Tell the owner.",
       "queueItemDone": "That queue item is already finished. Save without it, or pick another.",
       "queueItemGroup": "That queue item is a different wash group. Pick another, or none."
-    }
+    },
+    "notOnShift": "You're not on a running shift you're set to in People, so the owner fixes this.",
+    "tapNotInShift": "That tap was outside your running shift, so the owner adds it. Tell the owner."
   }
 }

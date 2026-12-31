@@ -51,23 +51,29 @@ async function signedIn(username: string): Promise<Db> {
 
 /**
  * Shifts follow the real clock, and there are none on a holiday or between shifts. Screens that need
- * a current shift (finished goods, manager washer fixes) get a local one.
+ * a current shift (finished goods, manager washer fixes) get a local one. Returns the running
+ * instance's shift id (managers are ticked onto it: they fix only their own running shift).
  */
-async function ensureCurrentShift(admin: Db, areaId: string) {
+async function ensureCurrentShift(admin: Db, areaId: string): Promise<string> {
   const now = Date.now();
   const iso = (t: number) => new Date(t).toISOString();
   const near = must(
     await admin
       .from('shift_instances')
-      .select('starts_at, ends_at')
+      .select('shift_id, starts_at, ends_at')
       .eq('area_id', areaId)
       .is('skipped_at', null)
       .gte('ends_at', iso(now - 3_600_000))
       .lte('starts_at', iso(now + 3 * 3_600_000)),
     'shift instances',
   );
-  const span = near.map((s) => ({ from: Date.parse(s.starts_at), to: Date.parse(s.ends_at) }));
-  if (span.some((s) => s.from <= now && s.to > now)) return;
+  const span = near.map((s) => ({
+    shiftId: s.shift_id,
+    from: Date.parse(s.starts_at),
+    to: Date.parse(s.ends_at),
+  }));
+  const running = span.find((s) => s.from <= now && s.to > now);
+  if (running) return running.shiftId;
   const from = Math.max(now - 3_600_000, ...span.filter((s) => s.to <= now).map((s) => s.to));
   const to = Math.min(now + 3 * 3_600_000, ...span.filter((s) => s.from > now).map((s) => s.from));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
@@ -92,6 +98,7 @@ async function ensureCurrentShift(admin: Db, areaId: string) {
     ),
     'current shift',
   );
+  return s.id;
 }
 
 export interface Fixture {
@@ -155,8 +162,36 @@ export async function seedFixture(): Promise<Fixture> {
       areas.find((a) => a.kind === kind),
       `${kind} area`,
     ).id;
-  await ensureCurrentShift(admin, area('washroom'));
-  await ensureCurrentShift(admin, area('finishing'));
+  const runningShifts = [
+    await ensureCurrentShift(admin, area('washroom')),
+    await ensureCurrentShift(admin, area('finishing')),
+  ];
+  // Owner 2026-12-26/31: a manager fixes entries only on a running shift ticked in People.
+  const managerMemberships = must(
+    await admin
+      .from('memberships')
+      .select('id')
+      .in('user_id', [ids.manager, ids.managerEs])
+      .eq('role', 'manager'),
+    'manager memberships',
+  );
+  for (const m of managerMemberships) {
+    for (const shiftId of runningShifts) {
+      must(
+        await admin.from('manager_shift_assignments').upsert(
+          {
+            org_id: plant.org_id,
+            plant_id: plant.id,
+            membership_id: m.id,
+            shift_id: shiftId,
+            active: true,
+          },
+          { onConflict: 'membership_id,shift_id' },
+        ),
+        'manager shift',
+      );
+    }
+  }
 
   const machines = must(await admin.from('machines').select('id, name'), 'machines');
   const machine = (name: string) =>

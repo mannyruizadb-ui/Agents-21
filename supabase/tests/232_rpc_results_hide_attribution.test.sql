@@ -76,6 +76,7 @@ select is(pg_temp.val_as('manager', $$select row(r.pieces, r.staff_id, r.duplica
 select is((select staff_id::text from public.finished_goods_entries where client_id = pg_temp.cid(9)),
   'b0000000-0000-0000-0000-0000000000a1', 'the row itself keeps its attribution (audit)');
 select set_config('test.f1', (select id::text from public.finished_goods_entries where client_id = pg_temp.cid(1)), true);
+select pg_temp.assign((select shift_instance_id from public.finished_goods_entries where client_id = pg_temp.cid(1)));   -- 2026-12-26: own running shift
 select is(pg_temp.val_as('manager', $$select row(r.void_reason, r.staff_id, r.duplicate)::text from public.void_finished_goods(current_setting('test.f1')::uuid, 'typo') r$$),
   '(typo,,f)', 'void_finished_goods: staff_id null');
 select is(pg_temp.val_as('owner', $$select row(r.void_reason, r.staff_id, r.duplicate)::text from public.void_finished_goods('e7000000-0000-0000-0000-000000000002', 'old') r$$),
